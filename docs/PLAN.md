@@ -57,11 +57,17 @@ Todo lo demás se conserva igual.
 19. La página dice siempre si está en modo simulado u operando. Una señal con la orden en duda no se puede aceptar ni
     rechazar.
 20. Si el puerto está ocupado, el programa no arranca ni se conecta a MetaTrader.
+21. Interfaz nueva: sin conexión no se pueden enviar órdenes, y los datos se ven atenuados con su hora.
+22. Interfaz nueva: si no se sabe si una orden entró, no se puede repetir hasta pulsar «Ya lo comprobé» o hasta que cambie
+    la operación.
+23. Interfaz nueva: entre los dos clics de cualquier confirmación tienen que pasar 0,4 segundos.
+24. Interfaz nueva: en modo simulado no se llama «de MetaTrader» ni «real» a lo simulado. Quedan por cambiar las notas que
+    escribe el backend.
 
 ## Requisitos y riesgos
 
 | Tema | Situación | Propuesta |
 |---|---|---|
-| Node.js | No se encontró en este equipo. Hace falta para compilar React en las fases 7 y 8, no para usar el bot. | Lo instala Gavo antes de la fase 7 |
-| Control inteligente de aplicaciones de Windows | Está activo y ya bloqueó una herramienta de análisis. Podría bloquear también los ejecutables de Vite. | Probar un proyecto vacío al empezar la fase 7. Si falla, mantener la interfaz actual, separada en módulos, sin desactivar la protección |
+| Node.js | Instalado (26.15.0 LTS). Hace falta para compilar la interfaz, no mientras se usa el bot | Resuelto |
+| Control inteligente de aplicaciones de Windows | Está activo. Bloquea el compilador de Vite 8 (Rolldown) | Vite 7 con Rollup en WebAssembly, sin desactivar la protección. Revisarlo al actualizar Vite |
 | Dos bots a la vez | El original está en marcha en el puerto 8000 | Puerto 8010 y modo simulado hasta la fase 9 |

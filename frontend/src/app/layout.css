@@ -1,0 +1,129 @@
+/* Barra superior. El símbolo, el modo y la conexión se quedan arriba al desplazar la página. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--page);
+}
+
+.instrument { display: flex; align-items: baseline; gap: 12px; }
+
+.instrument { display: flex; align-items: baseline; gap: 12px; }
+.instrument h1 { font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); }
+.status[data-state="live"] .dot { background: var(--status-good); }
+.status[data-state="idle"] .dot,
+.status[data-state="connecting"] .dot { background: var(--status-warning); }
+.status[data-state="offline"] .dot { background: var(--status-critical); }
+
+/* Modo: simulado u operar */
+.mode {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--grid);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mode[data-mode="simulado"] { background: var(--status-warning); color: #0b0b0b; }
+.mode[data-mode="operar"] { background: var(--status-critical); color: #ffffff; }
+
+
+.views { display: flex; gap: 4px; margin-right: auto; }
+.views a {
+  padding: 6px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.views a:hover { color: var(--text-primary); }
+.views a[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+
+/* Símbolo (XAUUSD / EURUSD / BTCUSD) y temporalidad: mismos botones */
+.symbols, .timeframes { display: flex; gap: 4px; }
+.symbols button,
+.timeframes button {
+  min-width: 48px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.symbols button:hover,
+.timeframes button:hover { border-color: var(--axis); }
+.symbols button[aria-pressed="true"],
+.timeframes button[aria-pressed="true"] {
+  background: var(--button-active);
+  border-color: var(--button-active);
+  color: var(--button-active-text);
+}
+
+/* Resumen: capital, lotaje y resultados diarios */
+.summary {
+  display: grid;
+  grid-template-columns: 290px 470px minmax(0, 1fr);  /* agentes: dos columnas de ~210 px («Pullback · RSI · Ruptura») */
+  gap: 16px;
+  padding: 16px 24px 0;
+}
+
+/* Posibles trades y gráfica */
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 24px 24px;
+}
+
+/* Sin conexión: lo que se ve es de antes */
+.old-data .kpi-value, .old-data .daily-chart, .old-data .signals-list, .old-data .chart { opacity: 0.45; }
+
+@media (max-width: 1100px) {
+  .summary { grid-template-columns: minmax(0, 1fr) 470px; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .daily-card { grid-column: 1 / -1; }
+  .signals { order: 2; }  /* la gráfica primero */
+}
+
+@media (max-width: 820px) {
+  .summary { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* En un móvil la barra ocupa varias filas: solo se queda arriba la primera */
+@media (max-width: 700px) {
+  .topbar { display: contents; }
+  .instrument {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--page);
+  }
+  .instrument h1 { font-size: 18px; }
+  .views, .symbols, .timeframes { flex-wrap: wrap; margin: 0; padding: 8px 12px 0; }
+  .summary { gap: 12px; padding: 12px 12px 0; }
+  .layout { padding: 12px; }
+}

@@ -139,14 +139,15 @@ Tradebot-with-metatrader/
 │   │       ├── errors.py      de los errores a códigos HTTP
 │   │       ├── dependencies.py  servicios y símbolo de cada petición
 │   │       ├── stream.py      `/ws`
-│   │       └── page.py        la página temporal
+│   │       └── page.py        la página temporal en `/` y la nueva en `/nueva/`
 │   ├── legacy_ui/             página del original, temporal: se borra en la fase 8
 │   ├── tests/                 unit, characterization, integration; `demo.py`: la aplicación sin MetaTrader
 │   └── pyproject.toml
 ├── frontend/
 │   └── src/
 │       ├── features/          chart, signals, agents, account, history, analysis, learning, alerts
-│       └── shared/            cliente API, WebSocket, formato, componentes comunes
+│       ├── shared/            cliente API, WebSocket, formato, componentes comunes
+│       └── app/               la página: cabecera, navegación y avisos de conexión
 ├── scripts/                   importar datos, iniciar sesión en Telegram
 ├── data/                      datos locales, fuera de git
 └── docs/
@@ -309,6 +310,14 @@ Los mensajes exportados y la sesión de Telegram valen para los dos modos y est�
 Las posiciones simuladas se guardan en `simulado.json`, con tickets negativos para que nunca coincidan con uno real. Lo
 que no se simula está en `simulated.py`.
 
+### Órdenes desde la interfaz
+
+En `frontend/`, todas las peticiones sobre operaciones pasan por `features/signals/lib/orderDesk.ts`: una en marcha por
+operación, ninguna se reintenta sola y, tras un 504, un 500 o quedarse sin respuesta, no se puede repetir sin comprobarlo.
+
+El servidor de desarrollo de Vite solo cambia el `Origin` de las peticiones de su propia página. Si lo cambiara siempre,
+otra web podría enviar órdenes a través de él (`dev-proxy.ts`).
+
 ## 7. Pruebas
 
 - **Caracterización:** mismas velas de entrada en el código original y en el nuevo, y mismo resultado. Velas sintéticas,
@@ -323,7 +332,7 @@ que no se simula está en `simulated.py`.
   prueba comprueba que existe cada campo que lee la página.
 - **Seguridad:** se recorren todas las rutas con peticiones ajenas. Una ruta nueva queda incluida sola.
 - **Integración:** órdenes por HTTP, `/ws`, arranque y cierre, con el broker falso.
-- **Frontend:** Vitest y Testing Library.
+- **Frontend:** Vitest y Testing Library. `parity.test.ts` ejecuta funciones del `app.js` original y compara el resultado.
 - Cada fase termina con pytest, ruff y mypy en verde; en el frontend, también `tsc` y lint.
 
 Lo que no cubren las pruebas automáticas: el comportamiento real del broker. Se comprueba en una cuenta demo en la fase 9.

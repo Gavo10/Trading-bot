@@ -1,0 +1,108 @@
+/* Agentes: en dos columnas; cada uno, su casilla con el nombre y debajo su estado */
+.agents-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.agent-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.agent {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.agent input { margin: 0; cursor: pointer; }
+/* El nombre y el estado abren la explicación del agente; la casilla lo activa */
+.agent-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.agent-name::after { content: "ⓘ"; margin-left: 6px; color: var(--text-secondary); font-weight: 400; }
+.agent-name:hover, .agent-status:hover { text-decoration: underline; }
+.agent-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: -4px 0 2px 21px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.agent-status::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+.agent-status[data-status="connected"]::before { background: var(--status-good); }
+.agent-status[data-status="error"]::before,
+.agent-status[data-status="no_session"]::before,
+.agent-status[data-status="unconfigured"]::before { background: var(--status-critical); }
+.agent-status[data-status="paused"]::before { background: var(--status-warning); }
+
+/* Explicación de un agente: qué hace, cómo manda la señal y su SL/TP */
+.agent-info {
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(80vh, 760px);
+  padding: 18px 22px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.agent-info::backdrop { background: rgba(0, 0, 0, 0.45); }
+.agent-info-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.agent-info h2 { font-size: 17px; font-weight: 600; }
+.agent-info h3 { margin: 14px 0 4px; font-size: 13px; font-weight: 600; }
+.agent-info p { margin: 0 0 6px; }
+.agent-info ul { margin: 0 0 6px; padding-left: 18px; }
+.agent-info li + li { margin-top: 2px; }
+.agent-info .agent-info-now { color: var(--text-secondary); }
+
+/* «Ejecutar solas» en la cabecera de «Posibles trades»: casilla con su nombre, ⓘ (qué hace) y un punto de estado */
+.auto-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.auto-toggle label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.auto-toggle input { margin: 0; cursor: pointer; }
+.auto-toggle .agent-name::after { margin-left: 4px; }
+.auto-toggle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+.auto-toggle[data-status="connected"] { border-color: var(--status-good); }
+.auto-toggle[data-status="connected"]::after { background: var(--status-good); }
+.auto-toggle[data-status="paused"]::after { background: var(--status-warning); }
+
+@media (max-width: 520px) {
+  .agents-grid { grid-template-columns: minmax(0, 1fr); }
+}

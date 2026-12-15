@@ -50,6 +50,7 @@ def create_app(settings: Settings, start: Starter = run_services) -> FastAPI:
     app.include_router(stream.router)
     app.include_router(page.router)
     app.mount("/static", page.PageFiles(directory=page.PAGE_DIR))
+    app.mount("/nueva", page.NewPage())
     return app
 
 

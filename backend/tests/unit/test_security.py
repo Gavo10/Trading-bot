@@ -59,6 +59,8 @@ def every_request() -> list[tuple[str, str]]:
             path = path.replace(f"{{{name}}}", value)
         if path == "/static":
             found.append(("GET", "/static/app.js"))
+        elif path == "/nueva":
+            found.append(("GET", "/nueva/"))
         elif path != "/ws":
             found += [(method, path) for method in sorted(route.methods or ())]
     return found
@@ -69,7 +71,7 @@ def test_every_route_is_checked() -> None:
     paths = create_app(SETTINGS).openapi()["paths"]
     described = {(method.upper(), path) for path, methods in paths.items() for method in methods}
     assert len(described) == 16
-    assert len(requests) == len(described) + 4  # /openapi.json (GET y HEAD), la página y sus archivos
+    assert len(requests) == len(described) + 5  # /openapi.json (GET y HEAD), la página, sus archivos y la nueva
 
 
 @pytest.mark.parametrize("attack", FOREIGN)

@@ -2,8 +2,8 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: en la fase 6. El programa ya funciona entero, con la página del bot original servida de forma temporal. La
-interfaz nueva llega en las fases 7 y 8. Hasta la fase 9, úsalo en modo simulado: el bot original sigue siendo el que
+Estado: en la fase 7. El programa ya funciona entero, con la página del bot original. La interfaz nueva está en
+`/nueva/`: de momento tiene el Panel, y el resto llega en la fase 8. Hasta la fase 9, úsalo en modo simulado: el bot original sigue siendo el que
 opera.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
@@ -77,6 +77,18 @@ pone **Modo operar**, las órdenes van a MetaTrader.
 
 La gráfica necesita internet: su librería se descarga de unpkg.com y el navegador comprueba que sea la esperada.
 
+### 6. Ver la interfaz nueva
+
+Necesita Node.js, en su versión LTS: https://nodejs.org. Compílala la primera vez y cada vez que se actualice, desde la
+carpeta `frontend` (con `.cmd`, porque PowerShell puede bloquear `npm`):
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+```
+
+Después abre http://127.0.0.1:8010/nueva/. La anterior sigue en http://127.0.0.1:8010.
+
 ### Si algo falla
 
 | Mensaje | Qué hacer |
@@ -94,7 +106,7 @@ Una demostración con precios y operaciones inventados. No se conecta a nada, no
 .\.venv\Scripts\python.exe -m tests.demo
 ```
 
-Se abre en http://127.0.0.1:8011. Se cierra con Ctrl+C.
+Se abre en http://127.0.0.1:8011, y la interfaz nueva, en http://127.0.0.1:8011/nueva/. Se cierra con Ctrl+C.
 
 ## Abrirla desde otro equipo
 
@@ -164,6 +176,29 @@ Desde `backend/`:
 .\.venv\Scripts\python.exe -m mypy
 .\.venv\Scripts\python.exe -m vulture
 ```
+
+Las de la interfaz, desde `frontend/`:
+
+```powershell
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+```
+
+## Cambiar la interfaz
+
+Con el programa o la demostración en marcha, desde `frontend/`. Se abre en http://127.0.0.1:5173/nueva/ y se actualiza al
+guardar:
+
+```powershell
+$env:BACKEND_URL = "http://127.0.0.1:8011"   # la demostración; sin esta línea, el programa
+npm.cmd run dev
+```
+
+Si cambian las rutas o los mensajes del backend, `npm.cmd run contract` vuelve a generar los tipos.
+
+Vite se queda en la versión 7, con Rollup en WebAssembly (`overrides` de `package.json`): el Control inteligente de
+aplicaciones de Windows bloquea el compilador de Vite 8. No hay que desactivar la protección.
 
 ## Resultados de referencia
 

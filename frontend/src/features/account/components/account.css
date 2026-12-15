@@ -1,0 +1,33 @@
+/* Capital arriba y lotaje debajo, en la misma tarjeta */
+.account-card { display: flex; flex-direction: column; }
+.account-card > .kpi { gap: 4px; padding: 12px 16px; }
+.account-card > .kpi + .kpi { border-top: 1px solid var(--border); }
+.account-card .kpi-value { white-space: nowrap; font-size: 24px; }
+.account-card .lot-input { font-size: 18px; }
+
+.lot-row { display: flex; gap: 8px; }
+.lot-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--page);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lot-input:focus { outline: 2px solid var(--up); outline-offset: 1px; }
+.lot-save {
+  padding: 0 14px;
+  border: 1px solid var(--button-active);
+  border-radius: 6px;
+  background: var(--button-active);
+  color: var(--button-active-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lot-save:disabled { opacity: 0.35; cursor: default; }

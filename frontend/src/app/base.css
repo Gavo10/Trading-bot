@@ -1,0 +1,132 @@
+/* Tokens: los valores claros y oscuros se seleccionan por separado (no se invierten). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --up: #257de0;        /* vela alcista / día con ganancia */
+  --down: #ec4647;      /* vela bajista / día con pérdida */
+  --gain-text: #006c10;
+  --loss-text: #c4302f;
+  --hover: rgba(11, 11, 11, 0.04);
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-critical: #dc3c3d;
+  --button-active: #191919;
+  --button-active-text: #ffffff;
+  --zone-ob: #7c3aed;    /* Order Blocks: morado */
+  --zone-fvg: #7a7a7a;   /* FVG: blanco en tema oscuro; en el claro, gris (el blanco no se vería) */
+  --fib: #7d6400;        /* Fibonacci: dorado oscuro, lejos del rojo y del azul de las velas */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --up: #338ced;
+    --down: #eb6263;
+    --gain-text: #53c556;
+    --loss-text: #eb6263;
+    --hover: rgba(255, 255, 255, 0.05);
+    --button-active: #efefef;
+    --button-active-text: #0b0b0b;
+    --zone-ob: #a78bfa;
+    --zone-fvg: #ffffff;
+    --fib: #fbbf24;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text-primary);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1, h2, p { margin: 0; }
+
+.banner {
+  padding: 10px 24px;
+  background: var(--status-warning);
+  color: #0b0b0b;
+  font-size: 13px;
+  font-weight: 500;
+}
+.banner kbd, .banner code { font: 600 12px/1 ui-monospace, Consolas, monospace; }
+
+.icon-button {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.icon-button:hover { color: var(--text-primary); border-color: var(--axis); }
+.icon-button:disabled { cursor: default; opacity: 0.5; }
+.icon-button.spinning { animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* El borde y los márgenes de un grupo de botones los pone cada uno */
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--up); outline-offset: 1px; }
+
+.kpi { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
+.kpi-label { color: var(--text-secondary); font-size: 12px; }
+.kpi-value { font-size: 26px; font-weight: 600; line-height: 1.2; }
+.kpi-sub { color: var(--text-secondary); font-size: 12px; }
+.kpi-sub.warn { color: var(--loss-text); }
+
+/* Grupos de botones en los que se elige uno */
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.segmented button {
+  padding: 2px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented button + button { border-left: 1px solid var(--border); }
+.segmented button[aria-pressed="true"] { background: var(--button-active); color: var(--button-active-text); }
+.segmented button:disabled { opacity: 0.4; cursor: default; }
+.segmented button:focus-visible { outline-offset: -2px; }
+
+.card-head { display: flex; align-items: center; gap: 12px; }
+.card-head h2 { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.gain { color: var(--gain-text); }
+.loss { color: var(--loss-text); }
+
+/* «▲ LARGO» o «▼ CORTO» */
+.side { flex: 0 0 auto; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.side .arrow { margin-right: 4px; }
+.side .arrow.long { color: var(--up); }
+.side .arrow.short { color: var(--down); }
+
+.link-button { padding: 0; border: 0; background: none; color: var(--up); font: inherit; cursor: pointer; }
+.link-button:hover { text-decoration: underline; }

@@ -74,4 +74,5 @@ ignore_names = [
     "editado",  # clave de un diccionario: solo se conserva
     "broker_connected",  # clave de un diccionario que lee `api/stream.py`
     "should_exit",  # lo lee uvicorn
+    "config_checked",  # lo lee starlette
 ]
