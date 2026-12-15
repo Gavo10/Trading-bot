@@ -1,0 +1,70 @@
+"""Configuración por variables de entorno o por el archivo `backend/.env` (ver `.env.example`)."""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, PydanticBaseSettingsSource, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+
+TradingMode = Literal["simulado", "operar"]
+
+
+class Settings(BaseSettings):
+    """Ajustes de la aplicación. Los valores por defecto nunca envían órdenes."""
+
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
+
+    host: str = "127.0.0.1"
+    port: int = Field(default=8010, ge=1, le=65535)
+    trading_mode: TradingMode = "simulado"
+    allow_real_account: bool = False
+    symbol: str = "XAUUSD"
+    extra_symbols: Annotated[tuple[str, ...], NoDecode] = ("EURUSD", "BTCUSD")
+    data_dir: Path = BACKEND_DIR.parent / "data"
+
+    @classmethod
+    def settings_customise_sources(
+        cls,
+        settings_cls: type[BaseSettings],
+        init_settings: PydanticBaseSettingsSource,
+        env_settings: PydanticBaseSettingsSource,
+        dotenv_settings: PydanticBaseSettingsSource,
+        file_secret_settings: PydanticBaseSettingsSource,
+    ) -> tuple[PydanticBaseSettingsSource, ...]:
+        """El `.env` manda: la terminal de VS Code puede conservar valores viejos, también de TRADING_MODE."""
+        return init_settings, dotenv_settings, env_settings, file_secret_settings
+
+    @field_validator("symbol")
+    @classmethod
+    def _clean_symbol(cls, value: str) -> str:
+        symbol = value.strip().upper()
+        if not symbol:
+            raise ValueError("SYMBOL no puede estar vacío")
+        return symbol
+
+    @field_validator("extra_symbols", mode="before")
+    @classmethod
+    def _split_symbols(cls, value: object) -> object:
+        """Acepta la lista separada por comas del `.env`."""
+        if isinstance(value, str):
+            return tuple(part.strip().upper() for part in value.split(",") if part.strip())
+        return value
+
+    @field_validator("data_dir")
+    @classmethod
+    def _absolute_data_dir(cls, value: Path) -> Path:
+        """Una ruta relativa parte de `backend/`, no de la carpeta desde la que se arranque."""
+        return value if value.is_absolute() else (BACKEND_DIR / value).resolve()
+
+    @property
+    def symbols(self) -> tuple[str, ...]:
+        """Símbolos que se operan, sin repetir y con el principal primero."""
+        return tuple(dict.fromkeys((self.symbol, *self.extra_symbols)))
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

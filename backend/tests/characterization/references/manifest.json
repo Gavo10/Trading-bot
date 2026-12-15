@@ -1,0 +1,22 @@
+{
+"commit":"877c5ed",
+"numpy":"2.5.5",
+"inputs":{
+"XAUUSD M5":"5e4d97e5a37a2593a3ae6386806c70f50c5ac9de459df0b04d7e654480dedea6",
+"EURUSD M5":"100b246dcb204efa56a72cd250c1dbd6324b7dde02ca4b1c147d91837f1ad66e",
+"BTCUSD M5":"0326ddcaa9dddd1d7934026147cc3a2f242a808585f98f4eb49c65bdf90d9dfb",
+"XAUUSD M1":"7fb1831b5b30429dd20be680fe191609ab3e7d3eab990e0564685d5deddaafaf"
+},
+"signals":{
+"pullback long":348,
+"pullback short":304,
+"rsi long":15,
+"rsi short":7,
+"breakout long":579,
+"breakout short":529,
+"ob long":38,
+"ob short":41,
+"fvg long":254,
+"fvg short":224
+}
+}
