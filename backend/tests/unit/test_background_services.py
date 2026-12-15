@@ -165,7 +165,6 @@ def test_operated_days_follow_the_signals_of_every_symbol_without_metatrader(tmp
         assert after is not None
         assert after.account == before.account
         assert [(totals.trades, totals.profit) for _, totals in after.operated if totals.trades] == [(2, 5.0)]
-        assert not [path for path in page.folder.rglob("*") if path.suffix in (".csv", ".xlsx")]
 
     run(scenario())
 

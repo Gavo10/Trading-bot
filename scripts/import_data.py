@@ -302,7 +302,7 @@ def _existing_data(target: DataPaths) -> list[Path]:
     """Los datos que ya hay en el destino, sin las copias de importaciones anteriores."""
     if not target.root.is_dir():
         return []
-    return sorted([*target.root.glob("*.json"), *target.records.glob("*.json")])
+    return sorted([*target.root.glob("*.json"), *target.records.glob("*.json"), *target.records.glob("*.csv")])
 
 
 def mismatches(plan: Plan, located: Callable[[Path], Path]) -> list[str]:
@@ -373,7 +373,7 @@ def _print_plan(plan: Plan) -> None:
         print(f"{item.name:<40}{item.found:>8}{item.excluded:>11}{item.count:>9}")
     for notice in plan.notices:
         print(f"- {notice}")
-    print("- Los históricos en CSV y Excel no se copian: este bot no los usa. Siguen en el original.")
+    print("- Los históricos en CSV y Excel no se copian: son otros. Siguen en el original.")
     print("- .env y telegram.session no se copian: configura backend/.env e inicia sesión en Telegram aparte.")
 
 

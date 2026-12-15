@@ -12,6 +12,7 @@ from typing import Any
 from app.core.config import Settings
 from app.domain.broker import SymbolSpec
 from app.repositories.broker.factory import Broker, create_broker
+from app.repositories.history_csv import HistoryFile
 from app.repositories.odds import OddsRepository
 from app.repositories.paths import DataPaths
 from app.repositories.settings import AgentRepository, LotRepository
@@ -24,6 +25,7 @@ from app.services.chart_service import ChartService
 from app.services.connection import ConnectionMonitor
 from app.services.daily_service import DailyService
 from app.services.exit_manager import ExitManager
+from app.services.history_recorder import HistoryRecorder
 from app.services.history_service import HistoryService
 from app.services.live_feed import LiveFeed
 from app.services.market_scanner import MarketScanner
@@ -57,6 +59,7 @@ class Services:
     history: HistoryService
     daily: DailyService
     charts: ChartService
+    recorder: HistoryRecorder
     page: PageState
     feed: LiveFeed
 
@@ -85,6 +88,7 @@ async def running(services: Services) -> AsyncIterator[None]:
         "mensajes de Telegram": services.source.run(services.telegram.receive),
         "backtest": services.backtests.run(),
         "resultado por día": services.daily.run(),
+        "historial en CSV": services.recorder.run(),
         "datos en vivo": services.feed.run(),
     }
     tasks = [asyncio.create_task(_logged(name, loop), name=name) for name, loop in loops.items()]
@@ -156,6 +160,7 @@ def create_services(
     monitor = PositionMonitor(market, account, orders, all_books, odds)
     exits = ExitManager(market, account, orders, clock)
     daily = DailyService(account, main, list(books.values()), clock)
+    history = HistoryService(account, books, telegram_book, monitor, odds, server_clock, settings.telegram_channels)
     connection = ConnectionMonitor(market)
     page = PageState(scanners, monitor, agents, telegram_book, source, backtests, daily)
     return Services(
@@ -169,8 +174,9 @@ def create_services(
         source=source,
         connection=connection,
         backtests=backtests,
-        history=HistoryService(account, books, telegram_book, monitor, odds, server_clock, settings.telegram_channels),
+        history=history,
         daily=daily,
+        recorder=HistoryRecorder(history, daily, HistoryFile(paths.history)),
         charts=ChartService(market, scanners, server_clock),
         page=page,
         feed=LiveFeed(market, account, connection, books, page, server_clock, clock),

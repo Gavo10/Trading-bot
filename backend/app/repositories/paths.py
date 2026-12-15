@@ -48,6 +48,11 @@ class DataPaths:
         return self.records / "probabilidades.json"
 
     @property
+    def history(self) -> Path:
+        """Las operaciones cerradas, en CSV. No existe en el original."""
+        return self.records / "historial.csv"
+
+    @property
     def telegram_messages(self) -> Path:
         return self.data_dir / "registros" / "telegram_mensajes.json"
 

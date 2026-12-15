@@ -121,6 +121,7 @@ Tradebot-with-metatrader/
 │   │   │   ├── backtest_service.py  backtest, perfil de los canales y estudio de Fibonacci, en un hilo
 │   │   │   ├── history_service.py   historial de la cuenta
 │   │   │   ├── daily_service.py     resultado por día
+│   │   │   ├── history_recorder.py  guarda el historial en CSV
 │   │   │   ├── chart_service.py     velas anteriores, de una operación y de Fibonacci
 │   │   │   ├── server_clock.py      horas del servidor del broker y UTC
 │   │   │   ├── connection.py        vigila la conexión con MetaTrader y la recupera
@@ -130,7 +131,7 @@ Tradebot-with-metatrader/
 │   │   ├── repositories/      disco y sistemas externos
 │   │   │   ├── broker/        datos de mercado y órdenes: MetaTrader o simulado (ver 6)
 │   │   │   ├── signals.py, telegram_trades.py, settings.py, odds.py
-│   │   │   ├── telegram_messages.py
+│   │   │   ├── history_csv.py, telegram_messages.py
 │   │   │   ├── paths.py, files.py, records.py   rutas, escritura atómica y conversión de los JSON
 │   │   │   └── telegram_client.py   mensajes de los canales, con Telethon
 │   │   └── api/               un router por tema

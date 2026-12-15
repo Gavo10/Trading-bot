@@ -186,6 +186,7 @@ def test_dry_run_writes_nothing(source: Path, tmp_path: Path, capsys: pytest.Cap
 def test_second_run_needs_replace_and_keeps_a_copy(source: Path, tmp_path: Path) -> None:
     run(source)
     (tmp_path / "data" / "senales_VIEJO.json").write_text("[]", encoding="utf-8")
+    (tmp_path / "data" / "registros" / "historial.csv").write_text("de la demo", encoding="utf-8")
     first = fingerprint(tmp_path / "data")
 
     assert run(source) == 1
@@ -195,6 +196,7 @@ def test_second_run_needs_replace_and_keeps_a_copy(source: Path, tmp_path: Path)
     (backup,) = (tmp_path / "data").glob("respaldo-*")
     assert fingerprint(backup) == first
     assert not (tmp_path / "data" / "senales_VIEJO.json").exists()
+    assert not (tmp_path / "data" / "registros" / "historial.csv").exists()
     assert (tmp_path / "data" / "senales.json").read_bytes() == (backup / "senales.json").read_bytes()
 
 

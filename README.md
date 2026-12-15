@@ -141,6 +141,18 @@ Es opcional. Para que el bot escuche los canales de señales:
 Pide el teléfono, el código y, si la hay, la contraseña de la verificación en dos pasos. La sesión queda en
 `data/tradebot_telegram.session`, fuera de git. Da acceso a tu cuenta: no la compartas. No uses la del bot original.
 
+## Historial en CSV
+
+El bot añade cada operación cerrada a `data/registros/historial.csv` (en modo simulado, `data/simulado/registros/`). Al
+arrancar apunta también las que ya estaban en MetaTrader.
+
+- **Columnas:** las de la sección «Historial», con la probabilidad, quién la abrió y quién la cerró, y el número de
+  posición. Las horas son las del servidor del broker.
+- **Las filas guardadas no cambian**, aunque el bot olvide después con qué señal se abrieron.
+- **Se puede abrir en Excel.** Mientras esté abierto no se añade nada; al cerrarlo se ponen al día las que falten. No lo
+  guardes desde Excel: si cambia su formato, el bot lo aparta y empieza otro.
+- **Si cambias de cuenta**, mueve antes el archivo o usa otra `DATA_DIR`: si no, se mezclan las operaciones de las dos.
+
 ## Importar los datos del bot original
 
 Copia señales, operaciones de Telegram, lotajes, agentes, probabilidades y mensajes exportados a la carpeta de datos
@@ -160,8 +172,8 @@ $LASTEXITCODE   # 0 si todo se ha importado y comprobado
 - **Agentes:** los que abren operaciones se importan apagados. El programa dice cuáles estaban encendidos.
 - **Operaciones abiertas:** si las hay, avisa. Los dos bots no deben gestionarlas a la vez.
 - **Símbolos:** `SYMBOL` y `EXTRA_SYMBOLS` de `backend/.env` deben ser los del original.
-- **No se copian** `.env` ni `telegram.session`: se configuran aparte. Tampoco los históricos en CSV ni los Excel: este
-  bot no los usa, porque el historial se consulta en MetaTrader o en la página.
+- **No se copian** `.env` ni `telegram.session`: se configuran aparte. Tampoco los históricos en CSV ni los Excel,
+  que son otros. El historial de este bot se llena solo con el de MetaTrader.
 - **Si algo está dañado o no cuadra**, no se importa nada y el código de salida no es 0.
 
 ## Cambiar del bot original a este
