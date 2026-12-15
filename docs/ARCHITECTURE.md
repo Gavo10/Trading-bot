@@ -94,7 +94,11 @@ Tradebot-with-metatrader/
 │   │   │   ├── exits.py       SL, TP1-TP3, parciales, trailing
 │   │   │   ├── odds.py        probabilidad de éxito
 │   │   │   ├── backtest.py    simulación y Monte Carlo
-│   │   │   └── telegram_parser.py
+│   │   │   ├── watch.py       qué falta para cada señal y tendencia
+│   │   │   ├── broker_time.py hora del servidor del broker
+│   │   │   ├── telegram_parser.py
+│   │   │   ├── telegram_profile.py  estilo y acierto de los canales
+│   │   │   └── results.py     forma de los datos que salen del dominio
 │   │   ├── services/          casos de uso
 │   │   │   ├── market_scanner.py    busca señales al cerrar cada vela
 │   │   │   ├── signal_service.py    ciclo de vida de una señal

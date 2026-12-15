@@ -117,3 +117,23 @@ def test_telegram_parser_covers_every_kind(references: dict[str, Any]) -> None:
         "other_symbol",
     }
     assert any(result is None for _, result in parsed.values())
+
+
+def test_outcomes_cover_every_result(references: dict[str, Any]) -> None:
+    case = references["signals_outcome"]
+    paths = {tuple(result) for result in case["paths"].values()}
+    after_signals = {row[key][0] for row in table_rows(case["history"]) for key in ("tp1", "tp")}
+
+    assert {result for result, _ in paths} == {"won", "lost", None}
+    assert after_signals == {"won", "lost", None}
+
+
+def test_profile_covers_matches_style_and_missing_data(references: dict[str, Any]) -> None:
+    built = references["telegram_profile"]["build"]
+    style = [trait for profile in built.values() for trait in profile["style"]]
+
+    assert {trait["more"] for trait in style} == {True, False}
+    assert all(0 < built["todas"][key] < 1 for key in ("tp1_rate", "random_tp1_rate"))
+    assert 10 <= built["todas"]["tp1_known"] < built["todas"]["matched"] < built["todas"]["signals"]
+    assert built["pocas señales"]["matched"] > 0
+    assert built["pocas señales"]["traits"] == []

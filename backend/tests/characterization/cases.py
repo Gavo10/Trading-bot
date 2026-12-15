@@ -4,8 +4,12 @@ Cada función recibe los módulos que se prueban. El generador pasa los del proy
 pasarán los nuevos y compararán el resultado con `reference.differences(reference.load(nombre), ...)`.
 """
 
+import json
+import tempfile
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -16,6 +20,7 @@ from tests.characterization.candles import (
     H1,
     H4,
     M1,
+    M5,
     M15,
     M30,
     MARKETS,
@@ -47,6 +52,7 @@ class Modules:
     backtest: Any
     broker_time: Any
     telegram_parser: Any
+    telegram_profile: Any
 
 
 def _table(columns: Iterable[str], rows: Iterable[Any]) -> dict[str, Any]:
@@ -100,6 +106,47 @@ def signals(m: Modules) -> dict[str, Any]:
     out["pocas velas"] = _signals_case(m, history(MARKETS[0])[:10], 0.01)
     out["precio inmóvil"] = _signals_case(m, flat_candles(90), 0.01)
     return out
+
+
+# (máximo, mínimo) Bid de cada vela tras una entrada con SL y TP a 2 de distancia del precio 100
+OUTCOME_PATHS = {
+    "tp": [(101.0, 99.0), (102.0, 99.5)],
+    "sl": [(101.0, 99.0), (100.5, 98.0)],
+    "sl y tp en la misma vela": [(102.5, 97.5)],
+    "nada": [(101.9, 98.1), (101.8, 98.3)],
+    "a menos del spread del máximo": [(101.8, 99.0)],
+    "a menos del spread del mínimo": [(101.0, 97.9)],
+    "sin velas": [],
+}
+
+
+def signals_outcome(m: Modules) -> dict[str, Any]:
+    """Qué toca primero el precio: con velas a mano y tras cada señal del historial, a TP1 y al último TP."""
+    paths = {
+        f"{side} | {name} | spread {spread}": m.signals.outcome(
+            side,
+            98.0 if side == "long" else 102.0,
+            102.0 if side == "long" else 98.0,
+            [
+                {"time": k * M15, "open": 100.0, "high": high, "low": low, "close": 100.0, "spread": spread}
+                for k, (high, low) in enumerate(path)
+            ],
+            0.01,
+        )
+        for side in SIDES
+        for name, path in OUTCOME_PATHS.items()
+        for spread in (0, 30)
+    }
+    rows = []
+    for market in MARKETS:
+        bars = resample(history(market), M30)
+        found = m.signals.scan(bars, m.signals.compute_indicators(bars), market.point)
+        for bar, setups in sorted(found.items()):
+            for s in setups:
+                later = bars[bar + 1 : bar + 41]
+                results = [m.signals.outcome(s.side, s.sl, tp, later, market.point) for tp in (s.tps[0], s.tps[-1])]
+                rows.append((market.name, bar, s.setup, s.side, *results))
+    return {"paths": paths, "history": _table(("market", "bar", "setup", "side", "tp1", "tp"), rows)}
 
 
 # ---------- Order Blocks y FVG ----------
@@ -455,6 +502,121 @@ def telegram_parser(m: Modules) -> dict[str, Any]:
     }
 
 
+# ---------- Perfil de Telegram ----------
+
+PROFILE_PARAMETERS = ("TRAITS", "STYLE_Z", "RANDOM_PER_SIGNAL", "HORIZON", "ZONE_DAYS", "SWING")
+PROFILE_INDICATORS = ("atr", "vwap", "m5_ema20", "m5_ema50", "m5_adx", "utc_hour", "prev_swing_low", "prev_swing_high")
+PROFILE_SETUP = ("utc", "side", "zone", "sl", "tp1", "tps", "channel")
+
+
+def _utc(server_time: int) -> int:
+    """Hora UTC de una hora del servidor de las velas de M1, que cruzan el cambio de hora."""
+    return server_time - (3 if server_time >= DST_WEEK + 3 * DAY else 2) * H1
+
+
+def _profile_setup(bar: Candle, side: int, distance: float) -> dict[str, Any]:
+    close = bar["close"]
+    tps = [round(close + side * distance * n, 2) for n in (1, 2, 3)]
+    return {
+        "key": f"canal:{bar['time']}",
+        "utc": _utc(bar["time"] + M1) + 20,
+        "side": side,
+        "zone": [round(close - 0.5, 2), round(close + 0.5, 2)],
+        "sl": round(close - side * distance * 1.3, 2),
+        "tp1": tps[0],
+        "tps": tps,
+        "channel": "Canal inventado",
+    }
+
+
+def profile_setups(with_momentum: int = 1) -> list[dict[str, Any]]:
+    """Señales inventadas a favor del impulso (en contra, con -1) y casi siempre por la mañana, para que el perfil tenga
+    un estilo. Con repetidas, recientes sin resultado, en fin de semana y fuera del historial."""
+    bars = minutes()
+    setups = []
+    for i in range(200, len(bars) - 1, 83):
+        change = bars[i]["close"] - bars[i - 15]["close"]
+        morning = 7 <= _utc(bars[i]["time"]) // H1 % 24 < 12
+        if change and (morning or i % 5 == 0):
+            setups.append(_profile_setup(bars[i], with_momentum if change > 0 else -with_momentum, 2.0 + i % 4))
+    setups += [_profile_setup(bars[-20], side, 40.0) for side in (1, -1)]
+    repeated = [{**setup, "utc": setup["utc"] // 900 * 900 + 5} for setup in setups[::9]]
+    closed = {**setups[0], "utc": _utc(DST_WEEK + 3 * DAY - 5 * H1)}
+    return [*setups, *repeated, closed, {**setups[0], "utc": DST_WEEK - 30 * DAY}]
+
+
+def _book_items() -> list[dict[str, Any]]:
+    """Señales como las guarda el agente de Telegram: completas y a medias."""
+    item = {
+        "chat_id": -100,
+        "msg_id": 7,
+        "posted": 1_772_700_000.75,
+        "side": "long",
+        "zone": [2650.5, 2646.0],
+        "sl": 2640,
+        "tps": [2655, 2660.5],
+        "channel": "Canal inventado",
+    }
+    sale = {**item, "msg_id": 8, "side": "short", "zone": [2650, 2650], "sl": 2660.5, "tps": [2645], "channel": None}
+    return [item, sale, *({**item, key: None} for key in ("zone", "sl", "tps", "posted"))]
+
+
+def _stored_messages() -> list[dict[str, Any]]:
+    """El historial de mensajes: desordenado y con dos ediciones de una misma señal."""
+    messages = [
+        {
+            "canal": "Canal inventado" if k % 2 else None,
+            "id": k,
+            "fecha": datetime.fromtimestamp(DST_WEEK + k * 1000, UTC).isoformat(),
+            "texto": text,
+        }
+        for k, text in enumerate(MESSAGES.values())
+    ]
+    edited = {**messages[0], "fecha": datetime.fromtimestamp(DST_WEEK + 500, UTC).isoformat()}
+    return [edited, *reversed(messages)]
+
+
+def _setups_from_file(m: Modules) -> Any:
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "mensajes.json"
+        path.write_text(json.dumps(_stored_messages()), encoding="utf-8")
+        return m.telegram_profile.setups_from_messages(path)
+
+
+def _profile_indicators(m: Modules, m1: list[Candle], m5: list[Candle]) -> dict[str, Any]:
+    ind = m.telegram_profile.indicators(m1, m5)
+    rows = [i for i in range(len(m1)) if i < 40 or i % 37 == 0 or i == len(m1) - 1]
+    values = [[float(ind[key][i]) for key in PROFILE_INDICATORS] for i in rows]
+    return _table(
+        ("bar", *PROFILE_INDICATORS),
+        ((i, *(None if np.isnan(x) else x for x in row)) for i, row in zip(rows, values, strict=True)),
+    )
+
+
+def telegram_profile(m: Modules) -> dict[str, Any]:
+    profile, setups, against = m.telegram_profile, profile_setups(), profile_setups(-1)
+    m1 = minutes()
+    m5, m15 = resample(m1, M5), resample(m1, M15)
+    return {
+        "parameters": {name: getattr(profile, name) for name in PROFILE_PARAMETERS},
+        "build": {
+            "todas": profile.build(setups, m1, m5, m15, 0.01),
+            "a la contra": profile.build(against, m1, m5, m15, 0.01),
+            "con desfase medido": profile.build(setups, m1, m5, m15, 0.01, 1),
+            "sin zonas": profile.build(setups, m1, m5, m15[:50], 0.01),
+            "pocas señales": profile.build(setups[:5], m1, m5, m15, 0.01),
+            "sin señales": profile.build([], m1, m5, m15, 0.01),
+        },
+        "indicators": _profile_indicators(m, m1, m5),
+        "setups_from_book": _table(
+            PROFILE_SETUP, ([s[key] for key in PROFILE_SETUP] for s in profile.setups_from_book(_book_items()))
+        ),
+        "setups_from_messages": _table(
+            PROFILE_SETUP, ([s[key] for key in PROFILE_SETUP] for s in _setups_from_file(m))
+        ),
+    }
+
+
 # ---------- Parámetros ----------
 
 # Los que docs/ARCHITECTURE.md (apartado 3) manda eliminar no forman parte de la referencia.
@@ -475,6 +637,7 @@ def parameters(m: Modules) -> dict[str, Any]:
 
 CASES: dict[str, Callable[[Modules], dict[str, Any]]] = {
     "signals": signals,
+    "signals_outcome": signals_outcome,
     "zones": zones,
     "levels": levels,
     "exits": exits,
@@ -483,6 +646,7 @@ CASES: dict[str, Callable[[Modules], dict[str, Any]]] = {
     "backtest": backtest,
     "broker_time": broker_time,
     "telegram_parser": telegram_parser,
+    "telegram_profile": telegram_profile,
     "parameters": parameters,
 }
 
