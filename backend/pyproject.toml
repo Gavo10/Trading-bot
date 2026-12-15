@@ -51,6 +51,7 @@ files = ["app", "tests"]
 
 [tool.vulture]
 paths = ["app", "tests"]
+exclude = ["*/domain/results.py"]  # solo declara claves de diccionarios, y vulture no las ve usarse
 min_confidence = 60
 # Nombres que usan FastAPI, Pydantic y pytest, no nuestro código.
 ignore_decorators = ["@router.*", "@field_validator", "@pytest.fixture*"]

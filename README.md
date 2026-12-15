@@ -2,7 +2,8 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: terminada la fase 1 (base del backend y pruebas). Todavía no opera ni se conecta con MetaTrader.
+Estado: terminada la fase 2 (reglas de trading en `backend/app/domain/`, con el mismo resultado que el original). Todavía
+no opera ni se conecta con MetaTrader.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
@@ -61,6 +62,7 @@ git diff --stat tests/characterization/references   # sin cambios si nada se ha 
 El generador extrae el commit a una carpeta temporal. No modifica el original, no lee su `.env` y no conecta con
 MetaTrader.
 
+- **Paridad:** `test_parity.py` pasa el dominio nuevo por los mismos casos. `new_modules.py` solo adapta nombres y tipos.
 - **Qué se prueba:** `cases.py` define las llamadas, `candles.py` las velas y `telegram_messages.py` los mensajes,
   todos inventados.
 - **Tolerancia:** los decimales se guardan con 12 cifras significativas y se comparan con una diferencia relativa de
