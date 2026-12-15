@@ -112,7 +112,8 @@ Tradebot-with-metatrader/
 │   │   ├── repositories/      disco y sistemas externos
 │   │   │   ├── broker/        interfaz Broker, MT5 en proceso aparte, broker falso
 │   │   │   ├── signals.py, telegram_trades.py, settings.py, odds.py
-│   │   │   ├── history_csv.py, daily_excel.py
+│   │   │   ├── history_csv.py, daily_excel.py, telegram_messages.py
+│   │   │   ├── paths.py, files.py, records.py   rutas, escritura atómica y conversión de los JSON
 │   │   │   └── telegram_client.py
 │   │   └── api/               routers, esquemas Pydantic y WebSocket
 │   ├── tests/                 unit, characterization, integration

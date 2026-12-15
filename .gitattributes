@@ -1,2 +1,4 @@
 # Finales de línea LF en todos los archivos de texto
 * text=auto eol=lf
+# Archivos escritos por el bot original: se comparan byte a byte (CSV con CRLF y BOM)
+backend/tests/characterization/storage_references/** -text

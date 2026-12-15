@@ -1,0 +1,2 @@
+﻿id,fecha_senal,temporalidad,patron,direccion,lote,entrada,sl,tp,probabilidad_pct,casos,decision,resultado,precio_salida,resultado_usd,fecha_resultado,ticket_mt5,simbolo
+M15-1,2025-06-15 10:00,M15,"Reversión RSI, vieja",largo,0.01,2650.0,2645.0,2660.0,51.2,40,rechazada,ganadora,2660.0,10.0,2025-06-15 12:00,,
