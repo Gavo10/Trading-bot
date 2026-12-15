@@ -11,7 +11,7 @@ from dataclasses import replace
 from typing import Literal
 
 from app.domain import lifecycle, lots, patterns
-from app.domain.broker import ClosedStatus, Fill, PositionStatus, SymbolSpec
+from app.domain.broker import ClosedStatus, Fill, LostOpening, PositionStatus, SymbolSpec
 from app.domain.models import VISIBLE_SIGNALS, AgentName, Bar, OpenAttempt, PartialClose, Setup, Signal, SignalStatus
 from app.domain.scanning import Analysis
 from app.repositories.history_csv import SignalHistory
@@ -107,6 +107,16 @@ class SignalService:
     def doubtful(self) -> list[Signal]:
         """Las que tienen su orden de apertura sin aclarar en este modo."""
         return [replace(s) for s in self._signals.values() if lifecycle.in_doubt(s) and not self._is_foreign(s)]
+
+    def lost_openings(self) -> list[LostOpening]:
+        return [
+            LostOpening(
+                *(s.id, s.side, lifecycle.opener_of(s.opening.agent)),
+                *(lifecycle.order_comment(s, s.opening.agent), s.opening.since, s.opening.agent),
+            )
+            for s in self.doubtful()
+            if s.opening is not None
+        ]
 
     def open_tickets(self) -> dict[int, str]:
         return {s.ticket: s.id for s in self.open_signals() if s.ticket}
@@ -225,7 +235,7 @@ class SignalService:
         """Aviso de la tarjeta. Se guarda con el siguiente cambio."""
         self._find(signal_id).note = note
 
-    def set_close_at(self, signal_id: str, tp: int | None, *, auto: bool) -> None:
+    def set_close_at(self, signal_id: str, tp: int | None, *, auto: bool = False) -> None:
         """TP en el que se cierra entera. `auto`: lo puso el botón del símbolo, no el usuario en la tarjeta."""
         signal = self._find(signal_id)
         signal.close_at, signal.close_at_auto = tp, auto and tp is not None

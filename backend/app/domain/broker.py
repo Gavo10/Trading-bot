@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
-from app.domain.models import Side
+from app.domain.models import AgentName, Side
 
 BotOpener = Literal["app", "telegram", "zones", "auto"]  # aceptada en la página o abierta por un agente
 TradeActor = BotOpener | Literal["desktop", "mobile", "web", "program"]  # «program»: el programa de otro
@@ -69,6 +69,18 @@ class Fill:
 
 
 @dataclass(frozen=True, slots=True)
+class LostOpening:
+    """Apertura enviada cuya respuesta se perdió: lo que hace falta para buscarla. `trade_id`: la señal que la pidió."""
+
+    trade_id: str
+    side: Side
+    opener: BotOpener
+    comment: str
+    since: int
+    agent: AgentName | None
+
+
+@dataclass(frozen=True, slots=True)
 class Position:
     """Posición abierta, la haya abierto quien sea. `sl` y `tp` son 0 si no tiene."""
 
@@ -107,7 +119,8 @@ PositionStatus = OpenStatus | ClosedStatus
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AccountTrade:
     """Operación del historial de la cuenta, abierta o cerrada. `sl_open` y `tp_open`: los que tenía al entrar;
-    `sl_tp_from`: si `sl` y `tp` son los del cierre, los de la apertura o los actuales."""
+    `sl_tp_from`: si `sl` y `tp` son los del cierre, los de la apertura o los actuales; `magic`: el número con el que la
+    abrió un programa."""
 
     position: int
     symbol: str
@@ -127,6 +140,7 @@ class AccountTrade:
     closed_by: CloseReason | None
     comment: str
     is_open: bool
+    magic: int = 0
 
 
 @dataclass(frozen=True, slots=True)

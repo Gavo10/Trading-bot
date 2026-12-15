@@ -11,6 +11,7 @@ ZoneKind = Literal["ob", "fvg"]
 SIDES: tuple[Side, ...] = ("long", "short")
 TIMEFRAME_SECONDS = {"M1": 60, "M5": 300, "M15": 900, "M30": 1800, "H1": 3600, "H4": 14400}
 DAY_SECONDS = 86400
+CHART_TIMEFRAMES = ("M1", "M15", "M30", "H1", "H4")  # las que se pueden ver en la gráfica
 
 
 def direction(side: Side) -> int:
@@ -90,6 +91,17 @@ class Setup:
     def tp(self) -> float:
         """El TP de la posición en MetaTrader: el último de la escalera."""
         return self.tps[-1]
+
+
+@dataclass(frozen=True, slots=True)
+class ChannelMessage:
+    """Mensaje nuevo o editado de un canal de Telegram. `posted`: hora de publicación, en UTC."""
+
+    chat_id: int
+    channel: str
+    msg_id: int
+    text: str
+    posted: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -258,6 +270,7 @@ class TelegramTrade:
     close_at: int | None = None
     closing: bool = False
     hidden: bool = False  # omitida que ya no se muestra
+    opening: OpenAttempt | None = None  # se guarda antes de enviar la orden, como en `Signal`
 
 
 @dataclass(frozen=True, slots=True)

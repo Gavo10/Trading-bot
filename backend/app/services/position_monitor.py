@@ -7,8 +7,9 @@ from app.domain import odds
 from app.domain.broker import OpenStatus, Position
 from app.repositories.broker.interface import AccountReader, MarketData
 from app.repositories.odds import OddsRepository
-from app.services.order_service import OrderService, TradeBook
+from app.services.order_service import OrderService
 from app.services.signal_service import SignalService
+from app.services.trade_book import TradeBook
 
 
 @dataclass(frozen=True, slots=True)

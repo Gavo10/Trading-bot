@@ -20,6 +20,7 @@ from app.domain.broker import (
 )
 from app.domain.models import Bar, Side, direction
 from app.repositories.broker.errors import BrokerConnectionError
+from app.repositories.broker.rules import fixed_levels
 from tests.fakes.market import FakeMarket
 
 CONTRACT = 100.0
@@ -57,6 +58,9 @@ class FakeBroker(FakeMarket):
         self.orders: list[Order] = []
         self.replies: list[Reply] = []
         self.gate: asyncio.Event | None = None
+        self.history: list[AccountTrade] = []
+        self.daily: DailyResults | None = None
+        self.other_quotes: dict[str, Quote] = {}  # de los símbolos que no son el oro
         self.history_ready = True
         self._next_ticket, self._step = first_ticket, step
         self._late: list[Callable[[], object]] = []
@@ -64,8 +68,18 @@ class FakeBroker(FakeMarket):
     async def bars(self, symbol: str, timeframe: str, count: int) -> list[Bar]:
         return self.series.get(timeframe, [])[-count:]
 
+    async def quote(self, symbol: str, *, urgent: bool = False) -> Quote | None:
+        other = self.other_quotes.get(symbol) if self.responds else None
+        return other or await super().quote(symbol, urgent=urgent)
+
     async def bars_history(self, symbol: str, timeframe: str, want: int) -> list[Bar]:
         return await self.bars(symbol, timeframe, want)
+
+    async def bars_before(self, symbol: str, timeframe: str, before: int, count: int) -> list[Bar]:
+        return [bar for bar in self.series.get(timeframe, []) if bar.time < before][-count:]
+
+    async def bars_range(self, symbol: str, timeframe: str, start: int, end: int) -> list[Bar]:
+        return [bar for bar in self.series.get(timeframe, []) if start <= bar.time <= end]
 
     # ---------- Situaciones ----------
 
@@ -117,13 +131,13 @@ class FakeBroker(FakeMarket):
             raise BrokerConnectionError("sin conexión")
 
     async def account(self) -> Account | None:
-        raise NotImplementedError
+        return Account(10_000.0, 10_000.0, "USD", demo=True) if self.responds else None
 
     async def trade_history(self) -> list[AccountTrade] | None:
-        raise NotImplementedError
+        return self.history if self.responds else None
 
     async def daily_results(self, symbol: str, days: int) -> DailyResults | None:
-        raise NotImplementedError
+        return self.daily if self.responds else None
 
     async def positions(self, symbol: str, *, urgent: bool = False) -> list[Position] | None:
         if not self.responds:
@@ -206,7 +220,18 @@ class FakeBroker(FakeMarket):
         comment: str,
         skip_if_reached: float | None = None,
     ) -> Fill:
-        raise NotImplementedError
+        def execute() -> Fill:
+            ticket = self._next_ticket
+            self._next_ticket += self._step
+            entry = self.now.ask if side == "long" else self.now.bid
+            position = Position(ticket, side, lot, entry, sl, tp, 0.0, self.now.time, "expert")
+            self.add(Deal(position, symbol, "telegram", comment))
+            return Fill(ticket, entry, sl, tp, lot, self.now.time)
+
+        self._check_connection()
+        fixed_levels(side, sl, tp, skip_if_reached)(self.now.ask if side == "long" else self.now.bid)
+        order = ("open_at", symbol, side, lot, sl, tp, comment, skip_if_reached)
+        return await self._send(order, execute)
 
     async def modify_position(self, ticket: int, sl: float, tp: float) -> bool:
         """Como la real, no envía nada si los niveles ya son esos."""

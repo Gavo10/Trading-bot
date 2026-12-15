@@ -45,6 +45,14 @@ Todo lo demás se conserva igual.
 10. Cerrar la página mientras se envía una orden no impide que quede registrada.
 11. Si MetaTrader acepta un cierre y la posición sigue abierta, su tarjeta vuelve a verse. El original la dejaba oculta.
 12. Si se pierde la conexión a mitad de un cierre en grupo, las posiciones ya cerradas se registran igualmente.
+13. Lo que se escribe en modo simulado va a `DATA_DIR/simulado/`. No cambia los datos con los que se opera.
+14. Telegram, órdenes con respuesta perdida:
+    - el original daba la señal por omitida aunque la orden hubiera entrado, y nadie gestionaba la posición. Ahora queda
+      en duda y se busca en MetaTrader, también tras un reinicio;
+    - mientras haya una en duda, otra señal de Telegram se omite con el motivo.
+15. Telegram, aviso completado en otro mensaje: si después se edita el aviso, ya no se abre una segunda operación.
+16. La conexión con MetaTrader se recupera aunque no haya ninguna página abierta. El original la esperaba.
+17. Un nombre vacío en `TELEGRAM_CHANNELS` se ignora. En el original valdría para cualquier chat.
 
 ## Requisitos y riesgos
 

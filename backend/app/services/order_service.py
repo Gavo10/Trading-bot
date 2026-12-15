@@ -15,38 +15,28 @@ import time
 from collections import defaultdict
 from collections.abc import Coroutine, Sequence
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol
+from typing import Any, Literal
 
 from app.domain import exits, lifecycle
 from app.domain.broker import ClosedStatus, Fill, OpenStatus, Position, PositionStatus, SymbolSpec
-from app.domain.models import AgentName, Side, Signal
+from app.domain.models import AgentName, Side, Signal, TelegramTrade
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
 from app.repositories.broker.interface import MarketData, Trading
 from app.repositories.odds import OddsRepository
 from app.services.errors import NotAllowedError
 from app.services.signal_service import SignalService
+from app.services.telegram_book import TelegramBook
+from app.services.trade_book import TradeBook
 
 log = logging.getLogger(__name__)
 
 BROKER_ERRORS = (OrderRejectedError, OrderOutcomeUnknownError, BrokerConnectionError)
+_NOT_SENT = (NotAllowedError, OrderRejectedError, BrokerConnectionError)  # la orden no entró
 
 CloseGroup = Literal["all", "profit", "loss"]
 _GROUP_NAMES: dict[CloseGroup, str] = {"all": "todas", "profit": "rentables", "loss": "no rentables"}
 _ALREADY_CLOSED = "Esta operación ya está cerrada."
-
-
-class TradeBook(Protocol):
-    """Quien lleva operaciones del programa y registra lo que les pasa: las señales de un símbolo o las de Telegram."""
-
-    def open_tickets(self) -> dict[int, str]:
-        """Las abiertas: ticket e identificador."""
-
-    def known_tickets(self) -> set[int]:
-        """Los de todas sus operaciones, también las cerradas."""
-
-    def update_position(self, trade_id: str, status: PositionStatus, /) -> bool: ...
-
-    def mark_closing(self, trade_id: str, /) -> None: ...
+_OTHER_IN_DOUBT = "Hay otra orden sin confirmar en este símbolo: espera a que se compruebe en MetaTrader."
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,45 +133,90 @@ class OrderService:
             book.set_note(signal_id, f"No se pudo poner su TP en TP{choice}: {error}")
             log.warning("TP%s: no se pudo en %s: %s", choice, signal_id, error)
 
-    async def settle_openings(self, book: SignalService) -> bool:
-        """Busca en MetaTrader las órdenes de apertura en duda. True si se aclaró alguna."""
-        if not book.doubtful() or self.busy:
-            return False
-        return await self._protected(f"Órdenes en duda de {book.symbol}", self._settle_openings(book))
+    async def open_telegram(self, book: TelegramBook, trade_id: str) -> None:
+        """Abre una señal de Telegram en «executing», con sus niveles, si el precio no pasó ya su TP1. Si no entra, la
+        omite con el motivo."""
+        await self._protected(f"Telegram {trade_id}", self._open_telegram(book, trade_id))
 
-    async def _settle_openings(self, book: SignalService) -> bool:
+    async def _open_telegram(self, book: TelegramBook, trade_id: str) -> None:
+        async with self._lock:
+            trade = book.get(trade_id)
+            if trade.status != "executing" or trade.opening is not None:
+                raise NotAllowedError("Esta señal de Telegram ya se intentó abrir.")
+            try:
+                fill = await self._send_telegram(book, trade)
+            except OrderOutcomeUnknownError:
+                raise
+            except Exception as error:
+                # Un error inesperado después de enviarla la deja en duda.
+                if isinstance(error, _NOT_SENT) or book.get(trade_id).opening is None:
+                    book.skip(trade_id, str(error) if isinstance(error, _NOT_SENT) else f"error inesperado: {error!r}")
+                raise
+            self._register_telegram_fill(book, trade_id, fill)
+
+    async def _send_telegram(self, book: TelegramBook, trade: TelegramTrade) -> Fill:
+        if book.lost_openings():
+            raise NotAllowedError(_OTHER_IN_DOUBT)
+        if trade.sl is None or not trade.tps:
+            raise NotAllowedError("La señal no trae SL o TP.")
+        quote = await self._market.quote(book.spec.name, urgent=True)
+        if quote is None:
+            raise OrderRejectedError("MetaTrader 5 no responde: no hay precio del símbolo.")
+        book.begin_opening(trade.id, quote.time)
+        return await self._trading.open_at_levels(
+            book.spec.name,
+            trade.side,
+            book.lot,
+            trade.sl,
+            trade.tps[-1],
+            book.order_comment(trade),
+            skip_if_reached=trade.tps[0],
+        )
+
+    def _register_telegram_fill(self, book: TelegramBook, trade_id: str, fill: Fill) -> None:
+        book.mark_executed(trade_id, fill)
+        self._odds.record(fill.ticket, book.get(trade_id).prob_open, "telegram")
+
+    async def settle_openings(self, book: TradeBook) -> bool:
+        """Busca en MetaTrader las órdenes de apertura en duda. True si se aclaró alguna."""
+        if not book.lost_openings() or self.busy:
+            return False
+        return await self._protected(f"Órdenes en duda de {book.spec.name}", self._settle_openings(book))
+
+    async def _settle_openings(self, book: TradeBook) -> bool:
         settled = False
         async with self._lock:
-            for signal in book.doubtful():
-                if signal.opening is None:
-                    continue
-                agent = signal.opening.agent
+            for lost in book.lost_openings():
                 fill = await self._trading.find_fill(
                     book.spec.name,
-                    signal.side,
-                    lifecycle.opener_of(agent),
-                    lifecycle.order_comment(signal, agent),
-                    signal.opening.since,
+                    lost.side,
+                    lost.opener,
+                    lost.comment,
+                    lost.since,
                     set().union(*(other.known_tickets() for other in self._books)),
                 )
                 if fill is None:
-                    settled |= book.give_up_opening(signal.id)
-                else:
-                    await self._register_fill(book, signal.id, fill, agent)
-                    settled = True
+                    settled |= book.give_up_opening(lost.trade_id)
+                    continue
+                if isinstance(book, TelegramBook):
+                    self._register_telegram_fill(book, lost.trade_id, fill)
+                elif isinstance(book, SignalService):
+                    await self._register_fill(book, lost.trade_id, fill, lost.agent)
+                settled = True
         return settled
 
     # ---------- Cerrar ----------
 
-    async def close_signal(self, book: SignalService, signal_id: str) -> None:
+    async def close_signal(self, book: TradeBook, signal_id: str) -> None:
         """Cierra a mercado la posición de una señal y registra su resultado."""
         await self._protected(f"Cerrar {signal_id}", self._close_signal(book, signal_id))
 
-    async def _close_signal(self, book: SignalService, signal_id: str) -> None:
+    async def _close_signal(self, book: TradeBook, signal_id: str) -> None:
         async with self._lock:
             signal = book.get(signal_id)
             ticket = _open_ticket(book, signal)
-            await self._close(ticket, f"bot cierre {signal.timeframe}")
+            comment = "tg cierre manual" if isinstance(signal, TelegramTrade) else f"bot cierre {signal.timeframe}"
+            await self._close(ticket, comment)
             self._register_close(book, signal_id, await self._status(ticket))
 
     @staticmethod
@@ -249,22 +284,32 @@ class OrderService:
 
     # ---------- Cerrar todo en un TP ----------
 
-    async def set_close_at(self, book: SignalService, signal_id: str, tp: int | None) -> None:
+    async def set_close_at(self, book: TradeBook, signal_id: str, tp: int | None) -> None:
         """Pone el TP de la posición en el número `tp` de su escalera: MetaTrader la cierra entera al llegar, aunque el
         programa esté apagado. None: en el último. Si el precio ya lo pasó, la cierra a mercado."""
         what = f"Cerrar {signal_id} en {_target_name(tp)}"
-        await self._protected(what, self._set_close_at(book, signal_id, tp, auto=False))
+        await self._protected(what, self._set_close_at(book, signal_id, tp))
 
-    async def _set_close_at(self, book: SignalService, signal_id: str, tp: int | None, *, auto: bool) -> None:
+    async def _set_close_at(self, book: TradeBook, signal_id: str, tp: int | None) -> None:
         async with self._lock:
-            signal = book.get(signal_id)
-            if not signal.ticket or signal.outcome is not None or not signal.tps:
-                raise NotAllowedError("Solo se puede en operaciones abiertas con TP1, TP2 y TP3.")
-            ticket = _open_ticket(book, signal)
-            await self._move_target(book.spec, ticket, signal.side, signal.tps, tp)
-            book.set_close_at(signal_id, tp, auto=auto)
-            if not auto and (status := await self._status(ticket)) is not None:
+            ticket = await self._choose_target(book, signal_id, tp)
+            book.set_close_at(signal_id, tp)
+            if (status := await self._status(ticket)) is not None:
                 book.update_position(signal_id, status)
+
+    async def _set_close_at_auto(self, book: SignalService, signal_id: str, tp: int | None) -> None:
+        async with self._lock:
+            await self._choose_target(book, signal_id, tp)
+            book.set_close_at(signal_id, tp, auto=True)
+
+    async def _choose_target(self, book: TradeBook, trade_id: str, tp: int | None) -> int:
+        """Lleva el TP de la posición al número `tp`. Devuelve su ticket."""
+        trade = book.get(trade_id)
+        if not trade.ticket or trade.outcome is not None or not trade.tps:
+            raise NotAllowedError("Solo se puede en operaciones abiertas con TP1, TP2 y TP3.")
+        ticket = _open_ticket(book, trade)
+        await self._move_target(book.spec, ticket, trade.side, trade.tps, tp)
+        return ticket
 
     async def close_all_at(self, book: SignalService, tp: int | None) -> list[OrderFailure]:
         """Botón TP1, TP2 o TP3 del símbolo: lo aplica a las abiertas que aún no llegaron a ese TP. Con None, las que
@@ -278,7 +323,7 @@ class OrderService:
                 continue
             try:
                 what = f"Cerrar {signal.id} en {_target_name(choice)}"
-                await self._protected(what, self._set_close_at(book, signal.id, choice, auto=True))
+                await self._protected(what, self._set_close_at_auto(book, signal.id, choice))
             except (NotAllowedError, *BROKER_ERRORS) as error:
                 failures.append(OrderFailure([signal.ticket or 0], str(error)))
         return failures
@@ -318,11 +363,11 @@ class OrderService:
             book.reach(signal_id, tp)
             return still_open
 
-    async def move_stop(self, book: SignalService, signal_id: str, sl: float, tp: float) -> bool:
+    async def move_stop(self, book: TradeBook, signal_id: str, sl: float, tp: float) -> bool:
         """Cambia el SL dejando el TP en `tp`. False si la posición ya no estaba abierta."""
         return await self._protected(f"SL de {signal_id}", self._move_stop(book, signal_id, sl, tp))
 
-    async def _move_stop(self, book: SignalService, signal_id: str, sl: float, tp: float) -> bool:
+    async def _move_stop(self, book: TradeBook, signal_id: str, sl: float, tp: float) -> bool:
         async with self._lock:
             return await self._modify(book.spec, _open_ticket(book, book.get(signal_id)), sl, tp)
 
@@ -373,10 +418,10 @@ def _check_can_open(book: SignalService, signal: Signal, agent: AgentName | None
     opener = lifecycle.opener_of(agent)
     if any(s.opening and lifecycle.opener_of(s.opening.agent) == opener for s in book.doubtful()):
         # Si entraran las dos no se sabría cuál es de cada señal.
-        raise NotAllowedError("Hay otra orden sin confirmar en este símbolo: espera a que se compruebe en MetaTrader.")
+        raise NotAllowedError(_OTHER_IN_DOUBT)
 
 
-def _open_ticket(book: SignalService, signal: Signal) -> int:
+def _open_ticket(book: TradeBook, signal: Signal | TelegramTrade) -> int:
     """El de una posición abierta en este modo y sin un cierre ya enviado."""
     if not signal.ticket or signal.ticket not in book.open_tickets() or signal.closing:
         raise NotAllowedError(_ALREADY_CLOSED)

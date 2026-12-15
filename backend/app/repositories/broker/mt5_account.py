@@ -202,6 +202,7 @@ class Mt5Account(Mt5Market):
             closed_by=self._automatic_closes.get(last.reason, self._actor(last)) if last else None,
             comment=first.comment,
             is_open=False,
+            magic=first.magic,
         )
 
     def _open_trade(self, position: Any, orders: Mapping[int, Any]) -> AccountTrade:
@@ -225,6 +226,7 @@ class Mt5Account(Mt5Market):
             closed_by=None,
             comment=position.comment,
             is_open=True,
+            magic=position.magic,
         )
 
     def _actor(self, item: Any) -> TradeActor:

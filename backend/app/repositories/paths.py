@@ -1,4 +1,8 @@
-"""Dónde está cada archivo de datos. Los nombres son los del proyecto original."""
+"""Dónde está cada archivo de datos. Los nombres son los del proyecto original.
+
+Lo que se escribe en modo simulado va a su propia carpeta, para que ninguna prueba cambie los datos con los que se
+opera. Los mensajes exportados y la sesión de Telegram valen para los dos modos.
+"""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -6,8 +10,14 @@ from pathlib import Path
 
 @dataclass(frozen=True, slots=True)
 class DataPaths:
-    root: Path
+    data_dir: Path
     main_symbol: str
+    simulated: bool = False
+
+    @property
+    def root(self) -> Path:
+        """Carpeta de los datos del modo."""
+        return self.data_dir / "simulado" if self.simulated else self.data_dir
 
     def signals(self, symbol: str) -> Path:
         return self.root / ("senales.json" if symbol == self.main_symbol else f"senales_{symbol}.json")
@@ -47,7 +57,12 @@ class DataPaths:
 
     @property
     def telegram_messages(self) -> Path:
-        return self.records / "telegram_mensajes.json"
+        return self.data_dir / "registros" / "telegram_mensajes.json"
+
+    @property
+    def telegram_session(self) -> Path:
+        """Da acceso a la cuenta de Telegram. No se llama como la del original, para no usarla por error."""
+        return self.data_dir / "tradebot_telegram.session"
 
     @property
     def daily_all(self) -> Path:

@@ -10,6 +10,9 @@ from app.domain.models import DAY_SECONDS
 
 IntArray = NDArray[np.int64]
 
+HOUR_SECONDS = 3600
+_MAX_TICK_AGE = 600
+
 
 def _nth_sunday(year: int, month: int, n: int) -> datetime:
     first = datetime(year, month, 1, tzinfo=UTC)
@@ -24,6 +27,31 @@ def us_dst(timestamp: int) -> bool:
 
 def _vantage_offset(timestamp: int) -> int:
     return 3 if us_dst(timestamp) else 2
+
+
+def measure_offset(tick_time: int, now: float) -> int | None:
+    """Horas que el servidor va por delante de UTC según su último tick. None si el tick no es reciente."""
+    hours = round((tick_time - now) / HOUR_SECONDS)
+    is_recent = abs(tick_time - now - hours * HOUR_SECONDS) < _MAX_TICK_AGE
+    return hours if is_recent and -12 <= hours <= 14 else None
+
+
+def current_offset(now: float, measured: int | None) -> int:
+    """El medido o, con el mercado cerrado, el de Vantage."""
+    return _vantage_offset(int(now)) if measured is None else measured
+
+
+def server_clock(now: float, measured: int | None) -> int:
+    """Hora actual del servidor."""
+    return int(now) + current_offset(now, measured) * HOUR_SECONDS
+
+
+def to_utc(server_time: int, now: float, measured: int | None) -> int:
+    """Instante real de una hora del servidor. Con Vantage se usa su horario en esa fecha; si lo medido ahora no es lo
+    suyo, lo medido."""
+    if measured is None or measured == _vantage_offset(int(now)):
+        return server_time - _vantage_offset(server_time) * HOUR_SECONDS
+    return server_time - measured * HOUR_SECONDS
 
 
 def utc_offsets(times: IntArray, measured_now: int | None = None) -> IntArray:

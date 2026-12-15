@@ -34,4 +34,5 @@ def create_broker(settings: Settings) -> Broker:
     market = Mt5MarketClient(process)
     if settings.trading_mode == "operar":
         return Broker(market, Mt5TradingClient(process))
-    return Broker(market, SimulatedTrading(market, DataPaths(settings.data_dir, settings.symbol).simulated_positions))
+    paths = DataPaths(settings.data_dir, settings.symbol, simulated=True)
+    return Broker(market, SimulatedTrading(market, paths.simulated_positions))
