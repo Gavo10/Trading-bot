@@ -98,25 +98,13 @@ export function oddsText(odds: OpenOdds, basis: OddsBasis) {
   };
 }
 
-// ---------- Simulado u operar ----------
+// ---------- Órdenes ----------
 
-export const ticketText = (ticket: number, isSimulated: boolean): string =>
-  `${isSimulated ? "Simulada" : "MT5"} #${ticket}`;
+export const ticketText = (ticket: number): string => `MT5 #${ticket}`;
 
-export const closeTitle = (isSimulated: boolean): string =>
-  isSimulated
-    ? "Cierra ahora la operación simulada al precio de mercado"
-    : "Cierra ahora la posición en MetaTrader al precio de mercado";
-
-export function acceptTitle(
-  side: SignalItem["side"],
-  lot: string,
-  { isSimulated, isReal }: { isSimulated: boolean; isReal: boolean },
-): string {
+export function acceptTitle(side: SignalItem["side"], lot: string, isReal: boolean): string {
   const verb = side === "long" ? "compra" : "venta";
-  return isSimulated
-    ? `Abre una ${verb} simulada de ${lot} lotes con el SL y el TP de la señal`
-    : `Abre una ${verb} de ${lot} lotes${isReal ? " · REAL" : ""} en MetaTrader con el SL y el TP de la señal`;
+  return `Abre una ${verb} de ${lot} lotes${isReal ? " · REAL" : ""} en MetaTrader con el SL y el TP de la señal`;
 }
 
 const ORIGIN_NAMES: Readonly<Record<PositionItem["origin"], string>> = {

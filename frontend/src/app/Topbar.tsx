@@ -50,26 +50,10 @@ function Instrument() {
 }
 
 function ModeBadge() {
-  const mode = useLive((state) => state.instrument?.mode);
   const isReal = useLive((state) => state.account?.demo === false);
-  if (mode === undefined) {
-    return (
-      <span className="mode" role="status">
-        Comprobando el modo…
-      </span>
-    );
-  }
-  const isSimulated = mode === "simulado";
   return (
-    <span
-      className="mode"
-      role="status"
-      data-mode={mode}
-      title={
-        isSimulated ? "Las órdenes se simulan: no llega ninguna a MetaTrader" : "Las órdenes se envían a MetaTrader"
-      }
-    >
-      {isSimulated ? "Modo simulado" : `Modo operar${isReal ? " · cuenta REAL" : ""}`}
+    <span className="mode" role="status" title="Las órdenes se envían a MetaTrader">
+      {`Modo operar${isReal ? " · cuenta REAL" : ""}`}
     </span>
   );
 }

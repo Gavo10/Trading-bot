@@ -151,19 +151,11 @@ describe("cerrar en TP", () => {
   });
 });
 
-describe("modo", () => {
-  it("simulado: nada dice que sea de MetaTrader ni real", () => {
-    renderApp({ signals: [signal(), openSignal({ id: "XAUUSD-2" })], positions: [position()] });
-    expect(screen.getByText("Modo simulado")).toBeDefined();
-    expect(button("Aceptar").title).toMatch(/simulada/);
-    const titles = [...document.querySelectorAll(".signals [title], .daily-card [title]")].map((e) => (e as HTMLElement).title);
-    expect(`${document.querySelector("main")?.textContent} ${titles.join(" ")}`).not.toMatch(/en MetaTrader|historial real|MT5 #/i);
-  });
-
-  it("operar con cuenta real: lo avisa", async () => {
+describe("cuenta", () => {
+  it("real: lo avisa", async () => {
     const confirm = vi.fn(() => false);
     vi.stubGlobal("confirm", confirm);
-    const { server, user } = renderApp({ signals: [signal()], account: account({ demo: false }) }, { mode: "operar" });
+    const { server, user } = renderApp({ signals: [signal()], account: account({ demo: false }) });
     expect(screen.getByText("Modo operar · cuenta REAL")).toBeDefined();
     expect(button("Aceptar").title).toContain("REAL");
     await user.click(screen.getByRole("checkbox", { name: "Ejecutar solas" }));
@@ -171,8 +163,8 @@ describe("modo", () => {
     expect(server.calls).toHaveLength(0);
   });
 
-  it("operar con cuenta demo: no dice REAL", () => {
-    renderApp({ signals: [signal()] }, { mode: "operar" });
+  it("demo: no dice REAL", () => {
+    renderApp({ signals: [signal()] });
     expect(screen.getByText("Modo operar")).toBeDefined();
     expect(button("Aceptar").title).not.toContain("REAL");
   });

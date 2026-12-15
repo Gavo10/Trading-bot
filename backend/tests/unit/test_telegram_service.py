@@ -331,25 +331,6 @@ def test_telegram_positions_are_not_external(tmp_path: Path) -> None:
     run(scenario())
 
 
-# ---------- Modos ----------
-
-
-def test_trades_of_the_other_mode_are_left_alone(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        page = ServicePage(tmp_path)
-        await page.message(1, BUY)
-        simulated = ServicePage(tmp_path, mode="simulado")
-        stored = page.folder / "telegram_senales.json"
-        (simulated.folder / stored.name).write_bytes(stored.read_bytes())  # copiado a mano de una carpeta a otra
-        simulated.restart()
-        assert simulated.telegram.open_trades() == []
-        assert simulated.telegram.visible() == []
-        with pytest.raises(NotAllowedError):
-            await simulated.close_telegram(key(1))
-
-    run(scenario())
-
-
 def test_notice_completed_by_another_message_is_not_listed(tmp_path: Path) -> None:
     async def scenario() -> None:
         page = ServicePage(tmp_path)

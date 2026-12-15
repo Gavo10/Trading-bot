@@ -159,7 +159,6 @@ class OpenAttempt:
     since: int
     sent: float
     agent: AgentName | None
-    simulated: bool
 
 
 @dataclass(frozen=True, slots=True)

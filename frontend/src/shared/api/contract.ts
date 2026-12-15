@@ -136,7 +136,6 @@ export interface Contract {
  */
 export interface HealthResponse {
   status: "ok";
-  mode: "simulado" | "operar";
 }
 /**
  * Lotaje de un símbolo y los que admite el broker.
@@ -736,7 +735,6 @@ export interface StudyTarget {
 export interface HistoryMessage {
   type: "history";
   version: number;
-  mode: "simulado" | "operar";
   symbol: string;
   symbol_key: string;
   main_symbol: string;

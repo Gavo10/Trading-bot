@@ -1,17 +1,10 @@
 import type { HistoryItem, HistoryResponse } from "@/shared/api/contract";
 import { percent, plural } from "@/shared/lib/format";
-import type { Mode } from "@/shared/live/state";
 import { type Clock, PERIOD_TEXT, money, openText } from "@/shared/trading/history";
 import type { HistoryFilters } from "./filters";
 
 const operations = (count: number): string => (count === 1 ? "1 operación" : `${count} operaciones`);
 const totalOf = (rows: readonly HistoryItem[]): number => rows.reduce((sum, row) => sum + row.profit, 0);
-
-/** Sin saber aún el modo, no se dice de dónde sale. */
-export function historyTitle(mode: Mode | undefined): string {
-  if (mode === undefined) return "Historial de la cuenta";
-  return mode === "simulado" ? "Historial de las operaciones simuladas" : "Historial de la cuenta en MetaTrader";
-}
 
 /** Las cerradas: cuántas ganaron, cuántas perdieron y el total. Null si no hay ninguna. */
 export function historySummary(rows: readonly HistoryItem[], currency: string): { text: string; total: number } | null {
@@ -38,24 +31,15 @@ function oddsSummary(rows: readonly HistoryItem[]): string {
 const clockNote = (clock: Clock): string =>
   clock === "local" ? "Horas de Ciudad de México (hora local). " : "Horas del servidor de Vantage. ";
 
-const RESULT_NOTES: Readonly<Record<Mode, string>> = {
-  operar: "El resultado incluye comisión y swap. ",
-  simulado: "El resultado es simulado, sin comisión ni swap. ",
-};
-
 /** Lo que cuenta el resultado de una operación, al pasar el ratón. */
-export function resultTitle({ open }: HistoryItem, mode: Mode | undefined): string | undefined {
-  if (open) return "Resultado en vivo: sigue abierta";
-  if (mode === undefined) return undefined;
-  return mode === "simulado" ? "Resultado simulado, sin comisión ni swap" : "Resultado con comisión y swap";
-}
+export const resultTitle = ({ open }: HistoryItem): string =>
+  open ? "Resultado en vivo: sigue abierta" : "Resultado con comisión y swap";
 
 /** Qué se está viendo, debajo de los filtros. */
 export function historyNote(
   all: HistoryResponse["rows"],
   shown: readonly HistoryItem[],
   { period, clock }: HistoryFilters,
-  mode: Mode | undefined,
 ): string {
   if (!all.length) return "Tu cuenta aún no tiene operaciones.";
   if (!shown.length) return "Ninguna operación con estos filtros.";
@@ -66,7 +50,7 @@ export function historyNote(
   const open = shown.filter((row) => row.open).length;
   return (
     `${what}${open ? `, incluidas ${openText(open)}` : ""}. ${oddsSummary(shown)}${clockNote(clock)}` +
-    `${mode ? RESULT_NOTES[mode] : ""}Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.`
+    "El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica."
   );
 }
 

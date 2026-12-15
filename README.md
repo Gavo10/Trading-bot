@@ -2,8 +2,8 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Versión 1.0.0, en prueba. Mientras no se complete la prueba en una cuenta demo, úsalo en modo simulado: el bot original
-sigue siendo el que opera.
+Versión 1.0.0, en prueba. **Al arrancar siempre opera:** envía las órdenes a la cuenta abierta en MetaTrader. Mientras no se
+complete la prueba, úsalo solo con una cuenta demo y con el bot original cerrado.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
@@ -53,8 +53,8 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-No hace falta cambiar nada para empezar: viene en **modo simulado**, que no envía ninguna orden. Cada ajuste está
-explicado en el propio archivo. Comprueba que dice `TRADING_MODE=simulado`.
+No hace falta cambiar nada para empezar. Cada ajuste está explicado en el propio archivo. Con `ALLOW_REAL_ACCOUNT=false`,
+como viene, el programa rechaza las órdenes si la cuenta no es demo.
 
 ### 3. Traer los datos del bot original (opcional)
 
@@ -66,13 +66,13 @@ $original = "C:\ruta\al\bot\original"
 .\.venv\Scripts\python.exe ..\scripts\import_data.py --from $original
 ```
 
-La segunda línea solo muestra lo que se importaría; la tercera lo importa. Las señales y los históricos importados son
-para cuando se opere: el modo simulado empieza con los suyos, vacíos. Más detalles en
+La segunda línea solo muestra lo que se importaría; la tercera lo importa. Más detalles en
 [Importar los datos](#importar-los-datos-del-bot-original).
 
 ### 4. Arrancar
 
-Con MetaTrader abierto, desde la carpeta `backend`:
+Cierra antes el bot original: los dos a la vez gestionarían las mismas operaciones. Con MetaTrader abierto en la cuenta que
+quieras usar, desde la carpeta `backend`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.main
@@ -83,8 +83,8 @@ programa. Para cerrarlo bien, pulsa Ctrl+C en ella.
 
 ### 5. Abrir la página
 
-Escribe http://127.0.0.1:8010 en el navegador. Arriba, junto al símbolo, debe poner **Modo simulado** en amarillo. Si
-pone **Modo operar**, las órdenes van a MetaTrader.
+Escribe http://127.0.0.1:8010 en el navegador. Arriba, junto al símbolo, pone **Modo operar**: las órdenes van a
+MetaTrader. Si añade **cuenta REAL**, la cuenta abierta no es demo.
 
 ### Si algo falla
 
@@ -121,10 +121,8 @@ Python puro, y se instala con `--no-binary mypy`. No hay que desactivar la prote
 
 Los ajustes `MT5_*` de `backend/.env` son opcionales: sin ellos se usa el terminal abierto y su cuenta.
 
-- **`TRADING_MODE=simulado`** (por defecto): precios reales y órdenes simuladas. Todo lo que escribe va a
-  `data/simulado/`, aparte de los datos con los que se opera. No inicia sesión aunque haya `MT5_LOGIN`.
-- **`TRADING_MODE=operar`**: envía las órdenes. Si la cuenta no es demo, además hace falta `ALLOW_REAL_ACCOUNT=true`. Con
-  `MT5_LOGIN` cambia la cuenta del terminal, también para otros programas que lo usen.
+- El programa envía las órdenes a esa cuenta. Si no es demo, las rechaza salvo con `ALLOW_REAL_ACCOUNT=true`.
+- Con `MT5_LOGIN` cambia la cuenta del terminal, también para otros programas que lo usen.
 
 ## Telegram
 
@@ -143,8 +141,8 @@ Pide el teléfono, el código y, si la hay, la contraseña de la verificación e
 
 ## Historial en CSV
 
-El bot añade cada operación cerrada a `data/registros/historial.csv` (en modo simulado, `data/simulado/registros/`). Al
-arrancar apunta también las que ya estaban en MetaTrader.
+El bot añade cada operación cerrada a `data/registros/historial.csv`. Al arrancar apunta también las que ya
+estaban en MetaTrader.
 
 - **Columnas:** las de la sección «Historial», con la probabilidad, quién la abrió y quién la cerró, y el número de
   posición. Las horas son las del servidor del broker.
@@ -182,13 +180,12 @@ Después de la prueba en una cuenta demo:
 
 1. Cierra las operaciones abiertas, o espera a que se cierren, y cierra el bot original.
 2. [Importa sus datos](#importar-los-datos-del-bot-original).
-3. En `backend/.env`, pon `TRADING_MODE=operar`. Para una cuenta que no sea demo, además, `ALLOW_REAL_ACCOUNT=true`: desde
-   ese momento, las órdenes mueven dinero de verdad.
-4. Arranca y comprueba que pone **Modo operar** y que la cuenta es la tuya.
+3. Para una cuenta que no sea demo, pon `ALLOW_REAL_ACCOUNT=true` en `backend/.env`: desde ese momento, las órdenes mueven
+   dinero de verdad.
+4. Arranca y comprueba que la cuenta es la tuya.
 5. Los agentes que abren operaciones empiezan apagados. Enciende solo los que quieras.
 
-**Para volver atrás:** cierra este bot, pon `TRADING_MODE=simulado` y abre el original. Sigue como lo dejaste, sin lo que se
-haya operado con este.
+**Para volver atrás:** cierra este bot y abre el original. Sigue como lo dejaste, sin lo que se haya operado con este.
 
 ## Comprobar
 

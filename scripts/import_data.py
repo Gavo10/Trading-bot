@@ -64,7 +64,7 @@ class Plan:
 
 def _known_files(source: DataPaths) -> list[Path]:
     return [
-        *(source.signals(source.main_symbol), *sorted(source.root.glob("senales_*.json"))),
+        *(source.signals(source.main_symbol), *sorted(source.data_dir.glob("senales_*.json"))),
         *(source.telegram_trades, source.lots, source.agents, source.odds, source.telegram_messages),
     ]
 
@@ -283,7 +283,7 @@ def _explain(error: ValueError) -> str:
 def build_plan(source: DataPaths, target: DataPaths, symbols: Sequence[str]) -> Plan:
     snapshot = take_snapshot(source)
     if not snapshot:
-        raise DataImportError(f"No hay datos del bot original en {source.root}")
+        raise DataImportError(f"No hay datos del bot original en {source.data_dir}")
     planner = Planner(source, target, symbols)
     for path, content in snapshot.items():
         try:
@@ -300,9 +300,9 @@ def build_plan(source: DataPaths, target: DataPaths, symbols: Sequence[str]) -> 
 
 def _existing_data(target: DataPaths) -> list[Path]:
     """Los datos que ya hay en el destino, sin las copias de importaciones anteriores."""
-    if not target.root.is_dir():
+    if not target.data_dir.is_dir():
         return []
-    return sorted([*target.root.glob("*.json"), *target.records.glob("*.json"), *target.records.glob("*.csv")])
+    return sorted([*target.data_dir.glob("*.json"), *target.records.glob("*.json"), *target.records.glob("*.csv")])
 
 
 def mismatches(plan: Plan, located: Callable[[Path], Path]) -> list[str]:
@@ -333,10 +333,10 @@ def _move_all(moves: Iterable[tuple[Path, Path]]) -> None:
 def apply_plan(plan: Plan, target: DataPaths) -> Path | None:
     """Escribe los datos y devuelve la carpeta con la copia de los que había, si los había."""
     now = f"{datetime.now():%Y%m%d-%H%M%S}"
-    staging = DataPaths(target.root / f".importacion-{now}", target.main_symbol)
+    staging = DataPaths(target.data_dir / f".importacion-{now}", target.main_symbol)
 
     def staged(path: Path) -> Path:
-        return staging.root / path.relative_to(target.root)
+        return staging.data_dir / path.relative_to(target.data_dir)
 
     try:
         for item in plan.items:
@@ -344,15 +344,15 @@ def apply_plan(plan: Plan, target: DataPaths) -> Path | None:
         if wrong := mismatches(plan, staged):
             raise DataImportError(f"Al releerlos no coinciden: {', '.join(wrong)}")
         existing = _existing_data(target)
-        backup = target.root / f"respaldo-{now}"
+        backup = target.data_dir / f"respaldo-{now}"
         _move_all(
             [
-                *((path, backup / path.relative_to(target.root)) for path in existing),
+                *((path, backup / path.relative_to(target.data_dir)) for path in existing),
                 *((staged(item.target), item.target) for item in plan.items),
             ]
         )
     finally:
-        shutil.rmtree(staging.root, ignore_errors=True)
+        shutil.rmtree(staging.data_dir, ignore_errors=True)
     return backup if existing else None
 
 
@@ -380,9 +380,9 @@ def _print_plan(plan: Plan) -> None:
 def run(source_root: Path, target_root: Path, symbols: Sequence[str], *, dry_run: bool, replace: bool) -> None:
     """Importa los datos. `symbols`: los que opera el bot nuevo, el principal primero."""
     source, target = DataPaths(source_root.resolve(), symbols[0]), DataPaths(target_root.resolve(), symbols[0])
-    if not source.root.is_dir():
-        raise DataImportError(f"No existe la carpeta {source.root}")
-    _check_target(source.root, target.root)
+    if not source.data_dir.is_dir():
+        raise DataImportError(f"No existe la carpeta {source.data_dir}")
+    _check_target(source.data_dir, target.data_dir)
     if not dry_run and not replace and _existing_data(target):
         raise DataImportError("El destino ya tiene datos. Con --replace se guarda una copia y se sustituyen.")
     plan = build_plan(source, target, symbols)
@@ -395,7 +395,7 @@ def run(source_root: Path, target_root: Path, symbols: Sequence[str], *, dry_run
         raise DataImportError(f"Importado, pero al releerlos no coinciden: {', '.join(wrong)}")
     if backup:
         print(f"Los datos que había están en {backup}")
-    print(f"Importado y comprobado en {target.root}.")
+    print(f"Importado y comprobado en {target.data_dir}.")
 
 
 def main(arguments: Sequence[str] | None = None) -> int:

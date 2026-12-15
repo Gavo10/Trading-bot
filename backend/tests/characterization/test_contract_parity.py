@@ -20,7 +20,7 @@ DIFFERENCES: dict[str, list[str]] = {
     # El original repite estos dos aunque no cambien.
     "datos en vivo": ["$[6].messages[0].telegram: falta", "$[8].messages[0].signals: falta"],
 }
-NEW_FIELDS = ("in_doubt", "mode")
+NEW_FIELDS = ("in_doubt",)
 
 
 @pytest.fixture(scope="module")

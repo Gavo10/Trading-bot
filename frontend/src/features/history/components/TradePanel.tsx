@@ -3,7 +3,6 @@ import type { HistoryItem, HistoryResponse } from "@/shared/api/contract";
 import "@/shared/chart/overlays.css";
 import { signClass } from "@/shared/lib/format";
 import { useStore } from "@/shared/lib/store";
-import type { Mode } from "@/shared/live/state";
 import { type Clock, money } from "@/shared/trading/history";
 import { Segmented } from "@/shared/ui/Segmented";
 import type { TradeChart } from "../engine/TradeChart";
@@ -21,7 +20,6 @@ interface Props {
   ref: Ref<HTMLElement>;
   row: HistoryItem;
   info: Omit<HistoryResponse, "rows">;
-  mode: Mode | undefined;
   /** Cuándo llegó el historial: con cada uno se vuelven a pedir las velas de una operación abierta. */
   updatedAt: number | null;
   clock: Clock;
@@ -31,7 +29,7 @@ interface Props {
 }
 
 /** Una operación en la gráfica: sus velas desde un poco antes de abrirla hasta un poco después de cerrarla. */
-export function TradePanel({ ref, row, info, mode, updatedAt, clock, timeframe, onTimeframe, onClose }: Props) {
+export function TradePanel({ ref, row, info, updatedAt, clock, timeframe, onTimeframe, onClose }: Props) {
   const digits = info.digits[row.symbol];
   const name = info.symbols[row.symbol] ?? row.symbol;
   const { data, error } = useTradeBars(row, timeframe, updatedAt);
@@ -48,7 +46,7 @@ export function TradePanel({ ref, row, info, mode, updatedAt, clock, timeframe, 
         </h3>
         <span
           className={`trade-result ${signClass(row.profit)}`}
-          title={resultTitle(row, mode)}
+          title={resultTitle(row)}
         >
           {money(row.profit, info.currency)}
         </span>

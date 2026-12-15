@@ -35,12 +35,11 @@ class ServiceDesk:
         signals: list[dict[str, Any]],
         *,
         auto: bool = False,
-        simulated: bool = False,
         rules: AgentRules | None = None,
     ) -> None:
         self.paths = DataPaths(folder, SYMBOL)
         self.broker, self.clock = FakeBroker(), Clock()
-        self.simulated, self._rules = simulated, rules
+        self._rules = rules
         self._results: dict[tuple[str, str], MonteCarlo] | None = None
         self.paths.signals(SYMBOL).write_text(json.dumps(signals), encoding="utf-8")
         if auto:
@@ -53,7 +52,6 @@ class ServiceDesk:
             symbol=SYMBOL,
             spec=GOLD,
             is_main=True,
-            simulated=self.simulated,
             repository=SignalRepository(self.paths.signals(SYMBOL)),
             lot_repository=LotRepository(self.paths.lots, SYMBOL),
             clock=self.clock,

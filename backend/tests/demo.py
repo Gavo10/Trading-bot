@@ -29,11 +29,11 @@ from app.domain.broker import BotOpener, Position, Quote, SymbolSpec, TerminalSt
 from app.domain.models import SIDES, TIMEFRAME_SECONDS, Bar, ChannelMessage, Setup, SetupKind, Side, Zone, direction
 from app.main import serve
 from app.repositories.broker.factory import Broker
-from app.repositories.broker.simulated import _CODEC, SimulatedPosition, SimulatedTrading
 from app.repositories.files import write_json
 from app.repositories.telegram_client import TelegramStatus
 from app.services.signal_service import SignalService
 from tests.characterization.candles import M1, M5, M15, MARKETS, Market, history, resample
+from tests.fakes.simulated import _CODEC, SimulatedPosition, SimulatedTrading
 
 log = logging.getLogger("demo")
 
@@ -311,11 +311,11 @@ def _tell_if_failed(task: asyncio.Task[None]) -> None:
 @asynccontextmanager
 async def start(settings: Settings) -> AsyncIterator[Services]:
     market, rng, paths = DemoMarket(), random.Random(5), data_paths(settings)
-    paths.simulated_positions.parent.mkdir(parents=True)
-    write_json(paths.simulated_positions, [_CODEC.encode(trade) for trade in past_trades(market, rng)])
+    positions = settings.data_dir / "simulado.json"
+    write_json(positions, [_CODEC.encode(trade) for trade in past_trades(market, rng)])
     paths.telegram_messages.parent.mkdir(parents=True)
     paths.telegram_messages.write_text(json.dumps(past_messages(market, rng)), encoding="utf-8")
-    trading = DemoTrading(market, paths.simulated_positions)
+    trading = DemoTrading(market, positions)
     services = create_services(settings, Broker(market, trading), await market.connect(), DemoMessages(market))
     services.agents.set_enabled("telegram", True)
     await trading.open_by_distance("XAUUSD+", "short", 0.02, 12.0, 20.0, DemoTrading.PHONE, "app")
@@ -336,7 +336,6 @@ def demo_settings(folder: Path, port: int = PORT) -> Settings:
         host="127.0.0.1",
         port=port,
         allowed_hosts=(),
-        trading_mode="simulado",
         data_dir=folder,
         symbol="XAUUSD",
         extra_symbols=("EURUSD", "BTCUSD"),

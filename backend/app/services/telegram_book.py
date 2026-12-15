@@ -26,24 +26,19 @@ _IN_DOUBT = "Orden enviada: falta que MetaTrader confirme si entró."
 
 
 class TelegramBook:
-    """`main`: el símbolo que se opera; `simulated`: si las órdenes se simulan."""
+    """`main`: el símbolo que se opera."""
 
     def __init__(
         self,
         *,
         main: SignalService,
-        simulated: bool,
         repository: TelegramTradeRepository,
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.advantage = 0.0  # la de los canales sobre entrar al azar (`telegram_lifecycle.advantage`)
-        self._main, self._simulated, self._clock = main, simulated, clock
+        self._main, self._clock = main, clock
         self._repository = repository
         self._trades = {trade.id: trade for trade in repository.load()}
-        if foreign := [
-            t.id for t in self._trades.values() if self._is_foreign(t) and t.status in ("open", "executing")
-        ]:
-            log.warning("Telegram: hay operaciones del otro modo, que no se gestionan: %s", ", ".join(foreign))
         self._recover_cut_openings()
 
     @property
@@ -54,18 +49,12 @@ class TelegramBook:
     def lot(self) -> float:
         return self._main.lot
 
-    def _is_foreign(self, trade: TelegramTrade) -> bool:
-        """Se abrió, o se intentó, en el otro modo. Los tickets simulados son negativos."""
-        if trade.ticket:
-            return (trade.ticket < 0) != self._simulated
-        return trade.opening is not None and trade.opening.simulated != self._simulated
-
     def _recover_cut_openings(self) -> None:
         """Una señal que sigue en «executing» sin más datos se cortó al enviarla: es una orden en duda. Se busca desde
         la hora del mensaje, que en UTC nunca va por delante de la de un servidor al este de Londres."""
         cut = [t for t in self._trades.values() if t.status == "executing" and t.opening is None]
         for trade in cut:
-            trade.opening = OpenAttempt(int(trade.posted), self._clock(), "telegram", self._simulated)
+            trade.opening = OpenAttempt(int(trade.posted), self._clock(), "telegram")
             trade.note = _IN_DOUBT
             log.warning("Telegram %s: el programa se cerró al enviar su orden. Se busca en MetaTrader", trade.id)
         if cut:
@@ -87,16 +76,12 @@ class TelegramBook:
 
     def visible(self) -> list[TelegramTrade]:
         """Las que muestra la página, de la más reciente a la más antigua."""
-        shown = (
-            t
-            for t in self._trades.values()
-            if t.status in VISIBLE_TRADES and not (t.hidden or t.closing or self._is_foreign(t))
-        )
+        shown = (t for t in self._trades.values() if t.status in VISIBLE_TRADES and not (t.hidden or t.closing))
         return [replace(t) for t in sorted(shown, key=lambda t: t.posted, reverse=True)]
 
     def open_trades(self) -> list[TelegramTrade]:
-        """Las que tienen una posición abierta en este modo."""
-        return [replace(t) for t in self._trades.values() if t.status == "open" and not self._is_foreign(t)]
+        """Las que tienen una posición abierta."""
+        return [replace(t) for t in self._trades.values() if t.status == "open"]
 
     def open_tickets(self) -> dict[int, str]:
         return {t.ticket: t.id for t in self.open_trades() if t.ticket}
@@ -108,7 +93,7 @@ class TelegramBook:
         return [
             LostOpening(t.id, t.side, "telegram", self.order_comment(t), t.opening.since, "telegram")
             for t in self._trades.values()
-            if t.status == "executing" and t.opening is not None and not self._is_foreign(t)
+            if t.status == "executing" and t.opening is not None
         ]
 
     @staticmethod
@@ -187,7 +172,7 @@ class TelegramBook:
     def begin_opening(self, trade_id: str, since: int) -> None:
         """Se va a enviar su orden. Queda en duda hasta saber la respuesta, aunque el programa se cierre."""
         trade = self._find(trade_id)
-        trade.opening = OpenAttempt(since, self._clock(), "telegram", self._simulated)
+        trade.opening = OpenAttempt(since, self._clock(), "telegram")
         trade.note = _IN_DOUBT
         self._save()
 

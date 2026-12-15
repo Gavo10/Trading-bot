@@ -1,6 +1,5 @@
-"""Lo que la aplicación usa de MetaTrader. Los datos de mercado van aparte de la cuenta y las órdenes para que el modo
-simulado lea precios reales sin poder enviar nada, y las órdenes aparte de las lecturas para que solo las tenga quien
-puede enviarlas.
+"""Lo que la aplicación usa de MetaTrader. Los datos de mercado van aparte de la cuenta y las órdenes, y las
+órdenes aparte de las lecturas, para que solo las tenga quien puede enviarlas.
 
 Cualquier método puede lanzar BrokerConnectionError. `urgent` adelanta una lectura a las de fondo, para lo que pide el
 usuario; las órdenes siempre lo son."""

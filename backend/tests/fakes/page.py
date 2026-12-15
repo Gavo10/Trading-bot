@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from app.assembly import create_services
-from app.core.config import Settings, TradingMode
+from app.core.config import Settings
 from app.domain.broker import Position
 from app.domain.models import ChannelMessage, OddsBasis
 from app.domain.telegram_lifecycle import advantage
@@ -30,10 +30,9 @@ class FakeSource:
     async def run(self, on_message: Callable[[ChannelMessage], Awaitable[None]]) -> None: ...
 
 
-def make_settings(folder: Path, mode: TradingMode = "operar") -> Settings:
+def make_settings(folder: Path) -> Settings:
     return Settings(
         _env_file=None,  # type: ignore[call-arg]
-        trading_mode=mode,
         data_dir=folder,
         symbol=cases.MAIN,
         extra_symbols=(cases.OTHER,),
@@ -48,14 +47,13 @@ class ServicePage:
         self,
         folder: Path,
         *,
-        mode: TradingMode = "operar",
         market: MarketData | None = None,
         trading: Trading | None = None,
     ) -> None:
         self.broker, self.clock = FakeBroker(), Clock()
-        self._settings = make_settings(folder, mode)
+        self._settings = make_settings(folder)
         self._broker = Broker(market or self.broker, trading or self.broker)
-        self.folder = folder / "simulado" if mode == "simulado" else folder
+        self.folder = folder
         self.restart()
         self.services.agents.set_enabled("telegram", True)
         for book in self.services.books.values():

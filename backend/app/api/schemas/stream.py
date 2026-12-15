@@ -7,7 +7,6 @@ from app.api.schemas.base import ApiModel
 from app.api.schemas.charts import Candle
 from app.api.schemas.daily import DailyResponse
 from app.api.schemas.trades import LotResponse, PositionItem, SignalItem, TelegramItem, TelegramView
-from app.core.config import TradingMode
 from app.domain.results import ChartLevels, PublicZone, Trend, WatchItem
 
 
@@ -24,7 +23,6 @@ class HistoryMessage(ApiModel):
 
     type: Literal["history"]
     version: int
-    mode: TradingMode
     symbol: str
     symbol_key: str
     main_symbol: str

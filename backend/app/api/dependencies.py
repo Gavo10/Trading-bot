@@ -9,14 +9,8 @@ from fastapi import Depends
 from fastapi.requests import HTTPConnection
 
 from app.assembly import Services
-from app.core.config import Settings
 from app.services.errors import NotFoundError
 from app.services.signal_service import SignalService
-
-
-async def get_settings(connection: HTTPConnection) -> Settings:
-    settings: Settings = connection.app.state.settings
-    return settings
 
 
 async def get_services(connection: HTTPConnection) -> Services:
@@ -24,7 +18,6 @@ async def get_services(connection: HTTPConnection) -> Services:
     return services
 
 
-SettingsDep = Annotated[Settings, Depends(get_settings)]
 ServicesDep = Annotated[Services, Depends(get_services)]
 
 

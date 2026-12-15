@@ -31,7 +31,7 @@ Todo lo demás se conserva igual.
 2. F2: se rechazan órdenes que lleguen desde otra web.
 3. R1: si se pierde la respuesta de una orden, se comprueba en MetaTrader y nunca se envía otra sola. Si en 5 minutos no
    aparece la de apertura, la señal ya no se puede abrir. Detalle en `ARCHITECTURE.md`, sección 6.
-4. El modo simulado es el valor por defecto.
+4. Retirado: el modo simulado ya no existe (`adr/0006`).
 5. Se deja de seguir señales de M5 anteriores a la v60.
 6. Un JSON de datos dañado se copia como `<nombre>.danado-<fecha>` y queda en el registro antes de seguir sin sus datos.
    El original lo sobrescribía al guardar. También:
@@ -40,12 +40,11 @@ Todo lo demás se conserva igual.
 7. Una orden sin respuesta clara (por ejemplo, tiempo agotado o ejecutada en parte) ya no se da por rechazada: se avisa
    de que no se sabe si entró.
 8. En una cuenta que no sea demo, cada orden se rechaza si no está `ALLOW_REAL_ACCOUNT=true`.
-9. El modo simulado tiene su propia cuenta, de 10.000 USD al empezar. No muestra las posiciones ni el historial reales.
-   Las señales abiertas en un modo no se gestionan ni se muestran en el otro.
+9. Retirado con el modo simulado.
 10. Cerrar la página mientras se envía una orden no impide que quede registrada.
 11. Si MetaTrader acepta un cierre y la posición sigue abierta, su tarjeta vuelve a verse. El original la dejaba oculta.
 12. Si se pierde la conexión a mitad de un cierre en grupo, las posiciones ya cerradas se registran igualmente.
-13. Lo que se escribe en modo simulado va a `DATA_DIR/simulado/`. No cambia los datos con los que se opera.
+13. Retirado con el modo simulado.
 14. Telegram, órdenes con respuesta perdida:
     - el original daba la señal por omitida aunque la orden hubiera entrado, y nadie gestionaba la posición. Ahora queda
       en duda y se busca en MetaTrader, también tras un reinicio;
@@ -54,14 +53,14 @@ Todo lo demás se conserva igual.
 16. La conexión con MetaTrader se recupera aunque no haya ninguna página abierta. El original la esperaba.
 17. Un nombre vacío en `TELEGRAM_CHANNELS` se ignora. En el original valdría para cualquier chat.
 18. La página solo se abre escribiendo su dirección o desde un favorito. Un enlace desde otra web se rechaza.
-19. La página dice siempre si está en modo simulado u operando. Una señal con la orden en duda no se puede aceptar ni
+19. La página avisa siempre de que opera, y de si la cuenta es real. Una señal con la orden en duda no se puede aceptar ni
     rechazar.
 20. Si el puerto está ocupado, el programa no arranca ni se conecta a MetaTrader.
 21. Sin conexión no se pueden enviar órdenes, y los datos se ven atenuados con su hora.
 22. Si no se sabe si una orden entró, no se puede repetir hasta pulsar «Ya lo comprobé» o hasta que cambie
     la operación.
 23. Entre los dos clics de cualquier confirmación tienen que pasar 0,4 segundos.
-24. En modo simulado no se llama «de MetaTrader» ni «real» a lo simulado.
+24. Retirado con el modo simulado.
 
 ## Requisitos y riesgos
 
@@ -69,4 +68,4 @@ Todo lo demás se conserva igual.
 |---|---|---|
 | Node.js | Instalado (26.15.0 LTS). Hace falta para compilar la interfaz, no mientras se usa el bot | Resuelto |
 | Control inteligente de aplicaciones de Windows | Está activo. Bloquea el compilador de Vite 8 (Rolldown) | Vite 7 con Rollup en WebAssembly, sin desactivar la protección. Revisarlo al actualizar Vite |
-| Dos bots a la vez | El original está en marcha en el puerto 8000 | Puerto 8010 y modo simulado hasta la fase 9 |
+| Dos bots a la vez | El original está en marcha en el puerto 8000 | Puerto 8010. Cerrar el original antes de arrancar el nuevo |

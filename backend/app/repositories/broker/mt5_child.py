@@ -21,7 +21,7 @@ from collections.abc import Callable
 from typing import IO, Any
 
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
-from app.repositories.broker.mt5_market import Mt5Config, Mt5Market
+from app.repositories.broker.mt5_market import Mt5Config
 from app.repositories.broker.mt5_orders import Mt5Orders
 
 log = logging.getLogger(__name__)
@@ -69,7 +69,7 @@ def _receive(requests: IO[bytes]) -> Any:
         return None
 
 
-def _execute(broker: Mt5Market, name: str, args: tuple[Any, ...], options: dict[str, Any]) -> tuple[str, object]:
+def _execute(broker: Mt5Orders, name: str, args: tuple[Any, ...], options: dict[str, Any]) -> tuple[str, object]:
     if name not in broker.OPERATIONS:
         return "err", PermissionError(f"Este proceso no puede ejecutar «{name}».")
     try:
@@ -92,11 +92,11 @@ def serve(load_library: Callable[[], Any]) -> None:
     config: Mt5Config | None = _receive(requests)
     if config is None:
         return
-    broker: Mt5Market | None = None
+    broker: Mt5Orders | None = None
     failure = ""
     try:
         library = load_library()
-        broker = Mt5Orders(library, config) if config.trading else Mt5Market(library, config)
+        broker = Mt5Orders(library, config)
     except Exception as error:
         failure = f"No se pudo cargar la librería MetaTrader5: {error}"
     try:

@@ -37,7 +37,7 @@ def test_first_the_history_then_the_state(tmp_path: Path) -> None:
         async with PageSocket(app) as socket:
             await page.services.feed.publish()
             history, state = await socket.waiting()
-            assert (history["type"], history["mode"], history["symbol_key"]) == ("history", "operar", MAIN)
+            assert (history["type"], history["symbol_key"]) == ("history", MAIN)
             assert state["type"] == "update"
             await page.services.feed.publish()
             assert await socket.waiting() == []

@@ -1,4 +1,6 @@
-"""Cuenta y órdenes del modo simulado. Lee los precios de una fuente de mercado y guarda sus posiciones en un JSON.
+"""Cuenta y órdenes simuladas, para las pruebas y la demostración: el programa no las usa.
+
+Lee los precios de una fuente de mercado y guarda sus posiciones en un JSON.
 
 El SL y el TP se revisan al consultar, con el último precio y con las velas M1 desde la última revisión, así que también
 cuenta lo que pasó con el programa cerrado. Si una vela toca los dos, cuenta el SL.

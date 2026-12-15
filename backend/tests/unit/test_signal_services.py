@@ -2,7 +2,6 @@
 
 import asyncio
 import json
-import logging
 from collections.abc import Coroutine
 from pathlib import Path
 from typing import Any
@@ -27,50 +26,10 @@ def executed(number: int, ticket: int) -> dict[str, Any]:
     return signal(number, status="accepted", ticket=ticket, lot=0.03, parts=[0.01, 0.01, 0.01], open_time=START)
 
 
-@pytest.mark.parametrize(("simulated", "ticket"), [(False, -7), (True, 7)])
-def test_trades_of_the_other_mode_are_left_alone(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture, simulated: bool, ticket: int
-) -> None:
-    async def scenario() -> None:
-        caplog.set_level(logging.WARNING)
-        desk = ServiceDesk(tmp_path, [executed(1, ticket), signal(2)], simulated=simulated)
-        before = desk.book.get(ID)
-        desk.broker.price(2656.0)
-        for _ in range(3):
-            await desk.cycle()
-        with pytest.raises(NotAllowedError):
-            await desk.close(ID)
-        assert (desk.book.get(ID), desk.broker.orders) == (before, [])
-        assert [s.id for s in desk.book.visible()] == [signal(2)["id"]]
-        assert [r.message for r in caplog.records if ID in r.message and "modo" in r.message] != []
-        assert sum("no se gestionan" in r.message for r in caplog.records) == 1
-        desk.set_verdicts({("pullback", "M15"): "rentable"})
-        desk.agents._since["auto"] = 0
-        await desk.set_agent("auto", True)
-        await desk.cycle()
-        assert len(desk.broker.orders) == 1  # ni ocupa su estrategia
-
-    run(scenario())
-
-
-@pytest.mark.parametrize(("simulated", "ticket"), [(False, 7), (True, -7)])
-def test_an_open_simulated_trade_is_not_said_to_be_in_metatrader(tmp_path: Path, simulated: bool, ticket: int) -> None:
-    desk = ServiceDesk(tmp_path, [executed(1, ticket)], simulated=simulated)
-    with pytest.raises(NotAllowedError, match="sigue abierta") as error:
+def test_an_open_trade_cannot_be_dismissed(tmp_path: Path) -> None:
+    desk = ServiceDesk(tmp_path, [executed(1, 7)])
+    with pytest.raises(NotAllowedError, match="sigue abierta en MetaTrader"):
         desk.book.decide(ID, "dismiss")
-    assert ("MetaTrader" in str(error.value)) is not simulated
-
-
-def test_doubt_of_the_other_mode_is_not_searched(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        opening = {"since": START, "sent": 0.0, "agent": None, "simulated": True}
-        desk = ServiceDesk(tmp_path, [signal(1, opening=opening), signal(2)])
-        await desk.cycle()
-        assert desk.book.get(ID).opening is not None
-        await desk.accept(signal(2)["id"])
-        assert desk.book.get(ID).ticket is None
-
-    run(scenario())
 
 
 @pytest.mark.parametrize("setup", ["scalp", "nyopen", "eumorning"])

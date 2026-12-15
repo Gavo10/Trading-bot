@@ -36,7 +36,6 @@ def config_of(case: broker_cases.Case) -> Mt5Config:
     return Mt5Config(
         symbol=values["symbol"],
         symbols=values["symbols"],
-        trading=True,
         path=values["mt5_path"],
         login=values["login"],
         password=SecretStr(values["password"]) if values["password"] else None,

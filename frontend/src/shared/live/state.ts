@@ -20,12 +20,11 @@ import type {
 import type { Timeframe } from "../trading/timeframes";
 
 export type LiveMessage = Contract["message"];
-export type Mode = HistoryMessage["mode"];
 
 /** Lo que dice `history` del símbolo cargado. */
 export type Instrument = Pick<
   HistoryMessage,
-  "version" | "mode" | "symbol" | "symbol_key" | "main_symbol" | "symbols" | "digits" | "utc_offset"
+  "version" | "symbol" | "symbol_key" | "main_symbol" | "symbols" | "digits" | "utc_offset"
 >;
 
 /** Lo que depende del símbolo: se olvida al cambiar a otro. */
@@ -200,11 +199,8 @@ export function applyResponse(
 
 // ---------- Lecturas ----------
 
-export const isSimulated = (state: LiveState): boolean => state.instrument?.mode === "simulado";
-
 /** Mientras no se sepa qué cuenta es, se avisa como si fuera real. */
-export const isRealAccount = (state: LiveState): boolean =>
-  state.instrument?.mode === "operar" && state.account?.demo !== true;
+export const isRealAccount = (state: LiveState): boolean => state.account?.demo !== true;
 
 /** Los precios que se ven no son los de ahora. */
 export const isShowingOldData = (state: LiveState): boolean => state.isStale || !state.isBrokerConnected;

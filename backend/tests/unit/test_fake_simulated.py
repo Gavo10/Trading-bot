@@ -1,4 +1,4 @@
-"""Cuenta y órdenes del modo simulado, con una fuente de mercado falsa."""
+"""Cuenta y órdenes simuladas de las pruebas, con una fuente de mercado falsa."""
 
 import asyncio
 import json
@@ -10,10 +10,10 @@ import pytest
 
 from app.domain.broker import ClosedStatus, DayResult, Fill, OpenStatus, PositionStatus
 from app.domain.models import Bar, Side
-from app.repositories.broker import simulated
 from app.repositories.broker.errors import OrderRejectedError
-from app.repositories.broker.simulated import START_BALANCE, SimulatedTrading
+from tests.fakes import simulated
 from tests.fakes.market import GOLD, START, FakeMarket
+from tests.fakes.simulated import START_BALANCE, SimulatedTrading
 
 
 class Session:

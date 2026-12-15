@@ -1,6 +1,6 @@
 import type { ExitParameters, WatchItem } from "@/shared/api/contract";
 import { andList, percent } from "@/shared/lib/format";
-import { type LiveState, isSimulated } from "@/shared/live/state";
+import type { LiveState } from "@/shared/live/state";
 import { AGENT_NAMES, type AgentName, SIDE_ARROW, channelShort } from "@/shared/trading/names";
 import { PATTERN_TIMEFRAMES, ZONE_ENTRY_TIMEFRAMES } from "@/shared/trading/timeframes";
 import { type AgentStatus, autoRuleText, autoStatus, patternsStatus, telegramStatus, zonesStatus } from "./agentStatus";
@@ -27,7 +27,7 @@ export function statusOf(agent: AgentName, state: LiveState): AgentStatus {
     case "telegram":
       return telegramStatus(state.telegram);
     case "zones":
-      return zonesStatus(state.zonesAgent, isSimulated(state));
+      return zonesStatus(state.zonesAgent);
     case "auto":
       return autoStatus(state.autoAgent, botSymbols(state));
   }
@@ -80,7 +80,7 @@ function chosenTargets({ closeAtAll }: LiveState): string[] {
 const number = (value: number): string => String(Math.round(value * 100) / 100);
 
 /** La escalera de salidas con su trailing stop, en palabras. */
-function ladderLines(exit: ExitParameters, simulated: boolean): string[] {
+function ladderLines(exit: ExitParameters): string[] {
   const multiples = exit.tp_atr.map((atr) => `${number(atr / exit.sl_atr)}R`);
   return [
     `SL a ${number(exit.sl_atr)} ATR (de la temporalidad de la señal) de la entrada. ATR: lo que se mueve una vela de ` +
@@ -88,7 +88,7 @@ function ladderLines(exit: ExitParameters, simulated: boolean): string[] {
     "En TP1 y TP2 cierra una parte (si el lotaje lo permite) y sube el SL: a la entrada (break even) en TP1 y a TP1 en TP2.",
     `Trailing stop: desde TP1, al cerrar cada vela el SL sigue al mejor cierre desde la entrada a ${number(exit.trail_atr)} ` +
       "ATR (nunca retrocede). Así lo que va bien se deja correr y la salida la da el trailing; TP3, a " +
-      `${multiples.at(-1)}, es el TP de la posición${simulated ? "" : " en MetaTrader"}, solo un tope de seguridad.`,
+      `${multiples.at(-1)}, es el TP de la posición en MetaTrader, solo un tope de seguridad.`,
     "Las partes dependen del lotaje: con 0.01 no se puede partir (una sola posición con el SL escalonado y el trailing); " +
       "con 0.02, la mitad en TP1; con 0.03 o más, tercios.",
     "Por qué: con el TP3 a 3R se cortaban los mejores trades. Con el trailing, en 17 meses de historial del oro casi " +
@@ -137,7 +137,7 @@ const descriptions: Readonly<Record<AgentName, (state: LiveState) => Description
         "El backtest de cada símbolo dice qué puede abrir «Ejecutar solas»: en EURUSD casi todo sale «no rentable».",
         ONE_AT_A_TIME,
       ],
-      exit: [...ladderLines(agent?.exit ?? DEFAULT_EXIT, isSimulated(state)), ...chosenTargets(state)],
+      exit: [...ladderLines(agent?.exit ?? DEFAULT_EXIT), ...chosenTargets(state)],
     };
   },
 
@@ -186,7 +186,7 @@ const descriptions: Readonly<Record<AgentName, (state: LiveState) => Description
         zonesGateText(state),
         ONE_AT_A_TIME,
       ],
-      exit: [...ladderLines(agent?.exit ?? DEFAULT_EXIT, isSimulated(state)), ...chosenTargets(state)],
+      exit: [...ladderLines(agent?.exit ?? DEFAULT_EXIT), ...chosenTargets(state)],
     };
   },
 

@@ -117,7 +117,7 @@ def create_source(settings: Settings) -> MessageSource:
 
 
 def data_paths(settings: Settings) -> DataPaths:
-    return DataPaths(settings.data_dir, settings.symbol, simulated=settings.trading_mode == "simulado")
+    return DataPaths(settings.data_dir, settings.symbol)
 
 
 def create_services(
@@ -134,7 +134,6 @@ def create_services(
     main = books[settings.symbol]
     telegram_book = TelegramBook(
         main=main,
-        simulated=settings.trading_mode == "simulado",
         repository=TelegramTradeRepository(paths.telegram_trades),
         clock=clock,
     )
@@ -196,7 +195,6 @@ def _create_books(
             symbol=symbol,
             spec=specs[symbol],
             is_main=symbol == settings.symbol,
-            simulated=settings.trading_mode == "simulado",
             repository=SignalRepository(paths.signals(symbol)),
             lot_repository=lots,
             clock=clock,

@@ -8,14 +8,10 @@ export const VIEW_LABELS: Readonly<Record<DailyView, string>> = {
   telegram: "Telegram",
 };
 
-/** De dónde salen las cifras. En simulado no son de la cuenta de MetaTrader ni resultados reales. */
-export function viewSource(view: DailyView, isSimulated: boolean): string {
-  const result = isSimulated ? "resultado simulado" : "resultado real";
-  const sources: Readonly<Record<DailyView, string>> = {
-    all: isSimulated ? "Historial de tu cuenta simulada" : "Historial real de tu cuenta en MetaTrader 5",
-    operated: "Señales aceptadas, como si se hubieran ejecutado",
-    mobile: `Operaciones abiertas desde el celular, sin importar dónde se cerraron · ${result}`,
-    telegram: `Operaciones abiertas por el agente de Telegram, sin importar dónde se cerraron · ${result}`,
-  };
-  return sources[view];
-}
+/** De dónde salen las cifras. */
+export const VIEW_SOURCES: Readonly<Record<DailyView, string>> = {
+  all: "Historial real de tu cuenta en MetaTrader 5",
+  operated: "Señales aceptadas, como si se hubieran ejecutado",
+  mobile: "Operaciones abiertas desde el celular, sin importar dónde se cerraron · resultado real",
+  telegram: "Operaciones abiertas por el agente de Telegram, sin importar dónde se cerraron · resultado real",
+};

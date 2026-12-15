@@ -30,7 +30,7 @@ _LOTS_EPSILON = 1e-9
 
 
 class SignalService:
-    """`symbol`: su nombre en la configuración; `spec.name`, en el broker. `simulated`: si las órdenes se simulan."""
+    """`symbol`: su nombre en la configuración; `spec.name`, en el broker."""
 
     def __init__(
         self,
@@ -38,7 +38,6 @@ class SignalService:
         symbol: str,
         spec: SymbolSpec,
         is_main: bool,
-        simulated: bool,
         repository: SignalRepository,
         lot_repository: LotRepository,
         clock: Callable[[], float] = time.time,
@@ -48,24 +47,10 @@ class SignalService:
         self.close_at: int | None = None  # TP en el que se cierran enteras las que se abran (botones TP1, TP2 y TP3)
         self.latest_time = 0  # hora del servidor de la última vela vista
         self._id_prefix = "" if is_main else f"{symbol}-"
-        self._simulated = simulated
         self._repository, self._lots, self._clock = repository, lot_repository, clock
         self._last_closed: dict[str, int] = {}
         self.lot = lots.saved_or_default(lot_repository.get(symbol), spec)
         self._signals = {signal.id: signal for signal in repository.load()}
-        if foreign := [s.id for s in self._signals.values() if self._is_foreign(s) and s.outcome is None]:
-            log.warning(
-                "%s: hay operaciones del modo %s que no se gestionan ni se cierran en este: %s",
-                symbol,
-                "operar" if simulated else "simulado",
-                ", ".join(foreign),
-            )
-
-    def _is_foreign(self, signal: Signal) -> bool:
-        """Se abrió, o se intentó, en el otro modo. Los tickets simulados son negativos."""
-        if signal.ticket:
-            return (signal.ticket < 0) != self._simulated
-        return signal.opening is not None and signal.opening.simulated != self._simulated
 
     def set_lot(self, value: float) -> None:
         """Lotaje de las señales nuevas y de las que se abran. InvalidLotError si el broker no lo admite."""
@@ -90,11 +75,7 @@ class SignalService:
 
     def visible(self) -> list[Signal]:
         """Las que muestra la página, de la más reciente a la más antigua."""
-        shown = (
-            s
-            for s in self._signals.values()
-            if s.status in VISIBLE_SIGNALS and not s.closing and not self._is_foreign(s)
-        )
+        shown = (s for s in self._signals.values() if s.status in VISIBLE_SIGNALS and not s.closing)
         return [replace(s) for s in sorted(shown, key=lambda s: (s.bar_time, s.id), reverse=True)]
 
     def executed(self) -> list[Signal]:
@@ -106,12 +87,12 @@ class SignalService:
         return [replace(s) for s in self._signals.values() if s.outcome is not None]
 
     def open_signals(self) -> list[Signal]:
-        """Las que tienen una posición abierta en este modo."""
-        return [s for s in self.executed() if s.outcome is None and not self._is_foreign(s)]
+        """Las que tienen una posición abierta."""
+        return [s for s in self.executed() if s.outcome is None]
 
     def doubtful(self) -> list[Signal]:
-        """Las que tienen su orden de apertura sin aclarar en este modo."""
-        return [replace(s) for s in self._signals.values() if lifecycle.in_doubt(s) and not self._is_foreign(s)]
+        """Las que tienen su orden de apertura sin aclarar."""
+        return [replace(s) for s in self._signals.values() if lifecycle.in_doubt(s)]
 
     def lost_openings(self) -> list[LostOpening]:
         return [
@@ -185,8 +166,7 @@ class SignalService:
                 raise NotAllowedError("Ya no se puede entrar en esta señal (pasó su momento o tocó su TP/SL).")
             raise NotAllowedError("Esta acción ya no aplica a la señal.")
         if decision == "dismiss" and signal.ticket and signal.outcome is None:
-            where = "" if self._simulated else " en MetaTrader"
-            raise NotAllowedError(f"La posición sigue abierta{where}. Se podrá quitar cuando se cierre.")
+            raise NotAllowedError("La posición sigue abierta en MetaTrader. Se podrá quitar cuando se cierre.")
         signal.status = status
         log.info("Señal %s: %s", signal_id, status)
         self._save()
@@ -208,7 +188,7 @@ class SignalService:
     def sweep(self) -> bool:
         """Quita de la vista las que ya no aplican. Se siguen valorando."""
         now = self._clock()
-        removed = [s for s in self._signals.values() if not self._is_foreign(s) and lifecycle.auto_removed(s, now)]
+        removed = [s for s in self._signals.values() if lifecycle.auto_removed(s, now)]
         for signal in removed:
             log.info("Señal %s quitada automáticamente (%s)", signal.id, signal.status)
         if removed:
@@ -252,7 +232,7 @@ class SignalService:
     def begin_opening(self, signal_id: str, since: int, agent: AgentName | None) -> None:
         """Se va a enviar su orden. Queda en duda hasta saber la respuesta, aunque el programa se cierre."""
         signal = self._find(signal_id)
-        signal.opening = OpenAttempt(since, self._clock(), agent, self._simulated)
+        signal.opening = OpenAttempt(since, self._clock(), agent)
         signal.note = "Orden enviada: falta que MetaTrader confirme si entró."
         self._save()
 

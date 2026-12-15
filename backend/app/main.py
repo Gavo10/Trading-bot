@@ -42,7 +42,6 @@ def create_app(settings: Settings, start: Starter = run_services) -> FastAPI:
 
     # Sin /docs ni /redoc, que cargan programas de otra web. El contrato está en /openapi.json.
     app = FastAPI(title="Tradebot con MetaTrader", lifespan=lifespan, docs_url=None, redoc_url=None)
-    app.state.settings = settings
     app.add_middleware(OwnPageOnly, hosts=own_hosts(settings))
     add_error_handlers(app)
     for module in (health, lots, daily, signals, telegram, positions, agents, history, charts):
@@ -70,7 +69,7 @@ def serve(settings: Settings, start: Starter = run_services) -> None:
     except OSError as error:
         log.error("No se puede usar %s (%s). ¿Está ya abierto el programa?", page_url(settings), error)
         sys.exit(1)
-    log.info("Modo %s", settings.trading_mode)
+    log.info("Modo operar: las órdenes se envían a MetaTrader")
     if not page.Page().is_built:
         log.warning(page.NOT_BUILT)
     if not is_local(settings):

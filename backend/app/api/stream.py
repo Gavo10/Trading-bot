@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.api import views
-from app.api.dependencies import ServicesDep, SettingsDep
+from app.api.dependencies import ServicesDep
 from app.api.schemas.stream import (
     Account,
     HistoryMessage,
@@ -22,7 +22,6 @@ from app.api.schemas.stream import (
     ZonesView,
 )
 from app.assembly import Services
-from app.core.config import TradingMode
 from app.domain.models import AgentSettings, Signal
 from app.domain.zones import ZONE_DAYS
 from app.services.alerts import Alert
@@ -41,13 +40,12 @@ router = APIRouter()
 async def stream(
     socket: WebSocket,
     services: ServicesDep,
-    settings: SettingsDep,
     timeframe: str = DEFAULT_TIMEFRAME,
     symbol: str | None = None,
 ) -> None:
     await socket.accept()
     with services.feed.subscribe(symbol, timeframe) as page:
-        messages = PageMessages(services, settings.trading_mode, page)
+        messages = PageMessages(services, page)
         tasks = [asyncio.create_task(_send(socket, page, messages)), asyncio.create_task(_until_closed(socket))]
         try:
             await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
@@ -78,8 +76,8 @@ async def _until_closed(socket: WebSocket) -> None:
 class PageMessages:
     """Convierte los datos en vivo de una página en sus mensajes."""
 
-    def __init__(self, services: Services, mode: TradingMode, page: Subscription) -> None:
-        self._services, self._mode, self._page = services, mode, page
+    def __init__(self, services: Services, page: Subscription) -> None:
+        self._services, self._page = services, page
         self._known: Update = {}  # lo último de cada cosa: algunos campos de la página juntan dos
         self._sent: dict[str, Any] = {}
 
@@ -102,7 +100,6 @@ class PageMessages:
         return HistoryMessage(
             type="history",
             version=PAGE_VERSION,
-            mode=self._mode,
             symbol=spec.name,
             symbol_key=history.symbol,
             main_symbol=history.main,

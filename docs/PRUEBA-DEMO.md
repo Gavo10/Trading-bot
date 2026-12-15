@@ -8,17 +8,16 @@ Lo que las pruebas automáticas no cubren: cómo responde el broker de verdad. L
 2. En MetaTrader, inicia sesión en la cuenta **demo** y comprueba que «Trading algorítmico» esté activado.
 3. Deja `ALLOW_REAL_ACCOUNT=false`: si la cuenta abierta no fuera demo, el programa rechazaría cada orden.
 
-## Arrancar en modo operar
+## Arrancar
 
-En PowerShell, desde `backend`. Solo vale para esa ventana: no cambia `.env`. Los datos de la prueba quedan en `data/`: al
-importar después los del bot original, `--replace` los aparta en una copia.
+En PowerShell, desde `backend`. Los datos de la prueba quedan en `data/`: al importar después los del bot original,
+`--replace` los aparta en una copia.
 
 ```powershell
-$env:TRADING_MODE = "operar"
 .\.venv\Scripts\python.exe -m app.main
 ```
 
-Al terminar, pulsa Ctrl+C y cierra la ventana. El siguiente arranque vuelve al modo simulado.
+Al terminar, pulsa Ctrl+C y cierra la ventana.
 
 ## Qué probar
 
@@ -40,6 +39,6 @@ Las señales salen cuando se cumple su patrón: pueden tardar horas.
 
 | Fecha | Comprobación | Resultado |
 |---|---|---|
-| 15/12/2026 | Modo simulado con el MetaTrader real (cuenta demo): conexión, tres símbolos, precios en vivo, backtest, consultas y las cuatro secciones | Correcto, sin errores en el registro ni en el navegador |
-| Pendiente | Modo operar, pruebas 1 a 9 | |
+| 15/12/2026 | Sin enviar órdenes, con el MetaTrader real (cuenta demo): conexión, tres símbolos, precios en vivo, backtest, consultas y las cuatro secciones | Correcto, sin errores en el registro ni en el navegador |
+| Pendiente | Pruebas 1 a 9 | |
 | Pendiente | Telegram real | |
