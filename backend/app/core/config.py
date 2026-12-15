@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, PydanticBaseSettingsSource, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     symbol: str = "XAUUSD"
     extra_symbols: Annotated[tuple[str, ...], NoDecode] = ("EURUSD", "BTCUSD")
     data_dir: Path = BACKEND_DIR.parent / "data"
+    mt5_path: str | None = None
+    mt5_login: int | None = None
+    mt5_password: SecretStr | None = None
+    mt5_server: str | None = None
 
     @classmethod
     def settings_customise_sources(
@@ -36,6 +40,11 @@ class Settings(BaseSettings):
     ) -> tuple[PydanticBaseSettingsSource, ...]:
         """El `.env` manda: la terminal de VS Code puede conservar valores viejos, también de TRADING_MODE."""
         return init_settings, dotenv_settings, env_settings, file_secret_settings
+
+    @field_validator("mt5_path", "mt5_login", "mt5_password", "mt5_server", mode="before")
+    @classmethod
+    def _empty_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("symbol")
     @classmethod

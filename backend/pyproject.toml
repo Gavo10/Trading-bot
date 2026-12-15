@@ -9,6 +9,7 @@ description = "Backend del bot de trading con MetaTrader 5"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
+    "MetaTrader5>=5.0.5; sys_platform == 'win32'",
     "numpy>=2.0",
     "openpyxl>=3.1",
     "pydantic-settings>=2.6",
@@ -63,5 +64,7 @@ ignore_names = [
     # Campos de las señales guardadas que aún no usa ninguna regla. Quitarlos de aquí en la fase 5.
     "agent", "agent_tried", "chat_id", "close_at", "close_at_auto", "created", "cur_tp", "decided", "live_pnl", "msg_id",
     "note", "open_time", "planned", "prob_edge", "prob_live", "prob_target",
+    "sl_tp_from",  # ídem, en el historial de la cuenta
+    "raiseExceptions", "TIMEFRAME_*",  # los leen logging y getattr
     "editado",  # clave de un diccionario: solo se conserva
 ]

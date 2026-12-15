@@ -25,6 +25,11 @@ class DataPaths:
         return self.root / "agentes.json"
 
     @property
+    def simulated_positions(self) -> Path:
+        """Las del modo simulado. No existe en el original."""
+        return self.root / "simulado.json"
+
+    @property
     def records(self) -> Path:
         return self.root / "registros"
 
