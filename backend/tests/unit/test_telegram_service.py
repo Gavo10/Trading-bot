@@ -350,38 +350,6 @@ def test_trades_of_the_other_mode_are_left_alone(tmp_path: Path) -> None:
     run(scenario())
 
 
-# ---------- CSV ----------
-
-
-def test_locked_csv_is_written_once_when_released(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.repositories import history_csv
-
-    write, locked = history_csv._append, True
-
-    def append(*args: Any) -> None:
-        if locked:
-            raise PermissionError("abierto en Excel")
-        write(*args)
-
-    monkeypatch.setattr(history_csv, "_append", append)
-
-    async def scenario() -> None:
-        nonlocal locked
-        page = ServicePage(tmp_path)
-        page.set_enabled(False)
-        await page.message(1, BUY)
-        await page.cycle()
-        assert trade(page).logged is False
-        locked = False
-        await page.cycle()
-        await page.cycle()
-        assert [row[0] for row in await page.csv()] == [key(1)]
-        page.restart()
-        assert trade(page).logged is True
-
-    run(scenario())
-
-
 def test_notice_completed_by_another_message_is_not_listed(tmp_path: Path) -> None:
     async def scenario() -> None:
         page = ServicePage(tmp_path)
@@ -390,6 +358,5 @@ def test_notice_completed_by_another_message_is_not_listed(tmp_path: Path) -> No
         page.clock.now += 3600
         await page.cycle()
         assert (trade(page, 1).status, [t.id for t in page.telegram.visible()]) == ("expired", [key(2)])
-        assert await page.csv() == []
 
     run(scenario())

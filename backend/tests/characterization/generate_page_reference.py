@@ -9,7 +9,6 @@ funciones de SERVER_NAMES y sustituye MetaTrader por el broker falso. No lee el 
 import argparse
 import ast
 import asyncio
-import csv
 import importlib
 import json
 import re
@@ -145,10 +144,10 @@ class OriginalPage:
     def __init__(self, modules: dict[str, ModuleType], source: ast.Module, folder: Path) -> None:
         self.broker, self.clock = FakeBroker(), Clock()
         self._folder, self._modules = folder, modules
-        self._csv, self._messages = folder / "telegram.csv", folder / "mensajes.json"
+        self._messages = folder / "mensajes.json"
         self._time = SimpleNamespace(time=self.clock, perf_counter=time.perf_counter)
         self._agents = {"telegram": True}
-        book = modules["telegram_book"].TelegramBook(folder / "telegram.json", self._csv, 2)
+        book = modules["telegram_book"].TelegramBook(folder / "telegram.json", folder / "telegram.csv", 2)
         history = modules["signal_history"].SignalHistoryCSV(folder / "senales.csv")
         summary = modules["excel_log"].DailySummary(folder / "todas.xlsx", folder / "operadas.xlsx", "USD")
         agent = SimpleNamespace(info=dict)
@@ -244,9 +243,6 @@ class OriginalPage:
     async def visible(self) -> list[str]:
         return [trade["id"] for trade in self._state.tg_book.public()]
 
-    async def csv(self) -> list[list[str]]:
-        return read_csv(self._csv)
-
     # ---------- Consultas ----------
 
     def set_signals(self, symbol: str, signals: list[dict[str, Any]]) -> None:
@@ -282,7 +278,7 @@ class OriginalPage:
 
     async def daily(self) -> Any:
         result = await self._call("refresh_daily")
-        return result and {**result, "excel": result["excel"]["ok"]}
+        return result and {name: value for name, value in result.items() if name != "excel"}
 
     async def backtest(self, messages: list[dict[str, Any]]) -> Any:
         self._messages.write_text(json.dumps(messages), encoding="utf-8")
@@ -308,14 +304,6 @@ class OriginalPage:
 def summary(bars: list[dict[str, Any]]) -> list[int]:
     """Cuántas velas, y la hora de la primera y la última."""
     return [len(bars), bars[0]["time"], bars[-1]["time"]] if bars else []
-
-
-def read_csv(path: Path) -> list[list[str]]:
-    if not path.exists():
-        return []
-    with path.open(encoding="utf-8-sig", newline="") as file:
-        rows = [{k: v for k, v in row.items() if not k.startswith("fecha")} for row in csv.DictReader(file)]
-    return [list(row.values()) for row in rows]
 
 
 async def play(desk: cases.PageDesk, name: str) -> list[dict[str, Any]]:

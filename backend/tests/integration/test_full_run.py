@@ -107,7 +107,7 @@ def test_from_the_signal_to_the_history(tmp_path: Path) -> None:
         assert [row.trade.profit for row in rows] == [trade.pnl, closed.pnl]
         report = await run.page.services.daily.refresh()
         assert report is not None
-        assert report.summary.saved
+        assert sum(totals.profit for _, totals in report.operated) == pytest.approx(closed.pnl)
         assert sum(day.profit for day in report.account["all"]) == pytest.approx(trade.pnl + closed.pnl)
 
         assert run.market.orders == []  # a MetaTrader no llega ninguna orden

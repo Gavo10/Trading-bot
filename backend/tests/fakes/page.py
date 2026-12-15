@@ -18,7 +18,6 @@ from app.repositories.telegram_client import TelegramStatus
 from app.repositories.telegram_trades import TRADE_CODEC
 from app.services.position_monitor import ExternalPosition
 from tests.characterization import page_cases as cases
-from tests.characterization.generate_page_reference import read_csv
 from tests.characterization.service_cases import Clock, backtest_result
 from tests.fakes.broker import FakeBroker
 
@@ -110,9 +109,6 @@ class ServicePage:
     async def visible(self) -> list[str]:
         return [trade.id for trade in self.telegram.visible()]
 
-    async def csv(self) -> list[list[str]]:
-        return read_csv(self.folder / "registros" / "historial_telegram.csv")
-
     # ---------- Consultas ----------
 
     def set_signals(self, symbol: str, signals: list[dict[str, Any]]) -> None:
@@ -165,9 +161,9 @@ class ServicePage:
         if report is None:
             return None
         groups = {name: {"days": days, "currency": report.currency} for name, days in report.account.items()}
-        days = [{"date": day.isoformat(), **asdict(totals)} for day, totals in report.summary.operated]
-        operated = {"days": days, "currency": report.summary.currency}
-        return {**groups, "operated": operated, "excel": report.summary.saved}
+        days = [{"date": day.isoformat(), **asdict(totals)} for day, totals in report.operated]
+        operated = {"days": days, "currency": report.operated_currency}
+        return {**groups, "operated": operated}
 
     async def backtest(self, messages: list[dict[str, Any]]) -> Any:
         path = self._settings.data_dir / "registros" / "telegram_mensajes.json"

@@ -69,7 +69,7 @@ mezcla de responsabilidades. En JavaScript y CSS no se encontraron funciones, cl
 |---|---|---|
 | `backtest.VERDICTS` | sin referencias | eliminar |
 | `zones.describe` | sin referencias | eliminar |
-| Serie `"all"` que devuelve `DailySummary.update` | se calcula y nadie la lee | eliminar la serie; el Excel se conserva |
+| Serie `"all"` que devuelve `DailySummary.update` | se calcula y nadie la lee | eliminar la serie (y después los Excel: ADR 0005) |
 | `reached` y `targets` de `telegram_parser` | repiten `exits.reached` y `exits.stop_after` | unificar en `domain/exits.py` |
 | `_wilder` (2 copias) y `_ema` (2 copias) | duplicadas | unificar en `domain/indicators.py`, comparando resultados |
 | Segundos por temporalidad (4 copias en Python, 2 en JS) | duplicados | una sola definición por lenguaje |
@@ -120,7 +120,7 @@ Tradebot-with-metatrader/
 │   │   │   ├── telegram_service.py  abre las señales de Telegram y sube su SL
 │   │   │   ├── backtest_service.py  backtest, perfil de los canales y estudio de Fibonacci, en un hilo
 │   │   │   ├── history_service.py   historial de la cuenta
-│   │   │   ├── daily_service.py     resultado por día y Excel
+│   │   │   ├── daily_service.py     resultado por día
 │   │   │   ├── chart_service.py     velas anteriores, de una operación y de Fibonacci
 │   │   │   ├── server_clock.py      horas del servidor del broker y UTC
 │   │   │   ├── connection.py        vigila la conexión con MetaTrader y la recupera
@@ -130,7 +130,7 @@ Tradebot-with-metatrader/
 │   │   ├── repositories/      disco y sistemas externos
 │   │   │   ├── broker/        datos de mercado y órdenes: MetaTrader o simulado (ver 6)
 │   │   │   ├── signals.py, telegram_trades.py, settings.py, odds.py
-│   │   │   ├── history_csv.py, daily_excel.py, telegram_messages.py
+│   │   │   ├── telegram_messages.py
 │   │   │   ├── paths.py, files.py, records.py   rutas, escritura atómica y conversión de los JSON
 │   │   │   └── telegram_client.py   mensajes de los canales, con Telethon
 │   │   └── api/               un router por tema

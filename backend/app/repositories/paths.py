@@ -48,14 +48,6 @@ class DataPaths:
         return self.records / "probabilidades.json"
 
     @property
-    def signal_history(self) -> Path:
-        return self.records / "historial_senales.csv"
-
-    @property
-    def telegram_history(self) -> Path:
-        return self.records / "historial_telegram.csv"
-
-    @property
     def telegram_messages(self) -> Path:
         return self.data_dir / "registros" / "telegram_mensajes.json"
 
@@ -63,11 +55,3 @@ class DataPaths:
     def telegram_session(self) -> Path:
         """Da acceso a la cuenta de Telegram. No se llama como la del original, para no usarla por error."""
         return self.data_dir / "tradebot_telegram.session"
-
-    @property
-    def daily_all(self) -> Path:
-        return self.records / "resultados_diarios.xlsx"
-
-    @property
-    def daily_operated(self) -> Path:
-        return self.records / "resultados_operados.xlsx"

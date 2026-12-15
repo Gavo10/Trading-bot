@@ -1,18 +1,16 @@
-"""Resultado por día: el de la cuenta, según quién abrió cada posición, y el de las señales operadas, que además se
-guarda en Excel."""
+"""Resultado por día: el de la cuenta, según quién abrió cada posición, y el de las señales operadas."""
 
 import asyncio
 import logging
 import time
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 
 from app.domain.broker import DailyResults
+from app.domain.daily import CHART_DAYS, DayTotals, operated_days
 from app.repositories.broker.errors import BrokerConnectionError
 from app.repositories.broker.interface import AccountReader
-from app.repositories.daily_excel import CHART_DAYS, DailyExcel, DailySummary
-from app.repositories.history_csv import SignalHistory
 from app.services.signal_service import SignalService
 
 log = logging.getLogger(__name__)
@@ -22,28 +20,27 @@ INTERVAL = 3.0
 
 @dataclass(frozen=True, slots=True)
 class DailyReport:
-    """`account`: por grupo, en `currency`; `summary`: las señales operadas y si los Excel están al día."""
+    """`account`: por grupo, en `currency`; `operated`: las señales operadas, en `operated_currency`."""
 
     account: DailyResults
     currency: str
-    summary: DailySummary
+    operated: list[tuple[date, DayTotals]]
+    operated_currency: str
 
 
 class DailyService:
-    """`report`: el último, o None si MetaTrader aún no ha dado datos. `main`: libro del símbolo principal."""
+    """`report`: el último, o None si MetaTrader aún no ha dado datos. `main`: libro del símbolo principal;
+    `books`: los de todos."""
 
     def __init__(
         self,
         account: AccountReader,
         main: SignalService,
-        history: SignalHistory,
-        excel: DailyExcel,
+        books: Sequence[SignalService],
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.report: DailyReport | None = None
-        self._account, self._main, self._history, self._excel, self._clock = account, main, history, excel, clock
-        self._summary: DailySummary | None = None
-        self._summary_key: tuple[int, date] | None = None
+        self._account, self._main, self._books, self._clock = account, main, books, clock
         self._lock = asyncio.Lock()
 
     async def run(self) -> None:
@@ -57,19 +54,16 @@ class DailyService:
             await asyncio.sleep(INTERVAL)
 
     async def refresh(self) -> DailyReport | None:
-        """Vuelve a leer la cuenta. Los Excel, solo si hay filas nuevas, cambió el día o quedaron sin guardar. Si
-        MetaTrader no responde, sigue el resultado anterior de la cuenta."""
+        """Vuelve a leer la cuenta y las señales. Si MetaTrader no responde, sigue el resultado anterior de la
+        cuenta."""
         async with self._lock:
-            key = self._history.version, self._server_today()
-            if self._summary is None or key != self._summary_key or not self._summary.saved:
-                self._summary = await asyncio.to_thread(self._excel.update, self._history, key[1])
-                self._summary_key = key
             results = await self._account.daily_results(self._main.spec.name, CHART_DAYS)
             account = await self._account.account()
+            operated = operated_days((s for book in self._books for s in book.finished()), self._server_today())
             if results is not None and account is not None:
-                self.report = DailyReport(results, account.currency, self._summary)
+                self.report = DailyReport(results, account.currency, operated, self._main.spec.currency_profit)
             elif self.report is not None:
-                self.report = DailyReport(self.report.account, self.report.currency, self._summary)
+                self.report = replace(self.report, operated=operated)
             return self.report
 
     def _server_today(self) -> date:

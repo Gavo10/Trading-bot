@@ -169,7 +169,6 @@ export interface DailyResponse {
   mobile: DailyGroup;
   telegram: DailyGroup;
   operated: OperatedGroup;
-  excel: ExcelStatus;
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -209,14 +208,6 @@ export interface OperatedDay {
   won: number;
   lost: number;
   no_result: number;
-}
-/**
- * This interface was referenced by `Contract`'s JSON-Schema
- * via the `definition` "ExcelStatus".
- */
-export interface ExcelStatus {
-  ok: boolean;
-  message: string;
 }
 /**
  * 1, 2 o 3; null: el último TP.

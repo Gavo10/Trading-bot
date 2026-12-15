@@ -8,7 +8,6 @@ from typing import Any
 
 from app.domain.models import AgentName, Signal
 from app.domain.results import MonteCarlo
-from app.repositories.history_csv import SignalHistory
 from app.repositories.odds import OddsRepository
 from app.repositories.paths import DataPaths
 from app.repositories.settings import AgentRepository, LotRepository
@@ -56,7 +55,6 @@ class ServiceDesk:
             is_main=True,
             simulated=self.simulated,
             repository=SignalRepository(self.paths.signals(SYMBOL)),
-            history=SignalHistory(self.paths.signal_history),
             lot_repository=LotRepository(self.paths.lots, SYMBOL),
             clock=self.clock,
         )

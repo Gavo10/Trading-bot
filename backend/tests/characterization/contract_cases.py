@@ -116,12 +116,10 @@ def _merged(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def comparable(value: Any) -> Any:
-    """Para JavaScript, 1 y 1.0 son el mismo número. El aviso del Excel lleva la hora y los nombres de los archivos. De
+    """Para JavaScript, 1 y 1.0 son el mismo número. El nuevo no tiene el aviso del Excel. De
     los errores de validación de FastAPI solo importa que sean una lista."""
     if isinstance(value, dict):
-        if value.keys() == {"ok", "message"}:
-            return {"ok": value["ok"], "message": bool(value["message"])}
-        return {name: comparable(item) for name, item in value.items()}
+        return {name: comparable(item) for name, item in value.items() if name != "excel"}
     if isinstance(value, list):
         is_validation = bool(value) and isinstance(value[0], dict) and "loc" in value[0]
         return "validación" if is_validation else [comparable(item) for item in value]

@@ -11,7 +11,6 @@ import pytest
 import import_data
 from app.core.config import Settings
 from app.domain.models import AGENT_NAMES
-from app.repositories.history_csv import SIGNAL_HEADERS, SignalHistory
 from app.repositories.odds import OddsRepository
 from app.repositories.paths import DataPaths
 from app.repositories.settings import AgentRepository, LotRepository
@@ -19,11 +18,8 @@ from app.repositories.signals import SignalRepository
 from app.repositories.telegram_messages import load_messages
 from app.repositories.telegram_trades import TelegramTradeRepository
 from tests.characterization.storage_cases import (
-    LEGACY_SIGNAL_CSV,
-    LEGACY_TELEGRAM_CSV,
     REFERENCES_DIR,
     SYMBOLS,
-    dump_workbook,
     legacy_signals,
     signal,
     trade,
@@ -71,8 +67,7 @@ def source(tmp_path: Path) -> Path:
     write(root / "agentes.json", {"patterns": True, "telegram": True, "zones": False, "auto": True, "tp1_all": True})
     write(root / "registros" / "probabilidades.json", {"77": {"open": 0.5, "basis": "telegram", "time": 1}})
     write(root / "registros" / "telegram_mensajes.json", MESSAGES)
-    (root / "registros" / "historial_senales.csv").write_bytes(LEGACY_SIGNAL_CSV.encode("utf-8-sig"))
-    (root / "registros" / "historial_telegram.csv").write_bytes(LEGACY_TELEGRAM_CSV.encode("utf-8-sig"))
+    (root / "registros" / "historial_senales.csv").write_text("id\n1\n", encoding="utf-8")
     (root / ".env").write_text(SECRET, encoding="utf-8")
     (root / "telegram.session").write_text(SECRET, encoding="utf-8")
     return root
@@ -108,10 +103,6 @@ def test_everything_is_imported_and_source_is_untouched(
     assert LotRepository(paths.lots, "XAUUSD").get("XAUUSD") == 0.02
     assert OddsRepository(paths.odds).get(77) is not None
     assert load_messages(paths.telegram_messages) == MESSAGES
-    (row,) = SignalHistory(paths.signal_history).read_all()
-    assert (list(row), row["patron"], row["simbolo"]) == (list(SIGNAL_HEADERS), "Reversión RSI, vieja", "")
-    assert "2025-06-15 00:00:00" in str(dump_workbook(paths.daily_all))
-    assert "2025-06-15 00:00:00" not in str(dump_workbook(paths.daily_operated))
     output = capsys.readouterr().out
     assert "senales.json: 1 señales abiertas de M5" in output
     assert "ATENCIÓN: senales.json: 1 operaciones ABIERTAS" in output
@@ -155,7 +146,7 @@ def test_secrets_are_not_copied_and_nothing_temporary_is_left(source: Path, tmp_
         "agentes.json",
         "registros",
     }
-    assert {path.suffix for path in files} == {".json", ".csv", ".xlsx"}
+    assert {path.suffix for path in files} == {".json"}
 
 
 def test_output_has_no_account_data(source: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -170,13 +161,12 @@ def test_files_written_by_the_original_are_imported_complete(tmp_path: Path) -> 
     (root / "registros").mkdir(parents=True)
     for name in ("senales.json", "telegram_senales.json", "ajustes.json", "agentes.json"):
         (root / name).write_bytes((REFERENCES_DIR / name).read_bytes())
-    for name in ("probabilidades.json", "historial_senales.csv", "historial_telegram.csv"):
-        (root / "registros" / name).write_bytes((REFERENCES_DIR / name).read_bytes())
+    odds = "probabilidades.json"
+    (root / "registros" / odds).write_bytes((REFERENCES_DIR / odds).read_bytes())
 
     assert run(root) == 0
 
-    for name in ("historial_senales.csv", "historial_telegram.csv", "probabilidades.json"):
-        assert (tmp_path / "data" / "registros" / name).read_bytes() == (REFERENCES_DIR / name).read_bytes()
+    assert (tmp_path / "data" / "registros" / odds).read_bytes() == (REFERENCES_DIR / odds).read_bytes()
     assert (
         SignalRepository(tmp_path / "data" / "senales.json").load()
         == SignalRepository(REFERENCES_DIR / "senales.json").load()
@@ -214,9 +204,9 @@ def test_failed_replace_restores_previous_data(source: Path, tmp_path: Path, mon
     original = os.replace
 
     def replace(origin: Path, destination: Path) -> None:
-        if Path(destination) == tmp_path / "data" / "registros" / "historial_telegram.csv" and replace.fail:  # type: ignore[attr-defined]
+        if Path(destination) == tmp_path / "data" / "registros" / "probabilidades.json" and replace.fail:  # type: ignore[attr-defined]
             replace.fail = False  # type: ignore[attr-defined]
-            raise PermissionError(13, "abierto en Excel")
+            raise PermissionError(13, "abierto en otro programa")
         original(origin, destination)
 
     replace.fail = True  # type: ignore[attr-defined]
@@ -278,17 +268,6 @@ def test_empty_source_is_rejected(tmp_path: Path, capsys: pytest.CaptureFixture[
     assert run(tmp_path / "no-existe") == 1
 
     assert "No hay datos" in capsys.readouterr().err
-
-
-def test_csv_with_other_columns_is_set_aside(source: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    (source / "registros" / "historial_senales.csv").write_text("id;fecha\r\n1;ayer\r\n", encoding="utf-8", newline="")
-
-    assert run(source) == 0
-
-    records = tmp_path / "data" / "registros"
-    assert (records / "historial_senales_formato_anterior.csv").read_text(encoding="utf-8-sig") == "id;fecha\n1;ayer\n"
-    assert not (records / "historial_senales.csv").exists()
-    assert "tiene otras columnas" in capsys.readouterr().out
 
 
 def test_verification_failure_leaves_target_empty(

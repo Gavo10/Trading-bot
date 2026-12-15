@@ -207,7 +207,7 @@ class Signal:
     outcome_time: int | None = None
     exit_price: float | None = None
     pnl: float | None = None
-    logged: bool = False  # ya está en el CSV
+    logged: bool = False  # terminada y valorada; el nombre es el del original
     ticket: int | None = None
     open_time: int | None = None
     live_pnl: float | None = None
@@ -260,7 +260,7 @@ class TelegramTrade:
     pnl: float | None = None
     decided: float | None = None
     closed_at: float | None = None
-    logged: bool = False
+    logged: bool = False  # lo guardaba el original: ya no se usa
     text: str | None = None
     fixes: str | None = None  # correcciones hechas al leer el mensaje
     prob_edge: float | None = None

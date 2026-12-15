@@ -21,8 +21,6 @@ from types import ModuleType, SimpleNamespace
 from typing import Any, cast
 from unittest.mock import patch
 
-from openpyxl import Workbook
-
 from tests.characterization import storage_cases as cases
 from tests.characterization.generate_reference import FORBIDDEN_MODULES, extract
 
@@ -59,9 +57,9 @@ def _book(original: SimpleNamespace, path: Path, history: Path) -> Any:
     return original.signal_book.SignalBook(path, csv_file, 0.01, 2, 100.0, SECONDS, "XAUUSD")
 
 
-def _signals(original: SimpleNamespace, output: Path) -> None:
+def _signals(original: SimpleNamespace, work: Path, output: Path) -> None:
     """Recorre el ciclo de una señal con cada final posible."""
-    book = _book(original, output / "senales.json", output / "historial_senales.csv")
+    book = _book(original, output / "senales.json", work / "senales.csv")
     start = cases.BASE_TIME
     levels = {"long": (2650.123, 2645.0, (2655.2, 2660.3, 2675.4)), "short": (2650.0, 2655.0, (2645.0, 2640.0, 2625.0))}
     zone = {"tf": "H4", "kind": "ob", "start": start - 99000, "bottom": 2648.001, "top": 2651.999}
@@ -116,8 +114,8 @@ def _signals(original: SimpleNamespace, output: Path) -> None:
     book._save()
 
 
-def _telegram(original: SimpleNamespace, output: Path) -> None:
-    book = original.telegram_book.TelegramBook(output / "telegram_senales.json", output / "historial_telegram.csv", 2)
+def _telegram(original: SimpleNamespace, work: Path, output: Path) -> None:
+    book = original.telegram_book.TelegramBook(output / "telegram_senales.json", work / "telegram.csv", 2)
     sell = "7. GOLD SELL SETUP\nGold Sell Zone 2710 - 2714\nSL 2719\nTP1 2705\nTP2 2700\nTP3 2695.5"
     typo = "Gold Sell Zone 2724-320\nSL 2729\nTP1 2719\nTP2 2714"
     channel = "CANAL INVENTADO · Ñ 🥇"
@@ -150,8 +148,6 @@ def _telegram(original: SimpleNamespace, output: Path) -> None:
     receive(9, sell, enabled=False)  # omitida, aún visible
     receive(10, "GOLD BUY ZONE 2650 - 2646\nSL 2660\nTP1 2655\nTP2 2665")  # espera una corrección
     book._save()
-    path = output / "historial_telegram.csv"
-    path.write_bytes(cases.neutral_times(path.read_bytes()))
 
 
 def _settings(original: SimpleNamespace, source: Path, output: Path) -> None:
@@ -196,32 +192,23 @@ def _trimmed(original: SimpleNamespace, work: Path, output: Path) -> None:
     _write(output / "recortadas.json", {name: [item["id"] for item in items] for name, items in saved.items()})
 
 
-def _legacy(original: SimpleNamespace, output: Path) -> None:
+def _legacy(original: SimpleNamespace, work: Path, output: Path) -> None:
     output.mkdir()
     path = output / "senales.json"
     path.write_text(json.dumps(cases.legacy_signals()), encoding="utf-8")
-    (output / "historial_senales.csv").write_bytes(cases.LEGACY_SIGNAL_CSV.encode("utf-8-sig"))
-    (output / "historial_telegram.csv").write_bytes(cases.LEGACY_TELEGRAM_CSV.encode("utf-8-sig"))
-    _book(original, path, output / "historial_senales.csv")._save()
-    original.telegram_book.TelegramBook(output / "sin_telegram.json", output / "historial_telegram.csv", 2)
+    _book(original, path, work / "anteriores.csv")._save()
 
 
-def _excel(original: SimpleNamespace, work: Path, output: Path) -> None:
-    """Un libro nuevo y otro que ya tenía la hoja de resultados y una más."""
+def _operated(original: SimpleNamespace, work: Path, output: Path) -> None:
+    """El resultado por día de las señales operadas, que el original calcula al escribir sus Excel."""
     work.mkdir()
     history = original.signal_history.SignalHistoryCSV(work / "historial.csv")
     history.append(cases.daily_rows())
     paths = work / "todas.xlsx", work / "operadas.xlsx"
-    existing = Workbook()
-    existing.worksheets[0].title = cases.OTHER_SHEET
-    existing.worksheets[0]["A1"] = "se conserva"
-    existing.create_sheet("Resultados diarios")["A40"] = "se borra"
-    existing.save(paths[1])
     summary = original.excel_log.DailySummary(*paths, "USD").update(
         history, date.fromtimestamp(cases.BASE_TIME + 86400)
     )
-    content = {path.stem: cases.dump_workbook(path) for path in paths}
-    _write(output / "excel.json", {**content, "operated": summary["operated"], "currency": summary["currency"]})
+    _write(output / "operadas.json", summary["operated"])
 
 
 def generate(repository: Path, output: Path) -> None:
@@ -233,12 +220,14 @@ def generate(repository: Path, output: Path) -> None:
         source.mkdir()
         extract(repository, source)
         with _original(source) as original, patch.object(time, "time", lambda: NOW):
-            _signals(original, output)
-            _telegram(original, output)
+            histories = Path(temporary) / "historicos"
+            histories.mkdir()
+            _signals(original, histories, output)
+            _telegram(original, histories, output)
             _settings(original, source, output)
             _trimmed(original, Path(temporary) / "recorte", output)
-            _legacy(original, output / "anteriores")
-            _excel(original, Path(temporary) / "excel", output)
+            _legacy(original, histories, output / "anteriores")
+            _operated(original, Path(temporary) / "operadas", output)
 
 
 def main() -> None:

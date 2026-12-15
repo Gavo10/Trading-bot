@@ -1,48 +1,25 @@
 """Detalles de los repositorios que la comparación con el original no cubre: fallos de disco y archivos dañados."""
 
-import csv
 import json
 import os
 import shutil
-from dataclasses import replace
-from datetime import date, datetime
 from pathlib import Path
-from typing import Any
 
 import pytest
 
 from app.domain.models import AGENT_NAMES, TradeOdds
-from app.repositories import daily_excel, files
-from app.repositories.daily_excel import DailyExcel
-from app.repositories.history_csv import SIGNAL_HEADERS, SignalHistory, TelegramHistory
+from app.repositories import files
 from app.repositories.odds import OddsRepository
 from app.repositories.paths import DataPaths
 from app.repositories.settings import AgentRepository, LotRepository
-from app.repositories.signals import SIGNAL_CODEC, SignalRepository
+from app.repositories.signals import MAX_STORED, SIGNAL_CODEC, SignalRepository
 from app.repositories.telegram_messages import load_messages
 from app.repositories.telegram_trades import TRADE_CODEC, TelegramTradeRepository
-from tests.characterization.storage_cases import daily_rows, signal, trade
+from tests.characterization.storage_cases import signal, trade
 
 
 def _blocked(*_: object, **__: object) -> None:
     raise PermissionError(13, "abierto en otro programa")
-
-
-def _block_open(monkeypatch: pytest.MonkeyPatch, blocked: Path) -> None:
-    """`blocked` no se puede abrir, como cuando lo tiene Excel."""
-    original = Path.open
-
-    def opening(path: Path, *arguments: Any, **options: Any) -> Any:
-        if path == blocked:
-            _blocked()
-        return original(path, *arguments, **options)
-
-    monkeypatch.setattr(Path, "open", opening)
-
-
-def read_csv(path: Path) -> list[dict[str, str]]:
-    with path.open(encoding="utf-8-sig", newline="") as file:
-        return list(csv.DictReader(file))
 
 
 def test_paths_are_the_original_ones(tmp_path: Path) -> None:
@@ -201,124 +178,19 @@ def test_messages_are_optional(tmp_path: Path) -> None:
     assert load_messages(path) == [message]
 
 
-# ---------- CSV y Excel abiertos ----------
+# ---------- Recorte ----------
 
 
-def test_locked_signal_history_is_retried_without_repeats(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    history = SignalHistory(tmp_path / "historial.csv")
-    first, second = (SIGNAL_CODEC.decode(signal(n)) for n in (1, 2))
-    assert history.append([first])
-    with monkeypatch.context() as patched:
-        _block_open(patched, history.path)
-        assert not history.append([second])
-        assert not history.append([second])
-    assert history.version == 1
-
-    assert history.append([second])
-
-    assert history.version == 2
-    assert [row["id"] for row in history.read_all()] == [first.id, second.id]
-
-
-def test_unfinished_signal_has_no_row(tmp_path: Path) -> None:
-    with pytest.raises(ValueError, match="aún no ha terminado"):
-        SignalHistory(tmp_path / "historial.csv").append([SIGNAL_CODEC.decode(signal(1, outcome=None))])
-
-
-def test_locked_telegram_history_keeps_rows_as_they_were(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    path = tmp_path / "historial.csv"
-    history = TelegramHistory(path)
-    first, second = (TRADE_CODEC.decode(trade(n)) for n in (1, 2))
-    with monkeypatch.context() as patched:
-        _block_open(patched, path)
-        assert not history.append(first)
-        first.channel = "cambiado después"
-        assert not history.append(second)
-        assert not history.flush()
-
-    assert history.flush()
-    assert history.flush()
-
-    assert [(row["id"], row["canal"]) for row in read_csv(path)] == [
-        (first.id, "CANAL INVENTADO"),
-        (second.id, "CANAL INVENTADO"),
+def test_operated_signals_stay_while_they_are_charted(tmp_path: Path) -> None:
+    day, operated = 86400, {"ticket": 7, "status": "archived"}
+    newer = [signal(1000 + n) for n in range(MAX_STORED)]
+    latest = max(item["outcome_time"] for item in newer)
+    older = [
+        signal(1, id="reciente", outcome_time=latest - 6 * day, **operated),
+        signal(2, id="antigua", outcome_time=latest - 9 * day, **operated),
+        signal(3, id="no operada", outcome_time=latest - day),
     ]
 
+    kept = SignalRepository(tmp_path / "senales.json").save(map(SIGNAL_CODEC.decode, [*older, *newer]))
 
-def test_telegram_dates_are_local(tmp_path: Path) -> None:
-    history = TelegramHistory(tmp_path / "historial.csv")
-    history.append(replace(TRADE_CODEC.decode(trade(1)), posted=datetime(2025, 3, 4, 5, 6, 7).timestamp()))
-
-    (row,) = read_csv(tmp_path / "historial.csv")
-
-    assert row["fecha_mensaje"] == "2025-03-04 05:06:07"
-
-
-def test_locked_workbook_is_retried(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    history = SignalHistory(tmp_path / "historial.csv")
-    history.append(map(SIGNAL_CODEC.decode, daily_rows()))
-    paths = tmp_path / "todas.xlsx", tmp_path / "operadas.xlsx"
-    excel = DailyExcel(*paths, "USD")
-    with monkeypatch.context() as patched:
-        patched.setattr(os, "replace", _blocked)
-        failed = excel.update(history, date(2025, 6, 16))
-
-    saved = excel.update(history, date(2025, 6, 16))
-
-    assert not failed.saved
-    assert failed.message == "No se pudo guardar todas.xlsx y operadas.xlsx: ciérralo en Excel y se guardará solo."
-    assert saved.saved
-    assert saved.operated == failed.operated
-    assert {path.name for path in tmp_path.iterdir()} == {"historial.csv", "todas.xlsx", "operadas.xlsx"}
-
-
-def test_workbooks_are_written_only_when_they_change(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    history = SignalHistory(tmp_path / "historial.csv")
-    history.append(map(SIGNAL_CODEC.decode, daily_rows()))
-    paths = tmp_path / "todas.xlsx", tmp_path / "operadas.xlsx"
-    excel = DailyExcel(*paths, "USD")
-    excel.update(history, date(2025, 6, 16))
-    monkeypatch.setattr(daily_excel, "_write_workbook", _blocked)
-    assert excel.update(history, date(2025, 6, 17)).saved
-
-    paths[0].unlink()
-
-    assert not excel.update(history, date(2025, 6, 17)).saved
-
-
-def test_unreadable_history_keeps_last_data(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    history = SignalHistory(tmp_path / "historial.csv")
-    history.append(map(SIGNAL_CODEC.decode, daily_rows()))
-    excel = DailyExcel(tmp_path / "todas.xlsx", tmp_path / "operadas.xlsx", "USD")
-    before = excel.update(history, date(2025, 6, 16))
-    _block_open(monkeypatch, history.path)
-
-    after = excel.update(history, date(2025, 6, 16))
-
-    assert not after.saved
-    assert after.message.startswith("No se pudo leer historial.csv")
-    assert after.operated == before.operated
-
-
-def test_damaged_workbook_does_not_stop_the_other(tmp_path: Path) -> None:
-    (tmp_path / "todas.xlsx").write_bytes(b"no es un libro")
-    excel = DailyExcel(tmp_path / "todas.xlsx", tmp_path / "operadas.xlsx", "USD")
-
-    summary = excel.update(SignalHistory(tmp_path / "historial.csv"), date(2025, 6, 16))
-
-    assert not summary.saved
-    assert (tmp_path / "operadas.xlsx").exists()
-    assert (tmp_path / "todas.xlsx").read_bytes() == b"no es un libro"
-
-
-def test_incomplete_rows_do_not_count() -> None:
-    complete = dict.fromkeys(SIGNAL_HEADERS, "") | {
-        "fecha_resultado": "2025-06-15 10:00",
-        "resultado_usd": "1.5",
-        "resultado": "ganadora",
-    }
-    rows = [complete, complete | {"resultado_usd": ""}, complete | {"fecha_resultado": "ayer"}, {}]
-
-    days = daily_excel.aggregate(rows, operated_only=False)
-
-    assert [(day, totals.trades, totals.profit) for day, totals in days.items()] == [(date(2025, 6, 15), 1, 1.5)]
+    assert {s.id for s in kept} == {item["id"] for item in newer} | {"reciente"}

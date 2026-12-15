@@ -9,7 +9,6 @@ from typing import Any
 
 import pytest
 
-from app.domain.models import Bar
 from app.services.agent_service import AgentRules
 from app.services.errors import NotAllowedError
 from tests.characterization.service_cases import signal, zone_signal
@@ -95,23 +94,6 @@ def test_new_fields_are_only_written_when_needed(tmp_path: Path) -> None:
         await desk.accept(ID)
         (stored,) = json.loads(desk.paths.signals("XAUUSD").read_text(encoding="utf-8"))
         assert not {"opening", "partial", "stop_pending"} & set(stored)
-
-    run(scenario())
-
-
-def test_result_is_logged_again_if_the_history_was_locked(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        desk = ServiceDesk(tmp_path, [signal()])
-        desk.paths.signal_history.mkdir(parents=True)  # como un CSV abierto en Excel: no se puede escribir
-        await desk.accept(ID)
-        await desk.close(ID)
-        assert not desk.signal.logged
-        desk.paths.signal_history.rmdir()
-        desk.broker.series["M15"] = [Bar(START + i * 900, 2650.0, 2650.0, 2650.0, 2650.0) for i in range(3)]
-        desk.book._last_closed["M15"] = START + 900
-        await desk.cycle()
-        assert desk.signal.logged
-        assert desk.paths.signal_history.read_text(encoding="utf-8-sig").count(",ejecutada,") == 1
 
     run(scenario())
 

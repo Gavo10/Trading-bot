@@ -6,7 +6,7 @@ from typing import Any
 
 from app.api.schemas.agents import AutoAgent, BacktestView, PatternsAgent, ZonesAgent
 from app.api.schemas.charts import Candle
-from app.api.schemas.daily import DailyGroup, DailyResponse, Day, ExcelStatus, OperatedDay, OperatedGroup
+from app.api.schemas.daily import DailyGroup, DailyResponse, Day, OperatedDay, OperatedGroup
 from app.api.schemas.history import HistoryItem
 from app.api.schemas.trades import LotResponse, PositionItem, SignalItem, TelegramAgent, TelegramItem, TelegramView
 from app.domain import backtest, exits, patterns, zones
@@ -120,13 +120,12 @@ def daily_view(report: DailyReport) -> DailyResponse:
         name: DailyGroup(days=[Day.model_validate(day) for day in days], currency=report.currency)
         for name, days in report.account.items()
     }
-    operated = [OperatedDay(date=day.isoformat(), **attributes(totals)) for day, totals in report.summary.operated]
+    operated = [OperatedDay(date=day.isoformat(), **attributes(totals)) for day, totals in report.operated]
     return DailyResponse(
         all=groups["all"],
         mobile=groups["mobile"],
         telegram=groups["telegram"],
-        operated=OperatedGroup(days=operated, currency=report.summary.currency),
-        excel=ExcelStatus(ok=report.summary.saved, message=report.summary.message),
+        operated=OperatedGroup(days=operated, currency=report.operated_currency),
     )
 
 

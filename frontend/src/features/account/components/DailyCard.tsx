@@ -5,7 +5,7 @@ import { STORAGE_KEYS, readText, writeText } from "@/shared/lib/storage";
 import { useConnection, useLive } from "@/shared/live/LiveProvider";
 import { isSimulated } from "@/shared/live/state";
 import { RefreshButton } from "@/shared/ui/RefreshButton";
-import { DAILY_VIEWS, type DailyView, VIEW_LABELS, dailyNote, viewSource } from "../lib/dailyViews";
+import { DAILY_VIEWS, type DailyView, VIEW_LABELS, viewSource } from "../lib/dailyViews";
 import { DailyChart } from "./DailyChart";
 import "./daily.css";
 
@@ -22,8 +22,7 @@ export function DailyCard() {
   const refresh = useDailyRefresh();
   const group = daily?.[view];
   const total = group?.days.reduce((sum, day) => sum + day.profit, 0) ?? 0;
-  const note = refresh.error ?? (daily && dailyNote(daily, view, simulated));
-  const isWarning = refresh.error !== null || daily?.excel.ok === false;
+  const note = refresh.error ?? (daily && viewSource(view, simulated));
 
   const choose = (next: DailyView) => {
     writeText(STORAGE_KEYS.dailyView, next);
@@ -53,7 +52,7 @@ export function DailyCard() {
         <RefreshButton label="Actualizar resultados" isLoading={refresh.isRefreshing} onClick={refresh.run} />
       </div>
       {group ? <DailyChart {...group} /> : <div className="daily-chart" />}
-      <p className={isWarning ? "kpi-sub warn" : "kpi-sub"} role="status">
+      <p className={refresh.error !== null ? "kpi-sub warn" : "kpi-sub"} role="status">
         {note}
       </p>
     </section>

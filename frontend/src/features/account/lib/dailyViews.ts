@@ -1,5 +1,3 @@
-import type { DailyResponse } from "@/shared/api/contract";
-
 export const DAILY_VIEWS = ["all", "operated", "mobile", "telegram"] as const;
 export type DailyView = (typeof DAILY_VIEWS)[number];
 
@@ -20,11 +18,4 @@ export function viewSource(view: DailyView, isSimulated: boolean): string {
     telegram: `Operaciones abiertas por el agente de Telegram, sin importar dónde se cerraron · ${result}`,
   };
   return sources[view];
-}
-
-/** Lo que se lee debajo de la gráfica. Si el Excel no se pudo guardar, eso va primero. */
-export function dailyNote(daily: DailyResponse, view: DailyView, isSimulated: boolean): string {
-  if (!daily.excel.ok) return daily.excel.message;
-  const source = viewSource(view, isSimulated);
-  return view === "operated" ? `${source} · ${daily.excel.message}` : source;
 }

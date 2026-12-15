@@ -10,12 +10,12 @@ import pytest
 
 from app.domain import backtest
 from app.domain.broker import DayResult
-from app.repositories import daily_excel
 from app.repositories.broker.errors import BrokerConnectionError
 from app.services.backtest_service import DOWNLOADING_RETRY, ERROR_RETRY, EVERY
 from app.services.errors import InvalidRequestError
-from tests.characterization.page_cases import JANUARY, JULY, MAIN, OTHER, account_trade
+from tests.characterization.page_cases import JANUARY, JULY, LATEST_BAR, MAIN, OTHER, account_trade
 from tests.characterization.service_cases import backtest_result
+from tests.characterization.storage_cases import signal
 from tests.fakes.market import START
 from tests.fakes.page import ServicePage
 from tests.unit.test_live_feed import bar
@@ -150,34 +150,22 @@ def test_connection_errors_count_as_lost(tmp_path: Path, error: Exception) -> No
 # ---------- Resultado por día ----------
 
 
-def test_locked_excel_is_retried_until_saved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    write, tries, locked = daily_excel._write_workbook, 0, True
-
-    def save(*args: Any) -> None:
-        nonlocal tries
-        tries += 1
-        if locked:
-            raise PermissionError("abierto en Excel")
-        write(*args)
-
-    monkeypatch.setattr(daily_excel, "_write_workbook", save)
-
+def test_operated_days_follow_the_signals_of_every_symbol_without_metatrader(tmp_path: Path) -> None:
     async def scenario() -> None:
-        nonlocal locked, tries
         page = ServicePage(tmp_path)
         page.broker.daily = {"all": [DayResult("2026-01-14", 1.0, 1)], "mobile": [], "telegram": []}
-        first = await page.services.daily.refresh()
-        assert first is not None
-        assert not first.summary.saved
-        assert first.account["all"]  # lo demás se ve igual
-        locked = False
-        second = await page.services.daily.refresh()
-        assert second is not None
-        assert second.summary.saved
-        tries = 0
-        await page.services.daily.refresh()
-        assert tries == 0  # sin cambios no se reescribe
-        assert (page.folder / "registros" / "resultados_operados.xlsx").exists()
+        before = await page.services.daily.refresh()
+        assert before is not None
+        assert sum(totals.trades for _, totals in before.operated) == 0
+        for number, symbol in enumerate((MAIN, OTHER), 1):
+            item = signal(1, symbol=symbol, ticket=number, status="archived", outcome_time=LATEST_BAR, pnl=2.5)
+            page.set_signals(symbol, [item])
+        page.broker.daily = None  # MetaTrader no responde
+        after = await page.services.daily.refresh()
+        assert after is not None
+        assert after.account == before.account
+        assert [(totals.trades, totals.profit) for _, totals in after.operated if totals.trades] == [(2, 5.0)]
+        assert not [path for path in page.folder.rglob("*") if path.suffix in (".csv", ".xlsx")]
 
     run(scenario())
 

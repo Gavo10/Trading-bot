@@ -11,7 +11,6 @@ dependencies = [
     "fastapi>=0.115",
     "MetaTrader5>=5.0.5; sys_platform == 'win32'",
     "numpy>=2.0",
-    "openpyxl>=3.1",
     "pydantic-settings>=2.6",
     "telethon>=1.40,<2",
     "uvicorn>=0.30",
@@ -25,7 +24,7 @@ dev = [
     "mypy>=1.18,<1.19",
     "pytest>=8.3",
     "ruff>=0.14",
-    "types-openpyxl>=3.1",
+    "openpyxl>=3.1",  # lo usa el código original al generar las referencias
     "vulture>=2.14",
 ]
 
@@ -68,11 +67,12 @@ min_confidence = 60
 ignore_decorators = ["@router.*", "@field_validator", "@pytest.fixture*"]
 ignore_names = [
     "model_config", "settings_cls", "settings_customise_sources", "cls", "status", "tags", "pytestmark", "test_*",
-    "planned",  # dato que se guarda con cada señal, como en el original: aún no lo lee nadie
+    "planned", "closed_at",  # datos que se guardan con cada señal, como en el original: no los lee nadie
     "_latest_time", "backtest_at", "markets", "tg_backtest",  # los lee el código original al generar las referencias
     "raiseExceptions", "TIMEFRAME_*",  # los leen logging y getattr
     "editado",  # clave de un diccionario: solo se conserva
     "broker_connected",  # clave de un diccionario que lee `api/stream.py`
+    "won", "no_result",  # los lee `attributes` en `api/views.py`
     "should_exit",  # lo lee uvicorn
     "config_checked",  # lo lee starlette
 ]

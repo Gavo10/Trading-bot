@@ -14,7 +14,6 @@ from app.domain import lifecycle, lots, patterns
 from app.domain.broker import ClosedStatus, Fill, LostOpening, PositionStatus, SymbolSpec
 from app.domain.models import VISIBLE_SIGNALS, AgentName, Bar, OpenAttempt, PartialClose, Setup, Signal, SignalStatus
 from app.domain.scanning import Analysis
-from app.repositories.history_csv import SignalHistory
 from app.repositories.settings import LotRepository
 from app.repositories.signals import SignalRepository
 from app.services.errors import InvalidLotError, NotAllowedError, NotFoundError
@@ -41,7 +40,6 @@ class SignalService:
         is_main: bool,
         simulated: bool,
         repository: SignalRepository,
-        history: SignalHistory,
         lot_repository: LotRepository,
         clock: Callable[[], float] = time.time,
     ) -> None:
@@ -51,7 +49,7 @@ class SignalService:
         self.latest_time = 0  # hora del servidor de la última vela vista
         self._id_prefix = "" if is_main else f"{symbol}-"
         self._simulated = simulated
-        self._repository, self._history, self._lots, self._clock = repository, history, lot_repository, clock
+        self._repository, self._lots, self._clock = repository, lot_repository, clock
         self._last_closed: dict[str, int] = {}
         self.lot = lots.saved_or_default(lot_repository.get(symbol), spec)
         self._signals = {signal.id: signal for signal in repository.load()}
@@ -102,6 +100,10 @@ class SignalService:
     def executed(self) -> list[Signal]:
         """Las que se abrieron, sigan abiertas o no."""
         return [replace(s) for s in self._signals.values() if s.ticket]
+
+    def finished(self) -> list[Signal]:
+        """Las que ya tienen resultado."""
+        return [replace(s) for s in self._signals.values() if s.outcome is not None]
 
     def open_signals(self) -> list[Signal]:
         """Las que tienen una posición abierta en este modo."""
@@ -167,7 +169,7 @@ class SignalService:
         for signal in self._signals.values():
             if signal.timeframe == timeframe and (signal.outcome is None or signal.status == "pending"):
                 changed |= lifecycle.evaluate(signal, bars, self.spec, self.lot, full_history=full_history)
-        changed |= self._log_results()
+        changed |= self._value_finished()
         if changed:
             self._save()
         return changed
@@ -330,7 +332,7 @@ class SignalService:
         if isinstance(status, ClosedStatus):
             lifecycle.close(signal, status, self.spec.digits)
             log.info("Posición %s cerrada: %s, %s", signal.ticket, status.outcome, status.pnl)
-            self._log_results()
+            self._value_finished()
             self._save()
             return True
         # Sigue abierta: si se ocultó al enviar el cierre, no entró y tiene que volver a verse.
@@ -352,18 +354,13 @@ class SignalService:
 
     # ---------- Guardado ----------
 
-    def _log_results(self) -> bool:
-        """Pasa al CSV las terminadas que falten. Si no se puede escribir, se reintenta en la siguiente revisión."""
-        ready = sorted(
-            (s for s in self._signals.values() if s.outcome is not None and not s.logged), key=lambda s: s.bar_time
-        )
+    def _value_finished(self) -> bool:
+        """Pone en dinero el resultado de las que acaban de terminar. True si había alguna."""
+        ready = [s for s in self._signals.values() if s.outcome is not None and not s.logged]
         for signal in ready:
             lifecycle.complete_result(signal, self.spec.contract_size, self.lot)
-        if not ready or not self._history.append(ready):
-            return False
-        for signal in ready:
             signal.logged = True
-        return True
+        return bool(ready)
 
     def _save(self) -> None:
         """El repositorio recorta las terminadas más antiguas: las que devuelve son las que quedan."""

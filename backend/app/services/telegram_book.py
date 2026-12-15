@@ -16,7 +16,6 @@ from app.domain.lifecycle import DOUBT_SECONDS
 from app.domain.models import VISIBLE_TRADES, ChannelMessage, OpenAttempt, TelegramTrade
 from app.domain.telegram_channels import order_comment
 from app.domain.telegram_parser import Announcement, InvalidSignal, OtherSymbol, TargetHit, TelegramSignal, parse
-from app.repositories.history_csv import TelegramHistory
 from app.repositories.telegram_trades import TelegramTradeRepository
 from app.services.errors import NotFoundError
 from app.services.signal_service import SignalService
@@ -35,12 +34,11 @@ class TelegramBook:
         main: SignalService,
         simulated: bool,
         repository: TelegramTradeRepository,
-        history: TelegramHistory,
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.advantage = 0.0  # la de los canales sobre entrar al azar (`telegram_lifecycle.advantage`)
         self._main, self._simulated, self._clock = main, simulated, clock
-        self._repository, self._history = repository, history
+        self._repository = repository
         self._trades = {trade.id: trade for trade in repository.load()}
         if foreign := [
             t.id for t in self._trades.values() if self._is_foreign(t) and t.status in ("open", "executing")
@@ -183,7 +181,6 @@ class TelegramBook:
         if notices:
             notice = max(notices, key=lambda t: t.msg_id)
             notice.status, notice.reason, notice.decided = "expired", "sus niveles llegaron en otro mensaje", now
-            notice.logged = True  # no lleva fila en el CSV
 
     # ---------- Apertura ----------
 
@@ -220,7 +217,6 @@ class TelegramBook:
         trade.status, trade.reason, trade.decided = "skipped", reason, self._clock()
         trade.opening = trade.note = None
         log.info("Telegram %s (%s): no se opera: %s", trade.id, trade.channel, reason)
-        trade.logged = self._history.append(trade)
 
     # ---------- Posición ----------
 
@@ -232,7 +228,6 @@ class TelegramBook:
         if isinstance(status, ClosedStatus):
             lifecycle.close(trade, status, digits, self._clock())
             log.info("Telegram %s cerrada: %s, %s (TP tocados: %s)", trade_id, trade.outcome, trade.pnl, trade.stage)
-            trade.logged = self._history.append(trade)
             self._save()
             return True
         # Sigue abierta: si se ocultó al enviar el cierre, no entró y tiene que volver a verse.
@@ -271,13 +266,12 @@ class TelegramBook:
     # ---------- Repaso ----------
 
     def sweep(self) -> bool:
-        """Caduca los avisos sin niveles, oculta las omitidas y reintenta el CSV. True si cambió algo."""
-        now, changed = self._clock(), self._write_pending_rows()
+        """Caduca los avisos sin niveles y oculta las omitidas. True si cambió algo."""
+        now, changed = self._clock(), False
         for trade in self._trades.values():
             if trade.status == "waiting" and now - trade.created >= lifecycle.WAIT_SECONDS:
                 trade.status, trade.decided = "expired", now
                 trade.reason = trade.note or "el aviso no trajo niveles a tiempo"
-                trade.logged = self._history.append(trade)
             elif (
                 trade.status == "skipped"
                 and not trade.hidden
@@ -290,15 +284,6 @@ class TelegramBook:
         if changed:
             self._save()
         return changed
-
-    def _write_pending_rows(self) -> bool:
-        """Las filas que no se pudieron escribir. Al arrancar faltan las que quedaron sin escribir al cerrar."""
-        unlogged = [t for t in self._trades.values() if t.status in ("closed", "skipped", "expired") and not t.logged]
-        if not self._history.flush() or not unlogged:
-            return False
-        for trade in unlogged:
-            trade.logged = True
-        return True
 
     def _save(self) -> None:
         """El repositorio recorta las terminadas más antiguas: las que devuelve son las que quedan."""

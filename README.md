@@ -143,8 +143,8 @@ Pide el teléfono, el código y, si la hay, la contraseña de la verificación e
 
 ## Importar los datos del bot original
 
-Copia señales, operaciones de Telegram, lotajes, agentes, probabilidades, históricos en CSV y mensajes exportados a la
-carpeta de datos (`DATA_DIR`, por defecto `data/`). Los dos Excel diarios se regeneran. Desde la raíz del repositorio:
+Copia señales, operaciones de Telegram, lotajes, agentes, probabilidades y mensajes exportados a la carpeta de datos
+(`DATA_DIR`, por defecto `data/`). Desde la raíz del repositorio:
 
 ```powershell
 $original = "C:\ruta\al\proyecto\original"
@@ -160,7 +160,8 @@ $LASTEXITCODE   # 0 si todo se ha importado y comprobado
 - **Agentes:** los que abren operaciones se importan apagados. El programa dice cuáles estaban encendidos.
 - **Operaciones abiertas:** si las hay, avisa. Los dos bots no deben gestionarlas a la vez.
 - **Símbolos:** `SYMBOL` y `EXTRA_SYMBOLS` de `backend/.env` deben ser los del original.
-- **No se copian** `.env` ni `telegram.session`: se configuran aparte.
+- **No se copian** `.env` ni `telegram.session`: se configuran aparte. Tampoco los históricos en CSV ni los Excel: este
+  bot no los usa, porque el historial se consulta en MetaTrader o en la página.
 - **Si algo está dañado o no cuadra**, no se importa nada y el código de salida no es 0.
 
 ## Cambiar del bot original a este
@@ -225,7 +226,7 @@ git diff --stat tests/characterization/references   # sin cambios si nada se ha 
 El generador extrae el commit a una carpeta temporal. No modifica el original, no lee su `.env` y no conecta con
 MetaTrader.
 
-Los archivos que guarda el original (JSON, CSV y Excel) tienen su propio generador, que deja en
+Los archivos JSON que guarda el original tienen su propio generador, que deja en
 `storage_references/` lo que escribe con datos inventados:
 
 ```powershell

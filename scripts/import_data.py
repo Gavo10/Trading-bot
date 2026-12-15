@@ -14,7 +14,7 @@ import sys
 import time
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,20 +23,16 @@ from pydantic import ValidationError
 from app.core.config import get_settings
 from app.domain.models import AgentSettings, Signal, TelegramTrade, TradeOdds
 from app.repositories import signals, telegram_trades
-from app.repositories.daily_excel import DailyExcel
-from app.repositories.files import parse_json, replacing, write_json
-from app.repositories.history_csv import SIGNAL_HEADERS, TELEGRAM_HEADERS, SignalHistory, encode_rows
+from app.repositories.files import parse_json, write_json
 from app.repositories.odds import ODDS_CODEC, OddsRepository
 from app.repositories.paths import DataPaths
 from app.repositories.records import describe
 from app.repositories.settings import AgentRepository, LotRepository
 from app.repositories.telegram_messages import load_messages, parse_messages
-from legacy_formats import decode_exactly, is_abandoned, read_agents, read_csv, read_lots, upgrade_signal
+from legacy_formats import decode_exactly, is_abandoned, read_agents, read_lots, upgrade_signal
 
 READ_ATTEMPTS = 10
 SETTLE_SECONDS = 0.5
-CURRENCY = "USD"  # la de los tres símbolos
-OLD_FORMAT_SUFFIX = "_formato_anterior"
 
 
 class DataImportError(Exception):
@@ -69,14 +65,13 @@ class Plan:
 def _known_files(source: DataPaths) -> list[Path]:
     return [
         *(source.signals(source.main_symbol), *sorted(source.root.glob("senales_*.json"))),
-        *(source.telegram_trades, source.lots, source.agents, source.odds),
-        *(source.signal_history, source.telegram_history, source.telegram_messages),
+        *(source.telegram_trades, source.lots, source.agents, source.odds, source.telegram_messages),
     ]
 
 
 def take_snapshot(source: DataPaths) -> dict[Path, bytes]:
     """Contenido de todos los archivos en un mismo momento: dos lecturas seguidas iguales. Así no se mezcla, por
-    ejemplo, un resultado que ya está en el CSV con su señal aún abierta."""
+    ejemplo, la probabilidad de una operación nueva con las señales de antes de abrirla."""
     previous: dict[Path, bytes] | None = None
     for attempt in range(READ_ATTEMPTS):
         if attempt:
@@ -111,10 +106,6 @@ class Planner:
             self._source.agents: self._agents,
             self._source.odds: self._odds,
             self._source.telegram_messages: self._messages,
-            self._source.signal_history: lambda data: self._csv(data, self._target.signal_history, SIGNAL_HEADERS),
-            self._source.telegram_history: lambda data: self._csv(
-                data, self._target.telegram_history, TELEGRAM_HEADERS
-            ),
         }
         if path in readers:
             readers[path](content)
@@ -148,8 +139,6 @@ class Planner:
         kept = signals.prune(signal for signal in found.values() if not is_abandoned(signal))
         self._notice_trimmed(path.name, len(raw) - abandoned - len(kept))
         self._warn_open(path.name, sum(bool(s.ticket) and s.outcome is None for s in kept))
-        if unvalued := sum(s.outcome is not None and not s.logged and (s.pnl is None or s.lot is None) for s in kept):
-            self._notice(f"{path.name}: {unvalued} señales terminadas sin valorar en dinero ni pasar al CSV.")
         self._add_records(path.name, self._target.signals(symbol), len(raw), kept, signals.SignalRepository)
 
     def _telegram_trades(self, content: bytes) -> None:
@@ -275,27 +264,6 @@ class Planner:
             )
         )
 
-    def _csv(self, content: bytes, target: Path, headers: Sequence[str]) -> None:
-        rows, is_current = read_csv(content, headers)
-        if not is_current:
-            self._notice(
-                f"{target.name}: tiene otras columnas. Se guarda aparte, sin cambios, y se empieza un histórico nuevo."
-            )
-            target = target.with_stem(target.stem + OLD_FORMAT_SUFFIX)
-            found = len(rows) - 1
-        else:
-            rows, found = [list(headers), *rows], len(rows)
-
-        def write(path: Path) -> None:
-            with replacing(path) as temporary:
-                temporary.write_bytes(encode_rows(rows, bom=True))
-
-        def read(path: Path) -> list[list[str]]:
-            body, is_current = read_csv(path.read_bytes(), headers)
-            return [list(headers), *body] if is_current else body
-
-        self.plan.items.append(Item(target.name, target, found, rows, write, read, found))
-
 
 def _decode[T](number: int, raw: object, decode: Callable[[dict[str, Any]], T]) -> T:
     """Al fallar dice qué registro es por su posición, sin enseñar su contenido."""
@@ -334,17 +302,7 @@ def _existing_data(target: DataPaths) -> list[Path]:
     """Los datos que ya hay en el destino, sin las copias de importaciones anteriores."""
     if not target.root.is_dir():
         return []
-    candidates = [*target.root.glob("*.json"), *target.records.glob("*.json"), *target.records.glob("*.csv")]
-    return sorted([*candidates, *target.records.glob("*.xlsx")])
-
-
-def _write_excel(paths: DataPaths) -> None:
-    """Regenera los dos libros con el histórico importado."""
-    summary = DailyExcel(paths.daily_all, paths.daily_operated, CURRENCY).update(
-        SignalHistory(paths.signal_history), date.today()
-    )
-    if not summary.saved:
-        raise DataImportError(summary.message)
+    return sorted([*target.root.glob("*.json"), *target.records.glob("*.json")])
 
 
 def mismatches(plan: Plan, located: Callable[[Path], Path]) -> list[str]:
@@ -383,16 +341,14 @@ def apply_plan(plan: Plan, target: DataPaths) -> Path | None:
     try:
         for item in plan.items:
             item.write(staged(item.target))
-        _write_excel(staging)
         if wrong := mismatches(plan, staged):
             raise DataImportError(f"Al releerlos no coinciden: {', '.join(wrong)}")
         existing = _existing_data(target)
         backup = target.root / f"respaldo-{now}"
-        written = [*(item.target for item in plan.items), target.daily_all, target.daily_operated]
         _move_all(
             [
                 *((path, backup / path.relative_to(target.root)) for path in existing),
-                *((staged(path), path) for path in written),
+                *((staged(item.target), item.target) for item in plan.items),
             ]
         )
     finally:
@@ -417,6 +373,7 @@ def _print_plan(plan: Plan) -> None:
         print(f"{item.name:<40}{item.found:>8}{item.excluded:>11}{item.count:>9}")
     for notice in plan.notices:
         print(f"- {notice}")
+    print("- Los históricos en CSV y Excel no se copian: este bot no los usa. Siguen en el original.")
     print("- .env y telegram.session no se copian: configura backend/.env e inicia sesión en Telegram aparte.")
 
 
@@ -438,7 +395,7 @@ def run(source_root: Path, target_root: Path, symbols: Sequence[str], *, dry_run
         raise DataImportError(f"Importado, pero al releerlos no coinciden: {', '.join(wrong)}")
     if backup:
         print(f"Los datos que había están en {backup}")
-    print(f"Importado y comprobado en {target.root}. Los dos Excel se han regenerado.")
+    print(f"Importado y comprobado en {target.root}.")
 
 
 def main(arguments: Sequence[str] | None = None) -> int:

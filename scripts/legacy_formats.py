@@ -3,10 +3,8 @@
 Solo transforma lo que se le pasa: no lee ni escribe archivos.
 """
 
-import csv
-import io
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from typing import Any
 
 from app.domain.models import AGENT_NAMES, AGENTS_ON_BY_DEFAULT, AgentName, AgentSettings, Signal
@@ -78,16 +76,3 @@ def read_agents(data: dict[str, Any], symbols: Iterable[str]) -> tuple[AgentSett
         saved = dict.fromkeys(sorted(symbols), 1) if data.get("tp1_all") else {}
     choices = {symbol: int(tp) for symbol, tp in saved.items() if tp in (1, 2, 3)}
     return AgentSettings({name: on and name not in were_on for name, on in enabled.items()}, choices), were_on
-
-
-def read_csv(content: bytes, headers: Sequence[str]) -> tuple[list[list[str]], bool]:
-    """Filas con las columnas de ahora, sin la cabecera. False si sus columnas son otras: entonces van todas las filas,
-    con su cabecera y sin cambios. A las versiones anteriores solo les faltan columnas al final."""
-    rows = list(csv.reader(io.StringIO(content.decode("utf-8-sig"), newline="")))
-    if not rows:
-        return [], True
-    header, *body = rows
-    if header != list(headers[: len(header)]):
-        return rows, False
-    padding = [""] * (len(headers) - len(header))
-    return [row + padding for row in body], True

@@ -12,8 +12,6 @@ from typing import Any
 from app.core.config import Settings
 from app.domain.broker import SymbolSpec
 from app.repositories.broker.factory import Broker, create_broker
-from app.repositories.daily_excel import DailyExcel
-from app.repositories.history_csv import SignalHistory, TelegramHistory
 from app.repositories.odds import OddsRepository
 from app.repositories.paths import DataPaths
 from app.repositories.settings import AgentRepository, LotRepository
@@ -127,14 +125,13 @@ def create_services(
 ) -> Services:
     """`specs`: las fichas que da `connect`. No arranca nada."""
     paths, market, account = data_paths(settings), broker.market, broker.trading
-    odds, signal_history = OddsRepository(paths.odds), SignalHistory(paths.signal_history)
-    books = _create_books(settings, paths, specs, signal_history, clock)
+    odds = OddsRepository(paths.odds)
+    books = _create_books(settings, paths, specs, clock)
     main = books[settings.symbol]
     telegram_book = TelegramBook(
         main=main,
         simulated=settings.trading_mode == "simulado",
         repository=TelegramTradeRepository(paths.telegram_trades),
-        history=TelegramHistory(paths.telegram_history),
         clock=clock,
     )
     all_books: list[TradeBook] = [*books.values(), telegram_book]
@@ -158,8 +155,7 @@ def create_services(
     scanners = {symbol: MarketScanner(market, book) for symbol, book in books.items()}
     monitor = PositionMonitor(market, account, orders, all_books, odds)
     exits = ExitManager(market, account, orders, clock)
-    excel = DailyExcel(paths.daily_all, paths.daily_operated, main.spec.currency_profit)
-    daily = DailyService(account, main, signal_history, excel, clock)
+    daily = DailyService(account, main, list(books.values()), clock)
     connection = ConnectionMonitor(market)
     page = PageState(scanners, monitor, agents, telegram_book, source, backtests, daily)
     return Services(
@@ -185,7 +181,6 @@ def _create_books(
     settings: Settings,
     paths: DataPaths,
     specs: Mapping[str, SymbolSpec],
-    history: SignalHistory,
     clock: Callable[[], float],
 ) -> dict[str, SignalService]:
     """Uno por cada símbolo que tenga el broker."""
@@ -197,7 +192,6 @@ def _create_books(
             is_main=symbol == settings.symbol,
             simulated=settings.trading_mode == "simulado",
             repository=SignalRepository(paths.signals(symbol)),
-            history=history,
             lot_repository=lots,
             clock=clock,
         )
