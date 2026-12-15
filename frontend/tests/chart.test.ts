@@ -1,13 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BoxSpans, moveEdge } from "@/features/chart/engine/boxSpans";
-import { zonesAt } from "@/features/chart/engine/PriceChart";
-import { Timeline } from "@/features/chart/engine/timeline";
+import { Timeline } from "@/shared/chart/timeline";
 import { secondsToClose } from "@/features/chart/lib/countdown";
 import { watchRows } from "@/features/chart/lib/watch";
-import type { PublicZone, WatchItem } from "@/shared/api/contract";
+import type { WatchItem } from "@/shared/api/contract";
 import { chartTrades } from "@/shared/trading/trades";
 import { openSignal, position, signal, telegramTrade } from "./builders";
-import { legacy } from "./legacy";
 
 const STEP = 900;
 const bars = Array.from({ length: 10 }, (_, index) => ({ time: index * STEP, open: 1, high: 1, low: 1, close: 1 }));
@@ -53,18 +51,6 @@ describe("recuadros", () => {
 });
 
 describe("capas", () => {
-  it("zonas bajo el cursor, como la interfaz anterior", () => {
-    const zone = (changes: Partial<PublicZone>) => ({ kind: "ob", start: 0, end: null, bottom: 10, top: 20, ...changes }) as PublicZone;
-    const zones = [zone({}), zone({ end: 2 * STEP }), zone({ start: 5 * STEP }), zone({ bottom: 18 })];
-    const state = { timeframe: "M15" };
-    const old = legacy<(time: number, price: number) => PublicZone[]>(["TIMEFRAME_SECONDS", "zonesAt"], state, {
-      visibleZones: () => zones,
-    });
-    for (const [time, price] of [[STEP, 15], [3 * STEP, 19], [5 * STEP, 20], [5 * STEP, 21]] as const) {
-      expect(zonesAt(zones, time, STEP, price)).toEqual(old(time, price));
-    }
-  });
-
   it("cuenta atrás con la hora del broker: H4 no cierra con la UTC", () => {
     const now = Date.UTC(2026, 0, 5, 9, 59, 30);
     expect(secondsToClose(now, 900, 2)).toBe(30);

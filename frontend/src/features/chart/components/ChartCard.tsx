@@ -9,6 +9,7 @@ import { ChartLegend } from "./ChartLegend";
 import { ChartStatus } from "./ChartStatus";
 import { ChartTools } from "./ChartTools";
 import { WatchPanel } from "./WatchPanel";
+import "@/shared/chart/overlays.css";
 import "./chart.css";
 
 /** `selectedTrade`: la única operación que se dibuja; null, todas. */

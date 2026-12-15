@@ -14,8 +14,6 @@
 }
 
 .instrument { display: flex; align-items: baseline; gap: 12px; }
-
-.instrument { display: flex; align-items: baseline; gap: 12px; }
 .instrument h1 { font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
 
 .status {
@@ -44,17 +42,19 @@
 .mode[data-mode="simulado"] { background: var(--status-warning); color: #0b0b0b; }
 .mode[data-mode="operar"] { background: var(--status-critical); color: #ffffff; }
 
-
 .views { display: flex; gap: 4px; margin-right: auto; }
-.views a {
+.views button {
   padding: 6px 12px;
+  border: 0;
   border-bottom: 2px solid transparent;
+  background: none;
   color: var(--text-secondary);
+  font: inherit;
   font-weight: 600;
-  text-decoration: none;
+  cursor: pointer;
 }
-.views a:hover { color: var(--text-primary); }
-.views a[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+.views button:hover { color: var(--text-primary); }
+.views button[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--text-primary); }
 
 /* Símbolo (XAUUSD / EURUSD / BTCUSD) y temporalidad: mismos botones */
 .symbols, .timeframes { display: flex; gap: 4px; }
@@ -125,5 +125,6 @@
   .instrument h1 { font-size: 18px; }
   .views, .symbols, .timeframes { flex-wrap: wrap; margin: 0; padding: 8px 12px 0; }
   .summary { gap: 12px; padding: 12px 12px 0; }
+  .views button { padding: 6px 8px; }
   .layout { padding: 12px; }
 }

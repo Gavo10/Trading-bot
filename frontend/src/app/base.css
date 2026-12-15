@@ -20,6 +20,8 @@
   --button-active-text: #ffffff;
   --zone-ob: #7c3aed;    /* Order Blocks: morado */
   --zone-fvg: #7a7a7a;   /* FVG: blanco en tema oscuro; en el claro, gris (el blanco no se vería) */
+  --ema-fast: #c76a00;   /* EMA20 de las lecciones: naranja */
+  --selected: rgba(37, 125, 224, 0.10);  /* fila elegida */
   --fib: #7d6400;        /* Fibonacci: dorado oscuro, lejos del rojo y del azul de las velas */
 }
 
@@ -43,6 +45,8 @@
     --zone-ob: #a78bfa;
     --zone-fvg: #ffffff;
     --fib: #fbbf24;
+    --ema-fast: #f59e0b;
+    --selected: rgba(51, 140, 237, 0.16);
   }
 }
 
@@ -92,7 +96,7 @@ h1, h2, p { margin: 0; }
 
 /* El borde y los márgenes de un grupo de botones los pone cada uno */
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--up); outline-offset: 1px; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--up); outline-offset: 1px; }
 
 .kpi { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
 .kpi-label { color: var(--text-secondary); font-size: 12px; }
@@ -130,3 +134,43 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 
 .link-button { padding: 0; border: 0; background: none; color: var(--up); font: inherit; cursor: pointer; }
 .link-button:hover { text-decoration: underline; }
+.link-button:disabled { color: var(--text-secondary); text-decoration: none; cursor: default; }
+
+/* Un botón que abre un menú: «Cerrar ▾», «Columnas ▾» */
+.menu-button {
+  white-space: nowrap;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.menu-button::after { content: " ▾"; color: var(--text-secondary); }
+.menu-button:hover, .menu-button[aria-expanded="true"] { border-color: var(--axis); }
+.menu-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Solo para lectores de pantalla */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

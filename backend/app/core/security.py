@@ -15,11 +15,10 @@ from app.core.config import Settings
 
 log = logging.getLogger(__name__)
 
-CHART_LIBRARY = "https://unpkg.com/lightweight-charts@5.3.0/dist/lightweight-charts.standalone.production.js"
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
-        f"default-src 'self'; script-src 'self' {CHART_LIBRARY}; "
-        "style-src 'self' 'unsafe-inline'; "  # la gráfica y las columnas del historial crean sus estilos al vuelo
+        "default-src 'self'; script-src 'self'; "
+        "style-src 'self' 'unsafe-inline'; "  # la gráfica crea sus estilos al vuelo
         "img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
     ),
     "X-Frame-Options": "DENY",

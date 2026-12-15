@@ -139,15 +139,14 @@ Tradebot-with-metatrader/
 │   │       ├── errors.py      de los errores a códigos HTTP
 │   │       ├── dependencies.py  servicios y símbolo de cada petición
 │   │       ├── stream.py      `/ws`
-│   │       └── page.py        la página temporal en `/` y la nueva en `/nueva/`
-│   ├── legacy_ui/             página del original, temporal: se borra en la fase 8
+│   │       └── page.py        la interfaz compilada, en `/`
 │   ├── tests/                 unit, characterization, integration; `demo.py`: la aplicación sin MetaTrader
 │   └── pyproject.toml
 ├── frontend/
 │   └── src/
 │       ├── features/          chart, signals, agents, account, history, analysis, learning, alerts
 │       ├── shared/            cliente API, WebSocket, formato, componentes comunes
-│       └── app/               la página: cabecera, navegación y avisos de conexión
+│       └── app/               la página: cabecera, secciones y avisos de conexión
 ├── scripts/                   importar datos, iniciar sesión en Telegram
 ├── data/                      datos locales, fuera de git
 └── docs/
@@ -217,14 +216,11 @@ traducen en `api/errors.py`.
 - Un dato que no ha cambiado no se vuelve a enviar, y `status` llega una vez, no en cada intento de conectar.
 - Sin `/docs` ni `/redoc`: cargan programas de otra web. Queda `/openapi.json`.
 
-### Página temporal
+### La interfaz
 
-`legacy_ui/` es `static/` del commit de referencia con estos cambios:
-
-- indicador permanente de modo simulado u operar;
-- una señal con la orden en duda muestra su nota y desactiva Aceptar y Rechazar;
-- la librería de la gráfica lleva `integrity`: el navegador no la ejecuta si no es exactamente la esperada;
-- los textos que nombraban `server.py`.
+`api/page.py` sirve `frontend/dist`. Si no está compilada, el programa arranca igual y dice cómo hacerlo. Al cambiar de
+sección, la anterior se oculta sin desmontarse: el Panel conserva qué órdenes no se pueden repetir. Las peticiones
+periódicas se paran mientras su sección no se ve.
 
 ## 6. Seguridad de las operaciones
 
@@ -252,8 +248,7 @@ traducen en `api/errors.py`.
 - `HOST=0.0.0.0` no añade ninguna dirección: hay que ponerla en `ALLOWED_HOSTS`. Al arrancar se avisa de que no hay
   contraseña.
 - Un enlace a la página desde otra web también da 403: hay que escribir la dirección o usar un favorito.
-- No hay CORS. `Content-Security-Policy` solo admite los programas propios y la librería de la gráfica; con
-  `X-Frame-Options`, impide abrir la página dentro de otra web.
+- No hay CORS. `Content-Security-Policy` solo admite programas propios; con `X-Frame-Options`, impide abrir la página dentro de otra web.
 - No protege de otros programas del equipo, que pueden enviar las cabeceras que quieran.
 
 ### El broker
@@ -328,11 +323,12 @@ otra web podría enviar órdenes a través de él (`dev-proxy.ts`).
   falso. Los fallos corregidos se reproducen en el original. Telegram, el historial, las velas sueltas, el backtest y los
   avisos tienen su propia referencia (`page_references/`).
 - **Unitarias:** dominio y servicios con el broker simulado y una fuente de mercado falsa (`tests/fakes`).
-- **Contrato:** las rutas y `/ws` del original y los nuevos, en las mismas situaciones (`contract_references/`). Otra
-  prueba comprueba que existe cada campo que lee la página.
+- **Contrato:** las rutas y `/ws` del original y los nuevos, en las mismas situaciones (`contract_references/`).
+  Los tipos de la interfaz se generan desde el backend: `tsc` falla si lee un campo que no existe.
 - **Seguridad:** se recorren todas las rutas con peticiones ajenas. Una ruta nueva queda incluida sola.
 - **Integración:** órdenes por HTTP, `/ws`, arranque y cierre, con el broker falso.
-- **Frontend:** Vitest y Testing Library. `parity.test.ts` ejecuta funciones del `app.js` original y compara el resultado.
+- **Frontend:** Vitest y Testing Library. Las pruebas `parity*` comparan textos y cálculos con los de
+  la interfaz original (`tests/references/`).
 - Cada fase termina con pytest, ruff y mypy en verde; en el frontend, también `tsc` y lint.
 
 Lo que no cubren las pruebas automáticas: el comportamiento real del broker. Se comprueba en una cuenta demo en la fase 9.

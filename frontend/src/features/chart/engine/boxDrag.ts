@@ -1,5 +1,5 @@
 import type { IChartApi } from "lightweight-charts";
-import type { TimeScale } from "./TimeScale";
+import type { TimeScale } from "@/shared/chart/TimeScale";
 import type { TradeLayer } from "./TradeLayer";
 import { type BoxEdge, type BoxSpans, moveEdge } from "./boxSpans";
 

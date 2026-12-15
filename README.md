@@ -2,9 +2,8 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: en la fase 7. El programa ya funciona entero, con la página del bot original. La interfaz nueva está en
-`/nueva/`: de momento tiene el Panel, y el resto llega en la fase 8. Hasta la fase 9, úsalo en modo simulado: el bot original sigue siendo el que
-opera.
+Estado: terminada la fase 8. El programa y su interfaz en React funcionan enteros. Falta la fase 9, la prueba en una
+cuenta demo: hasta entonces, úsalo en modo simulado. El bot original sigue siendo el que opera.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
@@ -21,18 +20,29 @@ se ejecuta con Intro.
 1. Instala MetaTrader 5, ábrelo e inicia sesión en tu cuenta.
 2. Instala Python 3.12 o posterior desde https://www.python.org/downloads/ y marca «Add python.exe to PATH». Para
    comprobarlo, `python --version` debe mostrar el número.
-3. Entra en la carpeta del proyecto. Cambia la ruta por la tuya y conserva las comillas:
+3. Instala Node.js, en su versión LTS, desde https://nodejs.org. Solo hace falta para compilar la interfaz.
+4. Entra en la carpeta del proyecto. Cambia la ruta por la tuya y conserva las comillas:
 
 ```powershell
 cd "C:\ruta\a\Tradebot-with-metatrader\backend"
 ```
 
-4. Instala el programa. Tarda unos minutos:
+5. Instala el programa. Tarda unos minutos:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install --no-binary mypy -e . --group dev
+```
+
+6. Compila la interfaz. Hay que repetirlo cada vez que se actualice el programa (con `.cmd`, porque PowerShell puede
+   bloquear `npm`):
+
+```powershell
+cd ..\frontend
+npm.cmd ci
+npm.cmd run build
+cd ..\backend
 ```
 
 ### 2. Configurar
@@ -75,20 +85,6 @@ programa. Para cerrarlo bien, pulsa Ctrl+C en ella.
 Escribe http://127.0.0.1:8010 en el navegador. Arriba, junto al símbolo, debe poner **Modo simulado** en amarillo. Si
 pone **Modo operar**, las órdenes van a MetaTrader.
 
-La gráfica necesita internet: su librería se descarga de unpkg.com y el navegador comprueba que sea la esperada.
-
-### 6. Ver la interfaz nueva
-
-Necesita Node.js, en su versión LTS: https://nodejs.org. Compílala la primera vez y cada vez que se actualice, desde la
-carpeta `frontend` (con `.cmd`, porque PowerShell puede bloquear `npm`):
-
-```powershell
-npm.cmd ci
-npm.cmd run build
-```
-
-Después abre http://127.0.0.1:8010/nueva/. La anterior sigue en http://127.0.0.1:8010.
-
 ### Si algo falla
 
 | Mensaje | Qué hacer |
@@ -96,6 +92,7 @@ Después abre http://127.0.0.1:8010/nueva/. La anterior sigue en http://127.0.0.
 | `No se pudo conectar con MetaTrader 5` | Abre MetaTrader, inicia sesión y vuelve a arrancar |
 | `No se puede usar http://127.0.0.1:8010` | El programa ya está abierto en otra ventana. Si lo usa otro, cambia `PORT` en `.env` |
 | `Petición rechazada` en el navegador | Escribe la dirección a mano, tal como aparece en la ventana del programa |
+| `La interfaz no está compilada` | Repite el paso 6 de [Instalar](#1-instalar-una-sola-vez) |
 | `python` no se reconoce | Vuelve a instalar Python marcando «Add python.exe to PATH» y abre otra ventana |
 
 ### Ver la página sin MetaTrader
@@ -106,7 +103,7 @@ Una demostración con precios y operaciones inventados. No se conecta a nada, no
 .\.venv\Scripts\python.exe -m tests.demo
 ```
 
-Se abre en http://127.0.0.1:8011, y la interfaz nueva, en http://127.0.0.1:8011/nueva/. Se cierra con Ctrl+C.
+Se abre en http://127.0.0.1:8011. Se cierra con Ctrl+C.
 
 ## Abrirla desde otro equipo
 
@@ -187,7 +184,7 @@ npm.cmd test
 
 ## Cambiar la interfaz
 
-Con el programa o la demostración en marcha, desde `frontend/`. Se abre en http://127.0.0.1:5173/nueva/ y se actualiza al
+Con el programa o la demostración en marcha, desde `frontend/`. Se abre en http://127.0.0.1:5173 y se actualiza al
 guardar:
 
 ```powershell
@@ -242,6 +239,12 @@ Lo que responde a cada petición de la página y lo que envía por `/ws` está e
 
 ```powershell
 .\.venv\Scripts\python.exe -m tests.characterization.generate_contract_reference "C:\ruta\al\proyecto\original"
+```
+
+Los textos y los cálculos de la interfaz original están en `frontend/tests/references/`. Se generan desde `frontend/`:
+
+```powershell
+npm.cmd run references -- "C:\ruta\al\proyecto\original"
 ```
 
 - **Paridad:** `test_parity.py` pasa el dominio nuevo por los mismos casos. `new_modules.py` solo adapta nombres y tipos.

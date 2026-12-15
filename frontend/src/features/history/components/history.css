@@ -1,0 +1,113 @@
+.history-view { padding: 16px 24px 24px; }
+.history-card { display: flex; flex-direction: column; gap: 8px; height: calc(100vh - 110px); padding: 14px 16px; }
+.history-summary { margin-left: auto; font-size: 13px; font-weight: 600; }
+.history-clock { display: inline-flex; align-items: center; gap: 6px; }
+
+.columns-menu { position: relative; margin-left: auto; }
+.columns-menu .menu-button { font-weight: 400; }
+.columns-count { color: var(--text-secondary); }
+.columns-pop { min-width: 260px; }
+.columns-pop fieldset { display: flex; flex-direction: column; }
+.columns-pop label {
+  display: flex;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+}
+.columns-pop label:hover { background: var(--hover); }
+.columns-pop label small { color: var(--text-secondary); font-size: 11px; }
+.columns-pop input { margin: 0; }
+.columns-pop .link-button { align-self: flex-start; margin: 8px 6px 4px; font-size: 12px; }
+
+/* Sin operación elegida, la tabla ocupa todo el ancho; con una, la gráfica va a su derecha */
+.history-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.history-split.has-trade { grid-template-columns: minmax(0, 11fr) minmax(380px, 9fr); }
+.history-scroll { min-width: 0; min-height: 0; overflow: auto; }
+
+.history-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.history-table th {
+  position: sticky;
+  top: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.history-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: top; }
+.history-table .num { text-align: right; }
+.history-table .gain, .history-table .loss { font-weight: 600; }
+.history-table .muted { color: var(--text-secondary); }
+.history-table small { display: block; color: var(--text-secondary); font-size: 11px; font-weight: 400; }
+.history-table tbody tr { cursor: pointer; }
+.history-table tbody tr:hover td { background: var(--hover); }
+.history-table tbody tr:focus-visible { outline: 2px solid var(--up); outline-offset: -2px; }
+.history-table tbody tr.selected td { background: var(--selected); }
+.history-table tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--up); }
+.trade-arrow.long { color: var(--up); }
+.trade-arrow.short { color: var(--down); }
+.badge-open {
+  padding: 1px 6px;
+  border: 1px solid var(--status-warning);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* La operación en la gráfica */
+.trade-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
+.trade-head { display: flex; align-items: center; gap: 10px; }
+.trade-head h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trade-result { margin-left: auto; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trade-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.trade-chart-wrap { position: relative; flex: 1; min-height: 240px; }
+.trade-chart { position: absolute; inset: 0; overflow: hidden; }
+.trade-legend { top: 6px; left: 8px; right: 70px; }
+.trade-status { left: 8px; bottom: 36px; }
+.trade-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 16px;
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.trade-levels div { min-width: 0; }
+.trade-levels dt { color: var(--text-secondary); }
+.trade-levels dd { margin: 0; font-weight: 500; }
+.trade-levels small { display: block; color: var(--text-secondary); font-size: 11px; font-weight: 400; }
+
+@media (max-width: 1100px) {
+  .history-card { height: auto; }
+  .history-split.has-trade { grid-template-columns: minmax(0, 1fr); }
+  .history-scroll { max-height: 55vh; }
+  .trade-panel { padding: 12px 0 0; border-left: 0; border-top: 1px solid var(--border); }
+  .trade-chart-wrap { flex: none; height: 380px; }
+}
+
+@media (max-width: 700px) {
+  .history-view { padding: 12px; }
+  .history-card { padding: 12px; }
+  .trade-chart-wrap { height: 320px; }
+}

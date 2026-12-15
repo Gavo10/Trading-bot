@@ -48,9 +48,7 @@ def create_app(settings: Settings, start: Starter = run_services) -> FastAPI:
     for module in (health, lots, daily, signals, telegram, positions, agents, history, charts):
         app.include_router(module.router, prefix="/api")
     app.include_router(stream.router)
-    app.include_router(page.router)
-    app.mount("/static", page.PageFiles(directory=page.PAGE_DIR))
-    app.mount("/nueva", page.NewPage())
+    app.mount("/", page.Page())  # la última: recoge lo que no es de ninguna ruta
     return app
 
 
@@ -73,6 +71,8 @@ def serve(settings: Settings, start: Starter = run_services) -> None:
         log.error("No se puede usar %s (%s). ¿Está ya abierto el programa?", page_url(settings), error)
         sys.exit(1)
     log.info("Modo %s", settings.trading_mode)
+    if not page.Page().is_built:
+        log.warning(page.NOT_BUILT)
     if not is_local(settings):
         log.warning("La página no tiene contraseña: cualquiera que llegue a %s puede operar.", settings.host)
     config = uvicorn.Config(

@@ -1,8 +1,6 @@
 import {
   CandlestickSeries,
-  ColorType,
   type CreatePriceLineOptions,
-  CrosshairMode,
   type IChartApi,
   type ISeriesApi,
   LineStyle,
@@ -15,17 +13,18 @@ import { type Store, createStore } from "@/shared/lib/store";
 import { SIDE_ARROW } from "@/shared/trading/names";
 import { timeframeSeconds } from "@/shared/trading/timeframes";
 import type { ChartTrade } from "@/shared/trading/trades";
-import { FibonacciLayer } from "./FibonacciLayer";
+import { FibonacciLayer } from "@/shared/chart/FibonacciLayer";
+import { PriceLines } from "@/shared/chart/PriceLines";
+import { TimeScale } from "@/shared/chart/TimeScale";
+import { applyChartTheme, chartOptions } from "@/shared/chart/theme";
+import { toSeriesBar, toSeriesData } from "@/shared/chart/seriesData";
+import { Timeline } from "@/shared/chart/timeline";
 import { type FetchOlder, OlderBars } from "./OlderBars";
-import { PriceLines } from "./PriceLines";
-import { TimeScale } from "./TimeScale";
 import { TradeLayer } from "./TradeLayer";
 import { ZonesLayer } from "./ZonesLayer";
 import { enableBoxDrag } from "./boxDrag";
 import { BoxSpans } from "./boxSpans";
-import { type Box, cssColor } from "./canvas";
-import { toSeriesBar, toSeriesData } from "./seriesData";
-import { Timeline } from "./timeline";
+import { type Box, cssColor } from "@/shared/chart/canvas";
 
 const VISIBLE_BARS = 150;
 const MARGIN_BARS = 5;
@@ -58,16 +57,13 @@ export class PriceChart {
   #lastBar: Candle | null = null;
   #zones: readonly PublicZone[] = [];
   #hover: Legend | null = null;
+  /** Con el Panel oculto la gráfica no mide nada y no se puede encuadrar: se hace al verse. */
+  #isCenterPending = false;
 
   /** `overlays`: lo que hay encima de la gráfica, para no poner etiquetas debajo. */
   constructor(container: HTMLElement, overlays: () => readonly Element[], fetchOlder: FetchOlder) {
     this.#container = container;
-    this.#chart = createChart(container, {
-      autoSize: true,
-      crosshair: { mode: CrosshairMode.Normal },
-      timeScale: { timeVisible: true, secondsVisible: false, rightOffset: MARGIN_BARS },
-      layout: { fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif' },
-    });
+    this.#chart = createChart(container, chartOptions({ rightOffset: MARGIN_BARS }));
     this.#candles = this.#chart.addSeries(CandlestickSeries, { borderVisible: false });
     this.#scale = new TimeScale(this.#chart, this.#timeline);
     const reserved = () => this.#boxesOf(overlays());
@@ -81,6 +77,9 @@ export class PriceChart {
     this.note = this.#older.note;
     this.#stopDrag = enableBoxDrag(container, this.#chart, this.#scale, this.#spans, this.#tradeLayers);
     this.#chart.subscribeCrosshairMove(this.#onCrosshair);
+    this.#chart.timeScale().subscribeSizeChange(() => {
+      if (this.#isCenterPending) this.center();
+    });
     this.applyTheme();
   }
 
@@ -116,6 +115,8 @@ export class PriceChart {
 
   /** Las últimas velas, con el zoom y el eje de precios del principio. */
   center(): void {
+    this.#isCenterPending = this.#container.clientWidth === 0;
+    if (this.#isCenterPending) return;
     this.#chart.priceScale("right").applyOptions({ autoScale: true });
     const count = this.#timeline.length;
     if (count) this.#chart.timeScale().setVisibleLogicalRange({ from: count - VISIBLE_BARS, to: count + MARGIN_BARS });
@@ -209,21 +210,7 @@ export class PriceChart {
 
   /** Los colores de las líneas se toman al crearlas: quien las pone debe volver a ponerlas después. */
   applyTheme(): void {
-    const [surface, text, grid, axis, up, down] = [
-      "--surface-1",
-      "--text-secondary",
-      "--grid",
-      "--axis",
-      "--up",
-      "--down",
-    ].map(cssColor) as [string, string, string, string, string, string];
-    this.#chart.applyOptions({
-      layout: { background: { type: ColorType.Solid, color: surface }, textColor: text },
-      grid: { vertLines: { color: grid }, horzLines: { color: grid } },
-      rightPriceScale: { borderColor: axis },
-      timeScale: { borderColor: axis },
-    });
-    this.#candles.applyOptions({ upColor: up, downColor: down, wickUpColor: up, wickDownColor: down });
+    applyChartTheme(this.#chart, this.#candles);
     this.#zonesLayer.applyTheme();
     this.#fibonacciLayer.applyTheme();
     this.setTrades([]);
@@ -281,7 +268,7 @@ export function zonesAt(zones: readonly PublicZone[], time: number, step: number
 }
 
 /** Solo la etiqueta de cada nivel en el eje de precios, sin línea. */
-export function tradeLabels(trade: ChartTrade): CreatePriceLineOptions[] {
+function tradeLabels(trade: ChartTrade): CreatePriceLineOptions[] {
   const label = (price: number, color: string, title: string) => ({
     price,
     color: cssColor(color),

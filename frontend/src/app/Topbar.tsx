@@ -3,21 +3,33 @@ import { useConnection, useLive } from "@/shared/live/LiveProvider";
 import { connectionStatus, connectionText } from "@/shared/live/state";
 import { useNow } from "@/shared/lib/useNow";
 import { TIMEFRAMES } from "@/shared/trading/timeframes";
+import { SECTIONS, type SectionKey } from "./sections";
 
 const STATUS_REFRESH_MS = 5000;
 
-export function Topbar() {
+interface Props {
+  section: SectionKey;
+  onSection: (section: SectionKey) => void;
+}
+
+/** El símbolo y la temporalidad solo son del Panel. */
+export function Topbar({ section, onSection }: Props) {
   return (
     <header className="topbar">
       <Instrument />
       <nav className="views" aria-label="Secciones">
-        <a href={import.meta.env.BASE_URL} aria-current="page">
-          Panel
-        </a>
-        <a href="/">Interfaz anterior</a>
+        {SECTIONS.map(({ key, label }) => (
+          <button key={key} type="button" aria-current={key === section ? "page" : undefined} onClick={() => onSection(key)}>
+            {label}
+          </button>
+        ))}
       </nav>
-      <SymbolPicker />
-      <TimeframePicker />
+      {section === "panel" && (
+        <>
+          <SymbolPicker />
+          <TimeframePicker />
+        </>
+      )}
     </header>
   );
 }

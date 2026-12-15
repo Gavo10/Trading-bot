@@ -25,7 +25,7 @@ export class ApiError extends Error {
 }
 
 /** `detail` es un texto, salvo en los errores de validación (422), donde es una lista. */
-export function errorMessage(body: unknown, status: number): string {
+function errorMessage(body: unknown, status: number): string {
   const detail = typeof body === "object" && body !== null && "detail" in body ? body.detail : null;
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail)) {
