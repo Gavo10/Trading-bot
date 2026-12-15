@@ -1,6 +1,8 @@
 """`MarketData` y `Trading` sobre el proceso de MetaTrader. Van separados: quien solo recibe el primero no tiene cómo
 enviar órdenes."""
 
+from collections.abc import Collection
+
 from app.domain.broker import (
     Account,
     AccountTrade,
@@ -80,8 +82,18 @@ class Mt5TradingClient:
     async def daily_results(self, symbol: str, days: int) -> DailyResults | None:
         return await self._process.read(Mt5Account.daily_results, symbol, days)
 
-    async def find_fill(self, symbol: str, opener: BotOpener, comment: str, since: int) -> Fill | None:
-        return await self._process.read_first(Mt5Account.find_fill, symbol, opener, comment, since)
+    async def find_fill(
+        self,
+        symbol: str,
+        side: Side,
+        opener: BotOpener,
+        comment: str,
+        since: int,
+        exclude: Collection[int] = (),
+    ) -> Fill | None:
+        return await self._process.read_first(
+            Mt5Account.find_fill, symbol, side, opener, comment, since, frozenset(exclude)
+        )
 
     async def open_by_distance(
         self,

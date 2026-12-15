@@ -11,6 +11,7 @@ ZoneKind = Literal["ob", "fvg"]
 SIDES: tuple[Side, ...] = ("long", "short")
 TIMEFRAME_SECONDS = {"M1": 60, "M5": 300, "M15": 900, "M30": 1800, "H1": 3600, "H4": 14400}
 DAY_SECONDS = 86400
+CHART_TIMEFRAMES = ("M1", "M15", "M30", "H1", "H4")  # las que se pueden ver en la gráfica
 
 
 def direction(side: Side) -> int:
@@ -93,6 +94,17 @@ class Setup:
 
 
 @dataclass(frozen=True, slots=True)
+class ChannelMessage:
+    """Mensaje nuevo o editado de un canal de Telegram. `posted`: hora de publicación, en UTC."""
+
+    chat_id: int
+    channel: str
+    msg_id: int
+    text: str
+    posted: float
+
+
+@dataclass(frozen=True, slots=True)
 class ChannelSignal:
     """Señal completa de un canal de Telegram. `utc`: hora del mensaje, en UTC."""
 
@@ -137,6 +149,28 @@ class PlannedLevels:
     entry: float
     sl: float
     tp: float
+
+
+@dataclass(frozen=True, slots=True)
+class OpenAttempt:
+    """Apertura enviada cuya respuesta falta. `since`: hora del servidor leída antes de enviarla; `sent`: la del
+    equipo; `agent`: el que la envió, o None si la aceptó el usuario."""
+
+    since: int
+    sent: float
+    agent: AgentName | None
+    simulated: bool
+
+
+@dataclass(frozen=True, slots=True)
+class PartialClose:
+    """Cierre parcial enviado cuya respuesta falta: `volume` de los `held` lotes que tenía la posición, al tocar el TP
+    número `tp`. `sent`: hora del equipo."""
+
+    tp: int
+    volume: float
+    held: float
+    sent: float
 
 
 @dataclass(slots=True, kw_only=True)
@@ -187,6 +221,10 @@ class Signal:
     prob_live: float | None = None
     close_at_auto: bool = False  # `close_at` lo puso el botón del símbolo, no el usuario en la tarjeta
     closing: bool = False  # cierre enviado, pero aún no está en el historial de MetaTrader
+    # Órdenes a medias. Se guardan antes de enviar nada, para que un reinicio no las pierda
+    opening: OpenAttempt | None = None
+    partial: PartialClose | None = None
+    stop_pending: bool = False  # el SL aún no está donde manda `stage`
 
 
 @dataclass(slots=True, kw_only=True)
@@ -232,6 +270,7 @@ class TelegramTrade:
     close_at: int | None = None
     closing: bool = False
     hidden: bool = False  # omitida que ya no se muestra
+    opening: OpenAttempt | None = None  # se guarda antes de enviar la orden, como en `Signal`
 
 
 @dataclass(frozen=True, slots=True)

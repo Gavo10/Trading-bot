@@ -187,6 +187,7 @@ class TelegramHistory:
     def __init__(self, path: Path) -> None:
         self._path = path
         self._pending: list[Row] = []
+        self._warned = False
 
     def append(self, trade: TelegramTrade) -> bool:
         """Añade la fila de una señal cerrada, omitida o caducada, tal como está ahora. False si queda pendiente."""
@@ -199,8 +200,11 @@ class TelegramHistory:
             return True
         try:
             _append(self._path, TELEGRAM_HEADERS, self._pending)
-        except PermissionError:
-            log.warning("No se pudo escribir %s (¿abierto en Excel?). Se reintentará", self._path.name)
+        except OSError as error:
+            if not self._warned:
+                log.warning("No se pudo escribir %s (¿abierto en Excel?). Se reintentará: %s", self._path.name, error)
+            self._warned = True
             return False
+        self._warned = False
         self._pending.clear()
         return True

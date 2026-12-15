@@ -18,6 +18,9 @@ puede usar con la interfaz actual desde la fase 6.
 | 8 | `feature/fase-8-frontend-consultar` | Frontend | React: historial, análisis, Fibonacci y aprendizaje | Paridad completa; se borra la interfaz temporal |
 | 9 | `release/1.0.0` | Tester | Prueba en cuenta demo, guía de uso y cambio definitivo | Gavo confirma el cambio |
 
+La fase 5 se entrega en dos partes: primero señales, órdenes, salidas y agentes; después Telegram, backtest, historial y
+la lectura en vivo.
+
 Orden: 1 a 6 son consecutivas. Las fases 7 y 8 dependen del contrato de la 6.
 
 ## Cambios de comportamiento previstos
@@ -26,7 +29,8 @@ Todo lo demás se conserva igual.
 
 1. F1: un parcial ya cerrado no se repite si falla el movimiento del SL.
 2. F2: se rechazan órdenes que lleguen desde otra web.
-3. R1: si se pierde la respuesta de una orden, se comprueba en MetaTrader antes de permitir otro intento.
+3. R1: si se pierde la respuesta de una orden, se comprueba en MetaTrader y nunca se envía otra sola. Si en 5 minutos no
+   aparece la de apertura, la señal ya no se puede abrir. Detalle en `ARCHITECTURE.md`, sección 6.
 4. El modo simulado es el valor por defecto.
 5. Se deja de seguir señales de M5 anteriores a la v60.
 6. Un JSON de datos dañado se copia como `<nombre>.danado-<fecha>` y queda en el registro antes de seguir sin sus datos.
@@ -37,6 +41,18 @@ Todo lo demás se conserva igual.
    de que no se sabe si entró.
 8. En una cuenta que no sea demo, cada orden se rechaza si no está `ALLOW_REAL_ACCOUNT=true`.
 9. El modo simulado tiene su propia cuenta, de 10.000 USD al empezar. No muestra las posiciones ni el historial reales.
+   Las señales abiertas en un modo no se gestionan ni se muestran en el otro.
+10. Cerrar la página mientras se envía una orden no impide que quede registrada.
+11. Si MetaTrader acepta un cierre y la posición sigue abierta, su tarjeta vuelve a verse. El original la dejaba oculta.
+12. Si se pierde la conexión a mitad de un cierre en grupo, las posiciones ya cerradas se registran igualmente.
+13. Lo que se escribe en modo simulado va a `DATA_DIR/simulado/`. No cambia los datos con los que se opera.
+14. Telegram, órdenes con respuesta perdida:
+    - el original daba la señal por omitida aunque la orden hubiera entrado, y nadie gestionaba la posición. Ahora queda
+      en duda y se busca en MetaTrader, también tras un reinicio;
+    - mientras haya una en duda, otra señal de Telegram se omite con el motivo.
+15. Telegram, aviso completado en otro mensaje: si después se edita el aviso, ya no se abre una segunda operación.
+16. La conexión con MetaTrader se recupera aunque no haya ninguna página abierta. El original la esperaba.
+17. Un nombre vacío en `TELEGRAM_CHANNELS` se ignora. En el original valdría para cualquier chat.
 
 ## Requisitos y riesgos
 

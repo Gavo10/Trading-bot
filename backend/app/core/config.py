@@ -28,6 +28,15 @@ class Settings(BaseSettings):
     mt5_login: int | None = None
     mt5_password: SecretStr | None = None
     mt5_server: str | None = None
+    telegram_api_id: int | None = None
+    telegram_api_hash: SecretStr | None = None
+    telegram_channels: Annotated[tuple[str, ...], NoDecode] = (
+        *("FX KINGS - NEW YORK", "FX KINGS - LONDRES"),
+        *("FX KINGS - PULSE", "FX KINGS - GOLD SCALPER"),
+    )
+    require_profitable_telegram: bool = False
+    auto_min_probability: float | None = Field(default=None, ge=0, lt=1)
+    auto_min_samples: int = Field(default=0, ge=0)
 
     @classmethod
     def settings_customise_sources(
@@ -41,7 +50,11 @@ class Settings(BaseSettings):
         """El `.env` manda: la terminal de VS Code puede conservar valores viejos, también de TRADING_MODE."""
         return init_settings, dotenv_settings, env_settings, file_secret_settings
 
-    @field_validator("mt5_path", "mt5_login", "mt5_password", "mt5_server", mode="before")
+    @field_validator(
+        *("mt5_path", "mt5_login", "mt5_password", "mt5_server"),
+        *("telegram_api_id", "telegram_api_hash", "auto_min_probability"),
+        mode="before",
+    )
     @classmethod
     def _empty_is_none(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value
@@ -61,6 +74,11 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return tuple(part.strip().upper() for part in value.split(",") if part.strip())
         return value
+
+    @field_validator("telegram_channels", mode="before")
+    @classmethod
+    def _split_channels(cls, value: object) -> object:
+        return tuple(part.strip() for part in value.split(",") if part.strip()) if isinstance(value, str) else value
 
     @field_validator("data_dir")
     @classmethod

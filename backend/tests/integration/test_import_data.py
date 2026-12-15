@@ -158,10 +158,10 @@ def test_secrets_are_not_copied_and_nothing_temporary_is_left(source: Path, tmp_
     assert {path.suffix for path in files} == {".json", ".csv", ".xlsx"}
 
 
-def test_output_has_no_account_data(source: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_output_has_no_account_data(source: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     run(source)
 
-    output = "".join(capsys.readouterr())
+    output = "".join(capsys.readouterr()).replace(str(tmp_path), "")  # la carpeta lleva el número de la ejecución
     assert not [text for text in ("77", "2650", "CANAL", "0.02", "7001") if text in output]
 
 

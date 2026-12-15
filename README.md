@@ -2,9 +2,10 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: terminada la fase 4 (reglas de trading en `backend/app/domain/`, y datos y conexión con MetaTrader en
-`backend/app/repositories/`, con el mismo resultado que el original). La aplicación todavía no usa esa conexión: ni se
-conecta con MetaTrader ni opera.
+Estado: en la fase 5. Están las reglas de trading (`backend/app/domain/`), los datos y la conexión con MetaTrader
+(`backend/app/repositories/`) y los servicios (`backend/app/services/`): señales, órdenes, salidas, agentes, Telegram,
+backtest, historial y datos en vivo. Faltan la API y la interfaz: la aplicación todavía no usa nada de eso, ni se conecta
+con MetaTrader o Telegram, ni opera.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
@@ -42,10 +43,25 @@ diga `.env` tiene prioridad sobre las variables de entorno, como en el proyecto 
 
 Los ajustes `MT5_*` de `backend/.env` son opcionales: sin ellos se usa el terminal abierto y su cuenta.
 
-- **`TRADING_MODE=simulado`** (por defecto): precios reales y órdenes simuladas, que se guardan en `simulado.json`. No
-  inicia sesión aunque haya `MT5_LOGIN`.
+- **`TRADING_MODE=simulado`** (por defecto): precios reales y órdenes simuladas. Todo lo que escribe va a
+  `data/simulado/`, aparte de los datos con los que se opera. No inicia sesión aunque haya `MT5_LOGIN`.
 - **`TRADING_MODE=operar`**: envía las órdenes. Si la cuenta no es demo, además hace falta `ALLOW_REAL_ACCOUNT=true`. Con
   `MT5_LOGIN` cambia la cuenta del terminal, también para otros programas que lo usen.
+
+## Telegram
+
+Es opcional. Para que el bot escuche los canales de señales:
+
+1. Crea una aplicación en https://my.telegram.org (API development tools).
+2. Copia sus datos en `TELEGRAM_API_ID` y `TELEGRAM_API_HASH` de `backend/.env`. Revisa también `TELEGRAM_CHANNELS`.
+3. Inicia sesión una vez, desde la raíz del repositorio:
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts\telegram_login.py
+```
+
+Pide el teléfono, el código y, si la hay, la contraseña de la verificación en dos pasos. La sesión queda en
+`data/tradebot_telegram.session`, fuera de git. Da acceso a tu cuenta: no la compartas. No uses la del bot original.
 
 ## Importar los datos del bot original
 
@@ -105,6 +121,18 @@ Lo que el original envía a MetaTrader y lo que devuelve, con una librería Meta
 
 ```powershell
 .\.venv\Scripts\python.exe -m tests.characterization.generate_broker_reference "C:\ruta\al\proyecto\original"
+```
+
+Lo que decide `server.py` con las señales, las órdenes y los agentes, con un broker falso, está en `services_references/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.characterization.generate_services_reference "C:\ruta\al\proyecto\original"
+```
+
+Lo que hace con Telegram, el historial, las velas sueltas, el backtest y los avisos está en `page_references/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.characterization.generate_page_reference "C:\ruta\al\proyecto\original"
 ```
 
 - **Paridad:** `test_parity.py` pasa el dominio nuevo por los mismos casos. `new_modules.py` solo adapta nombres y tipos.

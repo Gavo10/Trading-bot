@@ -13,6 +13,7 @@ dependencies = [
     "numpy>=2.0",
     "openpyxl>=3.1",
     "pydantic-settings>=2.6",
+    "telethon>=1.40,<2",
     "uvicorn>=0.30",
 ]
 
@@ -53,6 +54,10 @@ python_version = "3.12"
 strict = true
 files = ["app", "tests", "../scripts"]
 
+[[tool.mypy.overrides]]
+module = "telethon.*"  # no trae tipos
+ignore_missing_imports = true
+
 [tool.vulture]
 paths = ["app", "tests", "../scripts"]
 exclude = ["*/domain/results.py"]  # solo declara claves de diccionarios, y vulture no las ve usarse
@@ -61,10 +66,9 @@ min_confidence = 60
 ignore_decorators = ["@router.*", "@field_validator", "@pytest.fixture*"]
 ignore_names = [
     "model_config", "settings_cls", "settings_customise_sources", "cls", "status", "tags", "pytestmark", "test_*",
-    # Campos de las señales guardadas que aún no usa ninguna regla. Quitarlos de aquí en la fase 5.
-    "agent", "agent_tried", "chat_id", "close_at", "close_at_auto", "created", "cur_tp", "decided", "live_pnl", "msg_id",
-    "note", "open_time", "planned", "prob_edge", "prob_live", "prob_target",
-    "sl_tp_from",  # ídem, en el historial de la cuenta
+    "planned",  # campo guardado de las señales que solo enseña la página: lo leerán las rutas de la fase 6
+    "broker_connected",  # clave de un diccionario que leerán las rutas de la fase 6: quitarla de aquí entonces
+    "_latest_time", "backtest_at", "markets", "tg_backtest",  # los lee el código original al generar las referencias
     "raiseExceptions", "TIMEFRAME_*",  # los leen logging y getattr
     "editado",  # clave de un diccionario: solo se conserva
 ]

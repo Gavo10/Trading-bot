@@ -96,13 +96,14 @@ def original_calls(broker: Mt5Orders) -> dict[str, Callable[..., Any]]:
 
 
 def simplified(value: Any) -> Any:
-    """La referencia sin `magic`, que nadie usa, y con los niveles vacíos como decimales: el original mezcla 0 y 0.0."""
+    """Sin el `magic` de las posiciones abiertas, que nadie usa, y con los niveles vacíos como decimales, no como 0."""
     if isinstance(value, list):
         return [simplified(item) for item in value]
     if not isinstance(value, dict):
         return value
     if "opened_by" in value:
-        value = {key: item for key, item in value.items() if key != "magic"}
+        if "close_time" not in value:
+            value = {key: item for key, item in value.items() if key != "magic"}
         value |= {key: float(value[key]) for key in ("sl", "tp", "sl_open", "tp_open")}
     return {key: simplified(item) for key, item in value.items()}
 
