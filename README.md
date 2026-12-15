@@ -2,42 +2,110 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: en la fase 5. Están las reglas de trading (`backend/app/domain/`), los datos y la conexión con MetaTrader
-(`backend/app/repositories/`) y los servicios (`backend/app/services/`): señales, órdenes, salidas, agentes, Telegram,
-backtest, historial y datos en vivo. Faltan la API y la interfaz: la aplicación todavía no usa nada de eso, ni se conecta
-con MetaTrader o Telegram, ni opera.
+Estado: en la fase 6. El programa ya funciona entero, con la página del bot original servida de forma temporal. La
+interfaz nueva llega en las fases 7 y 8. Hasta la fase 9, úsalo en modo simulado: el bot original sigue siendo el que
+opera.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
+- Mensajes en vivo: `docs/WEBSOCKET.md`
 - Decisiones: `docs/adr/`
 
-## Instalar
+## Ponerlo en marcha, paso a paso
 
-Hace falta Python 3.12 o posterior. En PowerShell, desde la raíz del repositorio:
+Para Windows. Los comandos se escriben en PowerShell (menú Inicio, escribe «PowerShell»). Cada bloque se copia, se pega y
+se ejecuta con Intro.
+
+### 1. Instalar (una sola vez)
+
+1. Instala MetaTrader 5, ábrelo e inicia sesión en tu cuenta.
+2. Instala Python 3.12 o posterior desde https://www.python.org/downloads/ y marca «Add python.exe to PATH». Para
+   comprobarlo, `python --version` debe mostrar el número.
+3. Entra en la carpeta del proyecto. Cambia la ruta por la tuya y conserva las comillas:
 
 ```powershell
-cd backend
+cd "C:\ruta\a\Tradebot-with-metatrader\backend"
+```
+
+4. Instala el programa. Tarda unos minutos:
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install --no-binary mypy -e . --group dev
-Copy-Item .env.example .env   # opcional: solo para cambiar los valores por defecto
 ```
 
-**Control inteligente de aplicaciones de Windows.** Bloquea los binarios de mypy por no estar firmados. Por eso se usa
-mypy 1.18, la última versión que funciona entera en Python puro, y se instala con `--no-binary mypy`. No hay que
-desactivar la protección.
+### 2. Configurar
 
-## Arrancar
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
 
-Desde `backend/`:
+No hace falta cambiar nada para empezar: viene en **modo simulado**, que no envía ninguna orden. Cada ajuste está
+explicado en el propio archivo. Comprueba que dice `TRADING_MODE=simulado`.
+
+### 3. Traer los datos del bot original (opcional)
+
+Solo lee del original, que puede seguir abierto. Cambia la ruta de la primera línea:
+
+```powershell
+$original = "C:\ruta\al\bot\original"
+.\.venv\Scripts\python.exe ..\scripts\import_data.py --from $original --dry-run
+.\.venv\Scripts\python.exe ..\scripts\import_data.py --from $original
+```
+
+La segunda línea solo muestra lo que se importaría; la tercera lo importa. Las señales y los históricos importados son
+para cuando se opere: el modo simulado empieza con los suyos, vacíos. Más detalles en
+[Importar los datos](#importar-los-datos-del-bot-original).
+
+### 4. Arrancar
+
+Con MetaTrader abierto, desde la carpeta `backend`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.main
-Invoke-RestMethod http://127.0.0.1:8010/api/health   # en otra ventana: status "ok", mode "simulado"
 ```
 
-Las variables disponibles están en `backend/.env.example`. Lo que
-diga `.env` tiene prioridad sobre las variables de entorno, como en el proyecto original.
+Espera a que aparezca `Página lista: abre http://127.0.0.1:8010`. Deja esa ventana abierta: si la cierras, se cierra el
+programa. Para cerrarlo bien, pulsa Ctrl+C en ella.
+
+### 5. Abrir la página
+
+Escribe http://127.0.0.1:8010 en el navegador. Arriba, junto al símbolo, debe poner **Modo simulado** en amarillo. Si
+pone **Modo operar**, las órdenes van a MetaTrader.
+
+La gráfica necesita internet: su librería se descarga de unpkg.com y el navegador comprueba que sea la esperada.
+
+### Si algo falla
+
+| Mensaje | Qué hacer |
+|---|---|
+| `No se pudo conectar con MetaTrader 5` | Abre MetaTrader, inicia sesión y vuelve a arrancar |
+| `No se puede usar http://127.0.0.1:8010` | El programa ya está abierto en otra ventana. Si lo usa otro, cambia `PORT` en `.env` |
+| `Petición rechazada` en el navegador | Escribe la dirección a mano, tal como aparece en la ventana del programa |
+| `python` no se reconoce | Vuelve a instalar Python marcando «Add python.exe to PATH» y abre otra ventana |
+
+### Ver la página sin MetaTrader
+
+Una demostración con precios y operaciones inventados. No se conecta a nada, no puede enviar órdenes y no guarda nada:
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.demo
+```
+
+Se abre en http://127.0.0.1:8011. Se cierra con Ctrl+C.
+
+## Abrirla desde otro equipo
+
+Por defecto solo se puede abrir en este equipo. Para otro de la misma red, en `.env`: `HOST=0.0.0.0` y
+`ALLOWED_HOSTS=` con la dirección que se escribirá en el navegador, sin puerto. **La página no tiene contraseña:**
+cualquiera de esa red podría operar.
+
+## Control inteligente de aplicaciones de Windows
+
+Bloquea los binarios de mypy por no estar firmados. Por eso se usa mypy 1.18, la última versión que funciona entera en
+Python puro, y se instala con `--no-binary mypy`. No hay que desactivar la protección.
 
 ## MetaTrader
 
@@ -133,6 +201,12 @@ Lo que hace con Telegram, el historial, las velas sueltas, el backtest y los avi
 
 ```powershell
 .\.venv\Scripts\python.exe -m tests.characterization.generate_page_reference "C:\ruta\al\proyecto\original"
+```
+
+Lo que responde a cada petición de la página y lo que envía por `/ws` está en `contract_references/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.characterization.generate_contract_reference "C:\ruta\al\proyecto\original"
 ```
 
 - **Paridad:** `test_parity.py` pasa el dominio nuevo por los mismos casos. `new_modules.py` solo adapta nombres y tipos.

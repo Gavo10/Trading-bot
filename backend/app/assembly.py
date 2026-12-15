@@ -59,6 +59,7 @@ class Services:
     history: HistoryService
     daily: DailyService
     charts: ChartService
+    page: PageState
     feed: LiveFeed
 
 
@@ -175,6 +176,7 @@ def create_services(
         history=HistoryService(account, books, telegram_book, monitor, odds, server_clock, settings.telegram_channels),
         daily=daily,
         charts=ChartService(market, scanners, server_clock),
+        page=page,
         feed=LiveFeed(market, account, connection, books, page, server_clock, clock),
     )
 
