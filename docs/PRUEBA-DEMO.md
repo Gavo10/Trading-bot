@@ -10,11 +10,11 @@ Lo que las pruebas automáticas no cubren: cómo responde el broker de verdad. L
 
 ## Arrancar en modo operar
 
-En PowerShell, desde `backend`. Solo vale para esa ventana: no cambia `.env`, y los datos de la prueba quedan aparte.
+En PowerShell, desde `backend`. Solo vale para esa ventana: no cambia `.env`. Los datos de la prueba quedan en `data/`: al
+importar después los del bot original, `--replace` los aparta en una copia.
 
 ```powershell
 $env:TRADING_MODE = "operar"
-$env:DATA_DIR = "../data/demo"
 .\.venv\Scripts\python.exe -m app.main
 ```
 
