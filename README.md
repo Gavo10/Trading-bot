@@ -2,11 +2,12 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: terminada la fase 8. El programa y su interfaz en React funcionan enteros. Falta la fase 9, la prueba en una
-cuenta demo: hasta entonces, úsalo en modo simulado. El bot original sigue siendo el que opera.
+Versión 1.0.0, en prueba. Mientras no se complete la prueba en una cuenta demo, úsalo en modo simulado: el bot original
+sigue siendo el que opera.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
+- Prueba en una cuenta demo: `docs/PRUEBA-DEMO.md`
 - Mensajes en vivo: `docs/WEBSOCKET.md`
 - Decisiones: `docs/adr/`
 
@@ -161,6 +162,20 @@ $LASTEXITCODE   # 0 si todo se ha importado y comprobado
 - **Símbolos:** `SYMBOL` y `EXTRA_SYMBOLS` de `backend/.env` deben ser los del original.
 - **No se copian** `.env` ni `telegram.session`: se configuran aparte.
 - **Si algo está dañado o no cuadra**, no se importa nada y el código de salida no es 0.
+
+## Cambiar del bot original a este
+
+Después de la prueba en una cuenta demo:
+
+1. Cierra las operaciones abiertas, o espera a que se cierren, y cierra el bot original.
+2. [Importa sus datos](#importar-los-datos-del-bot-original).
+3. En `backend/.env`, pon `TRADING_MODE=operar`. Para una cuenta que no sea demo, además, `ALLOW_REAL_ACCOUNT=true`: desde
+   ese momento, las órdenes mueven dinero de verdad.
+4. Arranca y comprueba que pone **Modo operar** y que la cuenta es la tuya.
+5. Los agentes que abren operaciones empiezan apagados. Enciende solo los que quieras.
+
+**Para volver atrás:** cierra este bot, pon `TRADING_MODE=simulado` y abre el original. Sigue como lo dejaste, sin lo que se
+haya operado con este.
 
 ## Comprobar
 
