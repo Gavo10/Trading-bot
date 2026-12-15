@@ -1,0 +1,429 @@
+{
+ "todas": {
+  "Resultados diarios": {
+   "cells": [
+    [
+     "Fecha",
+     "General",
+     true
+    ],
+    [
+     "Resultado",
+     "General",
+     true
+    ],
+    [
+     "Operaciones",
+     "General",
+     true
+    ],
+    [
+     "Ganadoras",
+     "General",
+     true
+    ],
+    [
+     "Perdedoras",
+     "General",
+     true
+    ],
+    [
+     "Sin resultado",
+     "General",
+     true
+    ],
+    [
+     "% acierto",
+     "General",
+     true
+    ],
+    [
+     "Moneda",
+     "General",
+     true
+    ],
+    [
+     "2025-06-15 00:00:00",
+     "yyyy-mm-dd",
+     false
+    ],
+    [
+     "5.25",
+     "#,##0.00;[Red]-#,##0.00",
+     false
+    ],
+    [
+     "3",
+     "General",
+     false
+    ],
+    [
+     "2",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "0",
+     "General",
+     false
+    ],
+    [
+     "0.6666666666666666",
+     "0%",
+     false
+    ],
+    [
+     "USD",
+     "General",
+     false
+    ],
+    [
+     "2025-06-16 00:00:00",
+     "yyyy-mm-dd",
+     false
+    ],
+    [
+     "-0.5",
+     "#,##0.00;[Red]-#,##0.00",
+     false
+    ],
+    [
+     "3",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "0.3333333333333333",
+     "0%",
+     false
+    ],
+    [
+     "USD",
+     "General",
+     false
+    ],
+    [
+     "2025-06-17 00:00:00",
+     "yyyy-mm-dd",
+     false
+    ],
+    [
+     "8.25",
+     "#,##0.00;[Red]-#,##0.00",
+     false
+    ],
+    [
+     "2",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "0",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "0.5",
+     "0%",
+     false
+    ],
+    [
+     "USD",
+     "General",
+     false
+    ]
+   ],
+   "widths": {
+    "A": 14.0,
+    "B": 14.0,
+    "C": 13.0,
+    "D": 12.0,
+    "E": 12.0,
+    "F": 14.0,
+    "G": 11.0,
+    "H": 10.0
+   },
+   "freeze": "A2",
+   "size": "A1:H4"
+  }
+ },
+ "operadas": {
+  "Notas": {
+   "cells": [
+    [
+     "se conserva",
+     "General",
+     false
+    ]
+   ],
+   "widths": {},
+   "freeze": null,
+   "size": "A1:A1"
+  },
+  "Resultados diarios": {
+   "cells": [
+    [
+     "Fecha",
+     "General",
+     true
+    ],
+    [
+     "Resultado",
+     "General",
+     true
+    ],
+    [
+     "Operaciones",
+     "General",
+     true
+    ],
+    [
+     "Ganadoras",
+     "General",
+     true
+    ],
+    [
+     "Perdedoras",
+     "General",
+     true
+    ],
+    [
+     "Sin resultado",
+     "General",
+     true
+    ],
+    [
+     "% acierto",
+     "General",
+     true
+    ],
+    [
+     "Moneda",
+     "General",
+     true
+    ],
+    [
+     "2025-06-15 00:00:00",
+     "yyyy-mm-dd",
+     false
+    ],
+    [
+     "-4.85",
+     "#,##0.00;[Red]-#,##0.00",
+     false
+    ],
+    [
+     "2",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "0",
+     "General",
+     false
+    ],
+    [
+     "0.5",
+     "0%",
+     false
+    ],
+    [
+     "USD",
+     "General",
+     false
+    ],
+    [
+     "2025-06-16 00:00:00",
+     "yyyy-mm-dd",
+     false
+    ],
+    [
+     "-0.5",
+     "#,##0.00;[Red]-#,##0.00",
+     false
+    ],
+    [
+     "3",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "0.3333333333333333",
+     "0%",
+     false
+    ],
+    [
+     "USD",
+     "General",
+     false
+    ],
+    [
+     "2025-06-17 00:00:00",
+     "yyyy-mm-dd",
+     false
+    ],
+    [
+     "7",
+     "#,##0.00;[Red]-#,##0.00",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "General",
+     false
+    ],
+    [
+     "0",
+     "General",
+     false
+    ],
+    [
+     "0",
+     "General",
+     false
+    ],
+    [
+     "1",
+     "0%",
+     false
+    ],
+    [
+     "USD",
+     "General",
+     false
+    ]
+   ],
+   "widths": {
+    "A": 14.0,
+    "B": 14.0,
+    "C": 13.0,
+    "D": 12.0,
+    "E": 12.0,
+    "F": 14.0,
+    "G": 11.0,
+    "H": 10.0
+   },
+   "freeze": "A2",
+   "size": "A1:H4"
+  }
+ },
+ "operated": [
+  {
+   "date": "2025-06-10",
+   "profit": 0.0,
+   "trades": 0,
+   "won": 0,
+   "lost": 0,
+   "no_result": 0
+  },
+  {
+   "date": "2025-06-11",
+   "profit": 0.0,
+   "trades": 0,
+   "won": 0,
+   "lost": 0,
+   "no_result": 0
+  },
+  {
+   "date": "2025-06-12",
+   "profit": 0.0,
+   "trades": 0,
+   "won": 0,
+   "lost": 0,
+   "no_result": 0
+  },
+  {
+   "date": "2025-06-13",
+   "profit": 0.0,
+   "trades": 0,
+   "won": 0,
+   "lost": 0,
+   "no_result": 0
+  },
+  {
+   "date": "2025-06-14",
+   "profit": 0.0,
+   "trades": 0,
+   "won": 0,
+   "lost": 0,
+   "no_result": 0
+  },
+  {
+   "date": "2025-06-15",
+   "profit": -4.85,
+   "trades": 2,
+   "won": 1,
+   "lost": 1,
+   "no_result": 0
+  },
+  {
+   "date": "2025-06-16",
+   "profit": -0.5,
+   "trades": 3,
+   "won": 1,
+   "lost": 1,
+   "no_result": 1
+  }
+ ],
+ "currency": "USD"
+}

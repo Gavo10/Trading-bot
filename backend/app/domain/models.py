@@ -102,3 +102,150 @@ class ChannelSignal:
     tps: tuple[float, ...]
     zone: tuple[float, float] | None = None
     channel: str = ""
+
+
+# ---------- Lo que se guarda ----------
+
+SignalStatus = Literal["pending", "missed", "accepted", "rejected", "declined", "archived", "dropped"]
+SignalOutcome = Literal["won", "lost", "no_result", "closed"]
+TelegramStatus = Literal["waiting", "executing", "open", "closed", "skipped", "expired"]
+TelegramOutcome = Literal["won", "lost", "closed"]
+AgentName = Literal["patterns", "telegram", "zones", "auto"]
+OddsBasis = Literal["estrategia", "telegram", "distancias"]
+
+VISIBLE_SIGNALS: tuple[SignalStatus, ...] = ("pending", "missed", "accepted")
+VISIBLE_TRADES: tuple[TelegramStatus, ...] = ("waiting", "executing", "open", "skipped")
+AGENT_NAMES: tuple[AgentName, ...] = ("patterns", "telegram", "zones", "auto")
+AGENTS_ON_BY_DEFAULT: tuple[AgentName, ...] = ("patterns",)  # decide qué señales salen; no abre operaciones
+
+
+@dataclass(frozen=True, slots=True)
+class SignalZone:
+    """Zona que dio la entrada de una señal de OB o FVG."""
+
+    tf: str
+    kind: ZoneKind
+    start: int
+    bottom: float
+    top: float
+
+
+@dataclass(frozen=True, slots=True)
+class PlannedLevels:
+    """Niveles de la señal antes de ejecutarse. Después, los de la señal son los de la posición."""
+
+    entry: float
+    sl: float
+    tp: float
+
+
+@dataclass(slots=True, kw_only=True)
+class Signal:
+    """Señal del bot, con lo que decidió el usuario (`status`) y cómo terminó (`outcome`, None si no ha terminado).
+
+    Las horas son las del servidor, salvo `created`, que es la del equipo."""
+
+    id: str
+    symbol: str
+    timeframe: str
+    setup: str  # un SetupKind, o una estrategia retirada («scalp», «nyopen»...) en las señales antiguas
+    setup_name: str
+    side: Side
+    bar_time: int
+    entry: float
+    sl: float
+    tp: float
+    tps: tuple[float, ...] | None = None  # None en las señales anteriores a la escalera
+    tp1: float | None = None
+    stage: int = 0  # TP tocados
+    close_at: int | None = None  # TP en el que se cierra todo; None: el último
+    confirm: str | None = None
+    zone: SignalZone | None = None
+    initial: bool = False  # vista al arrancar: los agentes no la abren
+    agent: str | None = None  # el que la abrió
+    agent_tried: tuple[str, ...] = ()  # los que ya intentaron abrirla
+    note: str | None = None
+    probability: float | None = None
+    samples: int | None = None
+    status: SignalStatus = "pending"
+    lot: float | None = None
+    outcome: SignalOutcome | None = None
+    outcome_time: int | None = None
+    exit_price: float | None = None
+    pnl: float | None = None
+    logged: bool = False  # ya está en el CSV
+    ticket: int | None = None
+    open_time: int | None = None
+    live_pnl: float | None = None
+    created: float | None = None
+    # Desde que se ejecuta
+    planned: PlannedLevels | None = None
+    parts: tuple[float, ...] | None = None  # lotes que se cierran en cada TP
+    prob_edge: float | None = None
+    prob_open: float | None = None
+    prob_target: int | None = None
+    prob_live: float | None = None
+    close_at_auto: bool = False  # `close_at` lo puso el botón del símbolo, no el usuario en la tarjeta
+    closing: bool = False  # cierre enviado, pero aún no está en el historial de MetaTrader
+
+
+@dataclass(slots=True, kw_only=True)
+class TelegramTrade:
+    """Señal recibida por Telegram y la operación que se abrió con ella. `id`: «<chat>:<mensaje>».
+
+    Las horas son las del equipo, salvo `open_time`, que es la del servidor."""
+
+    id: str
+    chat_id: int
+    channel: str
+    msg_id: int
+    posted: float
+    created: float
+    status: TelegramStatus = "waiting"
+    side: Side
+    zone: tuple[float, float] | None = None
+    sl: float | None = None
+    tps: tuple[float, ...] = ()
+    setup_no: int | None = None
+    reason: str | None = None  # por qué no se operó
+    ticket: int | None = None
+    entry: float | None = None
+    lot: float | None = None
+    open_time: int | None = None
+    stage: int = 0
+    cur_sl: float | None = None
+    cur_tp: float | None = None
+    live_pnl: float | None = None
+    note: str | None = None
+    outcome: TelegramOutcome | None = None
+    exit_price: float | None = None
+    pnl: float | None = None
+    decided: float | None = None
+    closed_at: float | None = None
+    logged: bool = False
+    text: str | None = None
+    fixes: str | None = None  # correcciones hechas al leer el mensaje
+    prob_edge: float | None = None
+    prob_open: float | None = None
+    prob_target: int | None = None
+    prob_live: float | None = None
+    close_at: int | None = None
+    closing: bool = False
+    hidden: bool = False  # omitida que ya no se muestra
+
+
+@dataclass(frozen=True, slots=True)
+class TradeOdds:
+    """Probabilidad de éxito al abrir un ticket y de dónde salió."""
+
+    open: float
+    basis: OddsBasis
+    time: int
+
+
+@dataclass(frozen=True, slots=True)
+class AgentSettings:
+    """Casillas de los agentes y TP en el que se cierra todo, por símbolo (sin el símbolo: apagado)."""
+
+    enabled: dict[AgentName, bool]
+    close_at_all: dict[str, int]

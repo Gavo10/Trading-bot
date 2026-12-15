@@ -29,6 +29,10 @@ Todo lo demás se conserva igual.
 3. R1: si se pierde la respuesta de una orden, se comprueba en MetaTrader antes de permitir otro intento.
 4. El modo simulado es el valor por defecto.
 5. Se deja de seguir señales de M5 anteriores a la v60.
+6. Un JSON de datos dañado se copia como `<nombre>.danado-<fecha>` y queda en el registro antes de seguir sin sus datos.
+   El original lo sobrescribía al guardar. También:
+   - si solo fallan algunos registros, los demás se conservan; el original no arrancaba;
+   - si el archivo no se puede leer o copiar, el programa no arranca, para no acabar sobrescribiéndolo.
 
 ## Requisitos y riesgos
 

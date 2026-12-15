@@ -2,8 +2,8 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: terminada la fase 2 (reglas de trading en `backend/app/domain/`, con el mismo resultado que el original). Todavía
-no opera ni se conecta con MetaTrader.
+Estado: terminada la fase 3 (reglas de trading en `backend/app/domain/`, y lectura y escritura de los datos en
+`backend/app/repositories/`, con el mismo resultado que el original). Todavía no opera ni se conecta con MetaTrader.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
@@ -37,14 +37,36 @@ Invoke-RestMethod http://127.0.0.1:8010/api/health   # en otra ventana: status "
 Las variables disponibles están en `backend/.env.example`. Lo que
 diga `.env` tiene prioridad sobre las variables de entorno, como en el proyecto original.
 
+## Importar los datos del bot original
+
+Copia señales, operaciones de Telegram, lotajes, agentes, probabilidades, históricos en CSV y mensajes exportados a la
+carpeta de datos (`DATA_DIR`, por defecto `data/`). Los dos Excel diarios se regeneran. Desde la raíz del repositorio:
+
+```powershell
+$original = "C:\ruta\al\proyecto\original"
+.\backend\.venv\Scripts\python.exe scripts\import_data.py --from $original --dry-run   # solo muestra qué se importaría
+.\backend\.venv\Scripts\python.exe scripts\import_data.py --from $original
+$LASTEXITCODE   # 0 si todo se ha importado y comprobado
+```
+
+- **El original no se modifica** y puede estar en marcha. Para el cambio definitivo, ciérralo antes: lo que haga después
+  de importar no llega al bot nuevo.
+- **Destino con datos:** no se toca salvo con `--replace`, que los mueve antes a `data/respaldo-<fecha>/`. Cierra antes
+  el bot nuevo. Con `--to <carpeta>` se elige otro destino.
+- **Agentes:** los que abren operaciones se importan apagados. El programa dice cuáles estaban encendidos.
+- **Operaciones abiertas:** si las hay, avisa. Los dos bots no deben gestionarlas a la vez.
+- **Símbolos:** `SYMBOL` y `EXTRA_SYMBOLS` de `backend/.env` deben ser los del original.
+- **No se copian** `.env` ni `telegram.session`: se configuran aparte.
+- **Si algo está dañado o no cuadra**, no se importa nada y el código de salida no es 0.
+
 ## Comprobar
 
 Desde `backend/`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest
-.\.venv\Scripts\python.exe -m ruff check .
-.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m ruff check . ../scripts
+.\.venv\Scripts\python.exe -m ruff format --check . ../scripts
 .\.venv\Scripts\python.exe -m mypy
 .\.venv\Scripts\python.exe -m vulture
 ```
@@ -61,6 +83,13 @@ git diff --stat tests/characterization/references   # sin cambios si nada se ha 
 
 El generador extrae el commit a una carpeta temporal. No modifica el original, no lee su `.env` y no conecta con
 MetaTrader.
+
+Los archivos que guarda el original (JSON, CSV y Excel) tienen su propio generador, que deja en
+`storage_references/` lo que escribe con datos inventados:
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.characterization.generate_storage_reference "C:\ruta\al\proyecto\original"
+```
 
 - **Paridad:** `test_parity.py` pasa el dominio nuevo por los mismos casos. `new_modules.py` solo adapta nombres y tipos.
 - **Qué se prueba:** `cases.py` define las llamadas, `candles.py` las velas y `telegram_messages.py` los mensajes,
