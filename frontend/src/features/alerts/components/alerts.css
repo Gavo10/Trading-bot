@@ -1,0 +1,77 @@
+/* Avisos de posibles trades en otros símbolos: arriba al centro, como mucho 3, el más nuevo arriba */
+.alerts {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(400px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  pointer-events: none;  /* entre avisos se puede seguir usando la página */
+}
+.alert {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  pointer-events: auto;
+  animation: alert-in 220ms ease-out;
+}
+.alert.leaving { animation: alert-out 180ms ease-in forwards; }
+@keyframes alert-in { from { opacity: 0; transform: translateY(-16px); } }
+@keyframes alert-out { to { opacity: 0; transform: translateY(-12px); } }
+.alert-open {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 4px 12px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.alert-open:hover { background: var(--hover); }
+.alert-open:focus-visible { outline: 2px solid var(--up); outline-offset: -2px; border-radius: 10px; }
+.alert-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.alert-symbol { flex: 0 0 auto; font-size: 13px; font-weight: 600; }
+.alert-source { overflow: hidden; color: var(--text-secondary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.alert-figure { flex: 0 0 auto; margin-left: auto; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.alert-detail {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.alert-close { flex: 0 0 auto; margin: 8px 8px 0 4px; border-color: transparent; }
+/* Tiempo que le queda (lo que dura la señal en la lista); se para con el ratón encima */
+.alert-time {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--text-secondary);
+  opacity: 0.5;
+  transform-origin: left;
+  animation: alert-time linear forwards;
+}
+.alert:hover .alert-time,
+.alert:focus-within .alert-time { animation-play-state: paused; }
+@keyframes alert-time { to { transform: scaleX(0); } }
+@media (prefers-color-scheme: dark) {
+  .alert { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alert, .alert.leaving { animation: none; }
+}

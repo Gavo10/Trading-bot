@@ -1,0 +1,19 @@
+.daily-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 10px; container-type: inline-size; }
+.daily-card .card-head { flex-wrap: wrap; row-gap: 6px; }
+.daily-card .card-head h2, .week-total { white-space: nowrap; }
+/* Más estrecha (los agentes van en dos columnas): el título arriba y los botones con el total debajo */
+@container (max-width: 660px) {
+  .daily-card .card-head h2 { flex: 1 0 100%; }
+}
+.week-total { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.daily-chart { height: 120px; }
+.daily-chart svg { display: block; overflow: visible; }
+.daily-chart .baseline { stroke: var(--axis); stroke-width: 1; }
+.daily-chart .bar.gain { fill: var(--up); }
+.daily-chart .bar.loss { fill: var(--down); }
+.daily-chart .hit { fill: transparent; }
+.daily-chart .day:hover .hit { fill: var(--hover); }
+.daily-chart text { font-size: 11px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.daily-chart .value { fill: var(--text-primary); font-weight: 500; }
+.daily-chart .day-label { fill: var(--text-secondary); }
+.daily-chart .today { fill: var(--text-primary); font-weight: 600; }

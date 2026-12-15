@@ -1,0 +1,210 @@
+/* Posibles trades */
+.signals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 12px 12px;
+  height: calc(100vh - 325px);
+  min-height: 404px;
+}
+.signals-head { display: flex; align-items: center; gap: 8px; padding: 0 4px; }
+.signals-head h2 { margin-right: auto; font-size: 14px; font-weight: 600; }
+
+/* «Cerrar todo en» de cada operación y de todas las del símbolo */
+.close-at {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.close-at-all { margin-top: 0; padding: 0 4px; }
+
+/* «Cerrar ▾»: todas, las rentables o las no rentables del símbolo, con cuántas son y cuánto van */
+.close-menu { position: relative; }
+.close-menu-button {
+  white-space: nowrap;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.close-menu-button::after { content: " ▾"; color: var(--text-secondary); }
+.close-menu-button:hover, .close-menu-button[aria-expanded="true"] { border-color: var(--axis); }
+.close-pop {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 250px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.close-pop-title { margin: 2px 6px 4px; color: var(--text-secondary); font-size: 12px; }
+.close-pop button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.close-pop button:hover:not(:disabled) { background: var(--hover); }
+.close-pop button:focus-visible { outline: 2px solid var(--up); outline-offset: -2px; }
+.close-pop button:disabled { opacity: 0.45; cursor: default; }
+.close-pop button.busy { opacity: 1; }
+.close-pop button.armed,
+.close-pop button.armed:hover { background: var(--status-warning); color: #0b0b0b; }
+.close-figure { color: var(--text-secondary); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.close-figure.gain { color: var(--gain-text); }
+.close-figure.loss { color: var(--loss-text); }
+.close-pop button.armed .close-figure { color: inherit; }
+.close-pop-note { margin: 4px 6px 2px; color: var(--text-secondary); font-size: 11px; }
+.close-trades-note { padding: 0 4px; color: var(--text-secondary); font-size: 12px; }
+.close-trades-note.error { color: var(--loss-text); }
+
+.signals-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 2px; }
+.signals-section {
+  margin: 6px 2px 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.signals-empty { margin: 0 2px; color: var(--text-secondary); font-size: 13px; }
+
+.signal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page);
+}
+.signal.selectable:hover { border-color: var(--axis); }
+.signal.selected,
+.signal.selected:hover { border-color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--text-primary); }
+.signal.revealed { border-color: var(--up); box-shadow: inset 0 0 0 1px var(--up); }  /* la señal de un aviso */
+/* Tarjeta compacta: ▲ LARGO · origen ... dato clave / Detalles ... botones */
+.signal-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+button.signal-head {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* Toda la tarjeta elige la operación; lo que tiene su propia acción o su propio texto queda por encima. */
+button.signal-head::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+button.signal-head:focus-visible { outline: none; }
+button.signal-head:focus-visible::after { outline: 2px solid var(--up); outline-offset: 1px; }
+.signal-odds, .signal-actions button, .signal .segmented, .details, .signal-error { position: relative; z-index: 1; }
+.signal-head .strategy {
+  min-width: 0;
+  overflow: hidden;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.signal-figure { flex: 0 0 auto; margin-left: auto; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.signal-figure.signal-status { font-size: 12px; }
+/* Probabilidad de éxito de un trade abierto (se actualiza con el precio) */
+.signal-odds { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.signal-odds strong { color: var(--text-primary); font-weight: 600; }
+.odds-trend { font-size: 11px; }
+.odds-trend.up { color: var(--gain-text); }
+.odds-trend.down { color: var(--loss-text); }
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 12px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.details > div { display: contents; }
+.details dt { color: var(--text-secondary); }
+.details dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.signal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.signal-actions button {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.signal-actions button:hover { border-color: var(--axis); }
+.signal-actions .primary {
+  background: var(--button-active);
+  border-color: var(--button-active);
+  color: var(--button-active-text);
+}
+.signal-actions button:disabled { opacity: 0.4; cursor: default; }
+.signal-actions .armed {
+  background: var(--status-warning);
+  border-color: var(--status-warning);
+  color: #0b0b0b;
+}
+.signal-actions .details-toggle {
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.signal-actions .details-toggle:hover { border-color: transparent; color: var(--text-primary); text-decoration: underline; }
+.signal-actions .details-toggle:focus-visible { outline: 2px solid var(--up); outline-offset: 1px; }
+.details-toggle .chevron { display: inline-block; margin-left: 4px; transition: transform 0.15s; }
+.details-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.signal.missed { border-style: dashed; }
+.signal.missed .signal-figure { color: var(--text-secondary); }
+.signal-status { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.signal-status .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); }
+.signal-status[data-outcome="none"] .dot { background: var(--status-warning); }
+.signal-status[data-outcome="won"] .dot { background: var(--status-good); }
+.signal-status[data-outcome="lost"] .dot { background: var(--status-critical); }
+.signal-error { color: var(--loss-text); font-size: 12px; }
+.signal-error .link-button { margin-left: 4px; text-decoration: underline; }
+
+@media (max-width: 1100px) {
+  .signals { height: auto; min-height: 0; }
+  .signals-list { max-height: 480px; }
+}
