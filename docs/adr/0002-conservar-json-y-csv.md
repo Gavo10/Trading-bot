@@ -1,6 +1,6 @@
 # 0002. Conservar JSON y CSV por ahora
 
-Estado: propuesta
+Estado: aceptada
 
 **Contexto.** Los datos son pequeños: unas 300 señales por símbolo. El CSV y el Excel se abren a mano.
 

@@ -1,6 +1,6 @@
 # Plan por fases
 
-Estado: pendiente de aprobación. No se escribe código de la aplicación hasta entonces.
+Estado: aprobado por Gavo el 14 de diciembre de 2026.
 
 Mientras dura el trabajo, el proyecto original sigue funcionando en su carpeta y no se modifica. La versión nueva se
 puede usar con la interfaz actual desde la fase 6.

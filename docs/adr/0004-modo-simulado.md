@@ -1,6 +1,6 @@
 # 0004. Modo simulado por defecto
 
-Estado: propuesta
+Estado: aceptada
 
 **Contexto.** El programa puede abrir operaciones reales y el original sigue en marcha sobre la misma cuenta.
 

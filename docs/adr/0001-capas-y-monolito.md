@@ -1,6 +1,6 @@
 # 0001. Un solo backend por capas
 
-Estado: propuesta
+Estado: aceptada
 
 **Contexto.** `server.py` concentra la API, los bucles y las reglas de trading. El bot lo usa una persona en su equipo.
 

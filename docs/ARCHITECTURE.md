@@ -1,6 +1,6 @@
 # Arquitectura
 
-Estado: propuesta, pendiente de aprobación.
+Estado: aprobada el 14 de diciembre de 2026.
 Las referencias `archivo.py:línea` de este documento apuntan al proyecto original (commit `877c5ed`).
 
 ## 1. Qué hace la aplicación

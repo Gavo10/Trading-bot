@@ -1,6 +1,6 @@
 # 0003. Frontend en React, después del backend
 
-Estado: propuesta
+Estado: aceptada
 
 **Contexto.** La interfaz es necesaria: desde ella se aceptan y cierran operaciones. `app.js` tiene 4.514 líneas con estado
 global.
