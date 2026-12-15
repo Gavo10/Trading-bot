@@ -2,8 +2,9 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: terminada la fase 3 (reglas de trading en `backend/app/domain/`, y lectura y escritura de los datos en
-`backend/app/repositories/`, con el mismo resultado que el original). Todavía no opera ni se conecta con MetaTrader.
+Estado: terminada la fase 4 (reglas de trading en `backend/app/domain/`, y datos y conexión con MetaTrader en
+`backend/app/repositories/`, con el mismo resultado que el original). La aplicación todavía no usa esa conexión: ni se
+conecta con MetaTrader ni opera.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
@@ -36,6 +37,15 @@ Invoke-RestMethod http://127.0.0.1:8010/api/health   # en otra ventana: status "
 
 Las variables disponibles están en `backend/.env.example`. Lo que
 diga `.env` tiene prioridad sobre las variables de entorno, como en el proyecto original.
+
+## MetaTrader
+
+Los ajustes `MT5_*` de `backend/.env` son opcionales: sin ellos se usa el terminal abierto y su cuenta.
+
+- **`TRADING_MODE=simulado`** (por defecto): precios reales y órdenes simuladas, que se guardan en `simulado.json`. No
+  inicia sesión aunque haya `MT5_LOGIN`.
+- **`TRADING_MODE=operar`**: envía las órdenes. Si la cuenta no es demo, además hace falta `ALLOW_REAL_ACCOUNT=true`. Con
+  `MT5_LOGIN` cambia la cuenta del terminal, también para otros programas que lo usen.
 
 ## Importar los datos del bot original
 
@@ -89,6 +99,12 @@ Los archivos que guarda el original (JSON, CSV y Excel) tienen su propio generad
 
 ```powershell
 .\.venv\Scripts\python.exe -m tests.characterization.generate_storage_reference "C:\ruta\al\proyecto\original"
+```
+
+Lo que el original envía a MetaTrader y lo que devuelve, con una librería MetaTrader5 falsa, está en `broker_references/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.characterization.generate_broker_reference "C:\ruta\al\proyecto\original"
 ```
 
 - **Paridad:** `test_parity.py` pasa el dominio nuevo por los mismos casos. `new_modules.py` solo adapta nombres y tipos.

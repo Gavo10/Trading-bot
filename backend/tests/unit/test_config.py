@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from app.core.config import BACKEND_DIR, Settings
 
-VARIABLES = ("HOST", "PORT", "TRADING_MODE", "ALLOW_REAL_ACCOUNT", "SYMBOL", "EXTRA_SYMBOLS", "DATA_DIR")
+VARIABLES = [name.upper() for name in Settings.model_fields]
 
 
 @pytest.fixture(autouse=True)
@@ -83,6 +83,23 @@ def test_relative_data_dir_starts_at_backend(monkeypatch: pytest.MonkeyPatch) ->
     monkeypatch.setenv("DATA_DIR", "../data")
 
     assert Settings().data_dir == BACKEND_DIR.parent / "data"
+
+
+def test_metatrader_password_is_never_shown(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MT5_LOGIN", " 12345678 ")
+    monkeypatch.setenv("MT5_PASSWORD", "inventada")
+
+    settings = Settings()
+
+    assert settings.mt5_login == 12345678
+    assert settings.mt5_password is not None
+    assert settings.mt5_password.get_secret_value() == "inventada"
+    assert "inventada" not in f"{settings} {settings!r} {settings.model_dump()}"
+
+    monkeypatch.setenv("MT5_LOGIN", "cuenta")
+    with pytest.raises(ValidationError) as error:
+        Settings()
+    assert "inventada" not in str(error.value)
 
 
 def test_example_file_matches_settings_and_defaults(monkeypatch: pytest.MonkeyPatch) -> None:

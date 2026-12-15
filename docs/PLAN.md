@@ -33,6 +33,10 @@ Todo lo demás se conserva igual.
    El original lo sobrescribía al guardar. También:
    - si solo fallan algunos registros, los demás se conservan; el original no arrancaba;
    - si el archivo no se puede leer o copiar, el programa no arranca, para no acabar sobrescribiéndolo.
+7. Una orden sin respuesta clara (por ejemplo, tiempo agotado o ejecutada en parte) ya no se da por rechazada: se avisa
+   de que no se sabe si entró.
+8. En una cuenta que no sea demo, cada orden se rechaza si no está `ALLOW_REAL_ACCOUNT=true`.
+9. El modo simulado tiene su propia cuenta, de 10.000 USD al empezar. No muestra las posiciones ni el historial reales.
 
 ## Requisitos y riesgos
 

@@ -86,7 +86,8 @@ Tradebot-with-metatrader/
 │   │   ├── main.py            arranque y montaje
 │   │   ├── core/              configuración, registro, dependencias, seguridad
 │   │   ├── domain/            reglas puras: sin FastAPI, sin disco y sin MetaTrader
-│   │   │   ├── models.py      Signal, TelegramTrade, Bar, SymbolSpec, Fill...
+│   │   │   ├── models.py      Signal, TelegramTrade, Bar, Zone...
+│   │   │   ├── broker.py      SymbolSpec, Quote, Fill, Position, AccountTrade...
 │   │   │   ├── indicators.py  EMA, RSI, ATR, ADX
 │   │   │   ├── patterns.py    Pullback, RSI, Ruptura
 │   │   │   ├── zones.py       Order Blocks y FVG
@@ -110,7 +111,7 @@ Tradebot-with-metatrader/
 │   │   │   ├── history_service.py   historial, resultados diarios y Excel
 │   │   │   └── live_feed.py         una lectura de MetaTrader para todas las pestañas
 │   │   ├── repositories/      disco y sistemas externos
-│   │   │   ├── broker/        interfaz Broker, MT5 en proceso aparte, broker falso
+│   │   │   ├── broker/        datos de mercado y órdenes: MetaTrader o simulado (ver 6)
 │   │   │   ├── signals.py, telegram_trades.py, settings.py, odds.py
 │   │   │   ├── history_csv.py, daily_excel.py, telegram_messages.py
 │   │   │   ├── paths.py, files.py, records.py   rutas, escritura atómica y conversión de los JSON
@@ -161,17 +162,47 @@ TypeScript se generan desde OpenAPI. Los mensajes del WebSocket se documentan ap
 
 ## 6. Seguridad de las operaciones
 
-- `TRADING_MODE=simulado` por defecto: usa el broker falso para las órdenes. Operar exige cambiarlo a propósito.
-- Además, en una cuenta real hace falta `ALLOW_REAL_ACCOUNT=true`.
+- `TRADING_MODE=simulado` por defecto: los precios son los de MetaTrader y las órdenes se simulan. Operar exige cambiarlo
+  a propósito.
+- En modo simulado el proceso de MetaTrader se crea sin las operaciones de órdenes y no inicia sesión, porque cambiaría
+  la cuenta del terminal que puede estar usando el original.
+- Justo antes de cada orden se mira la cuenta abierta en el terminal. Si no es demo, hace falta `ALLOW_REAL_ACCOUNT=true`.
+- Solo `repositories/broker/mt5_orders.py` llama a `order_send`, y ninguna orden se reintenta sola.
 - Puerto 8010 por defecto, para no chocar con el original, que usa el 8000.
 - El original y el nuevo no deben operar a la vez la misma cuenta: los dos gestionarían las mismas señales.
 - El servidor rechaza peticiones y WebSockets cuyo `Origin` o `Host` no sea el propio.
+
+### El broker
+
+`MarketData` (conexión, símbolos, velas y precios) y `Trading` (cuenta, posiciones y órdenes) son dos interfaces, en
+`repositories/broker/interface.py`. `factory.create_broker` elige la segunda: `Mt5TradingClient` o `SimulatedTrading`, que
+solo recibe la primera.
+
+```
+servicios -> Mt5MarketClient / Mt5TradingClient -> Mt5Process (cola, urgentes primero) -> mt5_child -> MetaTrader5
+```
+
+Una orden puede acabar con uno de estos errores:
+
+| Error | Significado | Qué hacer |
+|---|---|---|
+| `BrokerConnectionError` | No hay conexión y no se envió nada | Se puede volver a intentar |
+| `OrderRejectedError` | No se envió o MetaTrader la rechazó | Mostrar el mensaje |
+| `OrderOutcomeUnknownError` | Se envió y no se sabe si entró, entera o en parte | Comprobarlo antes de repetirla: una apertura con `find_fill`; un cierre o un cambio de SL/TP con `position_status` |
+
+Es dudosa una orden si el proceso muere o falla después de recibirla, si `order_send` no devuelve nada (salvo los errores
+que aseguran que no salió) o si responde 10010, 10011, 10012, 10023, 10028, 10031 o un código sin documentar.
+
+Las posiciones simuladas se guardan en `simulado.json`, con tickets negativos para que nunca coincidan con uno real. Lo
+que no se simula está en `simulated.py`.
 
 ## 7. Pruebas
 
 - **Caracterización:** mismas velas de entrada en el código original y en el nuevo, y mismo resultado. Velas sintéticas,
   sin datos de la cuenta en el repositorio.
-- **Unitarias:** dominio y servicios con el broker falso.
+- **Broker:** el adaptador nuevo y el `mt5_client.py` original reciben la misma librería MetaTrader5 falsa y deben enviarle
+  las mismas peticiones. El proceso aparte se prueba de verdad, con esa librería.
+- **Unitarias:** dominio y servicios con el broker simulado y una fuente de mercado falsa (`tests/fakes`).
 - **Integración:** rutas y WebSocket con pytest y httpx.
 - **Frontend:** Vitest y Testing Library.
 - Cada fase termina con pytest, ruff y mypy en verde; en el frontend, también `tsc` y lint.
