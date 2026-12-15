@@ -9,6 +9,7 @@ una posición o se cambian sus niveles solo cuentan los precios consultados, no 
 
 import asyncio
 import logging
+from collections.abc import Collection
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -193,10 +194,19 @@ class SimulatedTrading:
                 totals.add(done.time, position.opener, done.profit, closes=True)
         return totals.last_days(days)
 
-    async def find_fill(self, symbol: str, opener: BotOpener, comment: str, since: int) -> Fill | None:
+    async def find_fill(
+        self,
+        symbol: str,
+        side: Side,
+        opener: BotOpener,
+        comment: str,
+        since: int,
+        exclude: Collection[int] = (),
+    ) -> Fill | None:
+        wanted = (symbol, side, opener, comment[:COMMENT_LENGTH])
         for p in self._positions.values():
-            key = (p.symbol, p.opener, p.comment)
-            if key == (symbol, opener, comment[:COMMENT_LENGTH]) and p.open_time >= since:
+            matches = (p.symbol, p.side, p.opener, p.comment) == wanted and p.open_time >= since
+            if matches and p.ticket not in exclude:
                 return _to_fill(p)
         return None
 

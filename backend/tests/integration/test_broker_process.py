@@ -125,7 +125,7 @@ def test_process_that_dies_during_an_order_leaves_it_in_doubt(child: Child) -> N
         await Mt5MarketClient(process).connect()
         with pytest.raises(OrderOutcomeUnknownError, match="Se perdió la respuesta"):
             await open_order(process)
-        return await Mt5TradingClient(process).find_fill("XAUUSD", "app", "bot rsi M15", SERVER_NOW)
+        return await Mt5TradingClient(process).find_fill("XAUUSD", "long", "app", "bot rsi M15", SERVER_NOW)
 
     assert child.run(scenario) == Fill(5001, 2650.35, 2645.35, 2675.35, 0.01, SERVER_NOW)
     assert child.saved().calls == ["initialize", "order_send", "initialize", "shutdown"]

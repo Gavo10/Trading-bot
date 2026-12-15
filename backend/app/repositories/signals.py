@@ -14,7 +14,10 @@ MAX_STORED = 300  # señales terminadas que se conservan
 
 SIGNAL_CODEC = RecordCodec(
     Signal,
-    optional=("planned", "parts", "prob_edge", "prob_open", "prob_target", "prob_live", "close_at_auto", "closing"),
+    optional=(
+        *("planned", "parts", "prob_edge", "prob_open", "prob_target", "prob_live", "close_at_auto", "closing"),
+        *("opening", "partial", "stop_pending"),
+    ),
 )
 
 

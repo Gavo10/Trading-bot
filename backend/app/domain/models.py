@@ -139,6 +139,28 @@ class PlannedLevels:
     tp: float
 
 
+@dataclass(frozen=True, slots=True)
+class OpenAttempt:
+    """Apertura enviada cuya respuesta falta. `since`: hora del servidor leída antes de enviarla; `sent`: la del
+    equipo; `agent`: el que la envió, o None si la aceptó el usuario."""
+
+    since: int
+    sent: float
+    agent: AgentName | None
+    simulated: bool
+
+
+@dataclass(frozen=True, slots=True)
+class PartialClose:
+    """Cierre parcial enviado cuya respuesta falta: `volume` de los `held` lotes que tenía la posición, al tocar el TP
+    número `tp`. `sent`: hora del equipo."""
+
+    tp: int
+    volume: float
+    held: float
+    sent: float
+
+
 @dataclass(slots=True, kw_only=True)
 class Signal:
     """Señal del bot, con lo que decidió el usuario (`status`) y cómo terminó (`outcome`, None si no ha terminado).
@@ -187,6 +209,10 @@ class Signal:
     prob_live: float | None = None
     close_at_auto: bool = False  # `close_at` lo puso el botón del símbolo, no el usuario en la tarjeta
     closing: bool = False  # cierre enviado, pero aún no está en el historial de MetaTrader
+    # Órdenes a medias. Se guardan antes de enviar nada, para que un reinicio no las pierda
+    opening: OpenAttempt | None = None
+    partial: PartialClose | None = None
+    stop_pending: bool = False  # el SL aún no está donde manda `stage`
 
 
 @dataclass(slots=True, kw_only=True)

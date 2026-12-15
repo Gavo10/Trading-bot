@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import groupby
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
@@ -61,6 +61,7 @@ _MAX_SAMPLES = 2_000_000  # números por tanda del remuestreo, para no llenar la
 _MIN_POOL = 5  # con menos casos a esa hora, se usan los de todo el día
 _MAX_MESSAGE_GAP = 600  # segundos entre la última vela y el mensaje: con más, el mercado estaba cerrado
 
+Gate = Literal["rentable", "no_perdedora"]  # solo lo rentable, o todo menos lo «no rentable»
 FloatArray = NDArray[np.float64]
 RandomPool = dict[tuple[int, Side], list[float]]  # (hora, lado): resultados en dólares
 
@@ -165,6 +166,15 @@ def verdict(result: Evidence) -> Verdict:
 def why(result: Evidence) -> str:
     """La primera condición que no cumple para ser rentable, en palabras."""
     return _objection(result) or "es rentable"
+
+
+def gate_reason(result: MonteCarlo | None, what: str, gate: Gate) -> str | None:
+    """Motivo para no operar `what` según su veredicto, o None si `gate` lo deja pasar."""
+    if result is None:
+        return f"aún no hay backtest con Monte Carlo de {what}"
+    if result["verdict"] == "rentable" or (gate == "no_perdedora" and result["verdict"] != "no rentable"):
+        return None
+    return f"según el backtest con Monte Carlo, {what} no es rentable: {why(result)}"
 
 
 def _objection(result: Evidence) -> str | None:

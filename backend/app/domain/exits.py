@@ -23,6 +23,7 @@ TP_ATR = (2.0, 4.0, 10.0)
 TP_COUNT = len(TP_ATR)
 TRAIL_ATR = 3.0
 TRAIL_FROM = 1  # TP tocados para que empiece el trailing
+_TRAIL_MIN_STEP = 0.1  # en ATR: el trailing solo mueve el SL si lo ajusta al menos esto, para enviar menos órdenes
 
 _NOTHING_LEFT = 1e-9
 
@@ -59,6 +60,15 @@ def trail_distance(entry: float, tp1: float) -> float:
 def trail_stop(side: Side, best: float, distance: float) -> float:
     """SL del trailing: a `distance` del mejor cierre desde la entrada (en una venta, el más bajo, al Ask)."""
     return best - distance if side == "long" else best + distance
+
+
+def next_trail_stop(side: Side, entry: float, tp1: float, best: float, current: float, digits: int) -> float | None:
+    """SL al que debe pasar el trailing, o None si el actual ya vale."""
+    stop = round(trail_stop(side, best, trail_distance(entry, tp1)), digits)
+    atr = abs(tp1 - entry) / TP_ATR[0]
+    if tighter(side, stop, current) == current or abs(stop - current) < _TRAIL_MIN_STEP * atr:
+        return None
+    return stop
 
 
 def tighter(side: Side, a: float, b: float) -> float:
@@ -101,6 +111,12 @@ def parts(volume: float, volume_min: float, volume_step: float, count: int = TP_
         out[k] = round(size * volume_step, 8)
     out[-1] = round(volume - sum(out), 8)
     return out
+
+
+def partial(size: float, held: float, volume_min: float, volume_step: float) -> float:
+    """Lotes que se pueden cerrar de una parte de `size` dejando abierto al menos el mínimo. 0 si no cabe."""
+    lots = int(min(size, held - volume_min) / volume_step + 1e-9) * volume_step
+    return round(lots, 8) if lots >= volume_min - 1e-9 else 0.0
 
 
 def fractions(volume: float, volume_min: float, volume_step: float) -> list[float]:

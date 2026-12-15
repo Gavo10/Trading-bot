@@ -93,6 +93,9 @@ Tradebot-with-metatrader/
 │   │   │   ├── zones.py       Order Blocks y FVG
 │   │   │   ├── levels.py      soportes, resistencias, Fibonacci
 │   │   │   ├── exits.py       SL, TP1-TP3, parciales, trailing
+│   │   │   ├── lots.py        lotajes que admite el broker
+│   │   │   ├── scanning.py    todo lo que se saca de las velas al cerrar una
+│   │   │   ├── lifecycle.py   vida de una señal: caducidad, resultado y ejecución
 │   │   │   ├── odds.py        probabilidad de éxito
 │   │   │   ├── backtest.py    simulación y Monte Carlo
 │   │   │   ├── watch.py       qué falta para cada señal y tendencia
@@ -105,7 +108,10 @@ Tradebot-with-metatrader/
 │   │   │   ├── signal_service.py    ciclo de vida de una señal
 │   │   │   ├── order_service.py     abrir, cerrar, parciales (único que envía órdenes)
 │   │   │   ├── exit_manager.py      escalera y trailing
+│   │   │   ├── position_monitor.py  posiciones de las señales y las abiertas fuera del programa
 │   │   │   ├── agent_service.py     casillas y reglas de los agentes
+│   │   │   ├── trading_cycle.py     bucle de fondo: repasa cada símbolo cada 2 segundos
+│   │   │   ├── errors.py            lo que no existe y lo que no se puede hacer
 │   │   │   ├── telegram_service.py
 │   │   │   ├── backtest_service.py
 │   │   │   ├── history_service.py   historial, resultados diarios y Excel
@@ -131,7 +137,8 @@ Tradebot-with-metatrader/
 ### Reglas de dependencia
 
 - `api` usa `services`. `services` usa `domain` y las interfaces de `repositories`. `domain` no importa nada de las otras capas.
-- Solo `order_service` puede enviar órdenes. Es el único lugar que hay que auditar para saber qué mueve dinero.
+- Solo `order_service` puede enviar órdenes. Es el único lugar que hay que auditar para saber qué mueve dinero. Los demás
+  servicios reciben `AccountReader`, que solo lee, y una prueba lo comprueba.
 - Los parámetros de trading no cambian con la reestructuración.
 
 ### Patrones, solo donde resuelven un problema
@@ -175,7 +182,7 @@ TypeScript se generan desde OpenAPI. Los mensajes del WebSocket se documentan ap
 ### El broker
 
 `MarketData` (conexión, símbolos, velas y precios) y `Trading` (cuenta, posiciones y órdenes) son dos interfaces, en
-`repositories/broker/interface.py`. `factory.create_broker` elige la segunda: `Mt5TradingClient` o `SimulatedTrading`, que
+`repositories/broker/interface.py`. La parte de `Trading` que solo lee es `AccountReader`. `factory.create_broker` elige la segunda: `Mt5TradingClient` o `SimulatedTrading`, que
 solo recibe la primera.
 
 ```
@@ -193,6 +200,20 @@ Una orden puede acabar con uno de estos errores:
 Es dudosa una orden si el proceso muere o falla después de recibirla, si `order_send` no devuelve nada (salvo los errores
 que aseguran que no salió) o si responde 10010, 10011, 10012, 10023, 10028, 10031 o un código sin documentar.
 
+### Órdenes en duda
+
+Antes de abrir o de cerrar una parte se guarda en la señal lo que se va a hacer (`opening`, `partial`). Así, perder la
+respuesta, cerrar la página o reiniciar el programa dejan el mismo rastro, y la orden no se repite sola.
+
+| Orden | Cómo se aclara | Si no se aclara |
+|---|---|---|
+| Abrir | Cada vuelta se busca con `find_fill`, por símbolo, lado, quién la abrió y hora, sin contar los tickets conocidos. Mientras tanto nadie puede aceptar, rechazar ni quitar esa señal, y no se abre otra del mismo origen en el símbolo | A los 5 minutos se deja de buscar y no se envía otra. La señal queda a la vista con un aviso hasta que el usuario la declina. Si la orden entrara después, saldría como posición de fuera |
+| Cerrar una parte | Si la posición tiene menos lotes que antes, entró. El SL se mueve sin esperar | A los 5 minutos con los mismos lotes, se da por no hecho y se vuelve a intentar |
+| Cerrar entera | Vale si la posición ya está cerrada | Se avisa. Si se cierra más tarde, se registra sola |
+| Cambiar SL o TP | Vale si la posición ya tiene esos niveles | Se avisa, o se repite el mismo valor |
+
+Las operaciones de un modo no se gestionan, cierran ni muestran en el otro: se avisa en el registro al arrancar.
+
 Las posiciones simuladas se guardan en `simulado.json`, con tickets negativos para que nunca coincidan con uno real. Lo
 que no se simula está en `simulated.py`.
 
@@ -202,6 +223,8 @@ que no se simula está en `simulated.py`.
   sin datos de la cuenta en el repositorio.
 - **Broker:** el adaptador nuevo y el `mt5_client.py` original reciben la misma librería MetaTrader5 falsa y deben enviarle
   las mismas peticiones. El proceso aparte se prueba de verdad, con esa librería.
+- **Servicios:** las decisiones de `server.py` y los servicios nuevos pasan por las mismas situaciones con el mismo broker
+  falso. Los fallos corregidos se reproducen en el original.
 - **Unitarias:** dominio y servicios con el broker simulado y una fuente de mercado falsa (`tests/fakes`).
 - **Integración:** rutas y WebSocket con pytest y httpx.
 - **Frontend:** Vitest y Testing Library.

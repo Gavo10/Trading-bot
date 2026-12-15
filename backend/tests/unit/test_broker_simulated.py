@@ -268,6 +268,8 @@ def test_daily_results_by_group(session: Session, monkeypatch: pytest.MonkeyPatc
 def test_find_fill(session: Session) -> None:
     fill = session.open()
 
-    assert asyncio.run(session.trading.find_fill(GOLD.name, "app", "bot rsi M15", START)) == fill
-    assert asyncio.run(session.trading.find_fill(GOLD.name, "app", "bot rsi M15", START + 1)) is None
-    assert asyncio.run(session.trading.find_fill(GOLD.name, "auto", "bot rsi M15", START)) is None
+    assert asyncio.run(session.trading.find_fill(GOLD.name, "long", "app", "bot rsi M15", START)) == fill
+    assert asyncio.run(session.trading.find_fill(GOLD.name, "long", "app", "bot rsi M15", START + 1)) is None
+    assert asyncio.run(session.trading.find_fill(GOLD.name, "long", "auto", "bot rsi M15", START)) is None
+    assert asyncio.run(session.trading.find_fill(GOLD.name, "short", "app", "bot rsi M15", START)) is None
+    assert asyncio.run(session.trading.find_fill(GOLD.name, "long", "app", "bot rsi M15", START, {fill.ticket})) is None

@@ -2,9 +2,9 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: terminada la fase 4 (reglas de trading en `backend/app/domain/`, y datos y conexión con MetaTrader en
-`backend/app/repositories/`, con el mismo resultado que el original). La aplicación todavía no usa esa conexión: ni se
-conecta con MetaTrader ni opera.
+Estado: en la fase 5. Están las reglas de trading (`backend/app/domain/`), los datos y la conexión con MetaTrader
+(`backend/app/repositories/`), y señales, órdenes, salidas y agentes (`backend/app/services/`). Faltan Telegram, backtest e
+historial. La aplicación todavía no usa nada de eso: ni se conecta con MetaTrader ni opera.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
@@ -105,6 +105,12 @@ Lo que el original envía a MetaTrader y lo que devuelve, con una librería Meta
 
 ```powershell
 .\.venv\Scripts\python.exe -m tests.characterization.generate_broker_reference "C:\ruta\al\proyecto\original"
+```
+
+Lo que decide `server.py` con las señales, las órdenes y los agentes, con un broker falso, está en `services_references/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.characterization.generate_services_reference "C:\ruta\al\proyecto\original"
 ```
 
 - **Paridad:** `test_parity.py` pasa el dominio nuevo por los mismos casos. `new_modules.py` solo adapta nombres y tipos.

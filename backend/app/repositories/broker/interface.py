@@ -1,9 +1,11 @@
 """Lo que la aplicación usa de MetaTrader. Los datos de mercado van aparte de la cuenta y las órdenes para que el modo
-simulado lea precios reales sin poder enviar nada.
+simulado lea precios reales sin poder enviar nada, y las órdenes aparte de las lecturas para que solo las tenga quien
+puede enviarlas.
 
 Cualquier método puede lanzar BrokerConnectionError. `urgent` adelanta una lectura a las de fondo, para lo que pide el
 usuario; las órdenes siempre lo son."""
 
+from collections.abc import Collection
 from typing import Protocol
 
 from app.domain.broker import (
@@ -57,11 +59,8 @@ class MarketData(Protocol):
         """Velas por temporalidad que deja leer el terminal («Máx. barras»)."""
 
 
-class Trading(Protocol):
-    """Cuenta, posiciones y órdenes. Una lectura da None si no se pudo hacer.
-
-    Las órdenes lanzan OrderRejectedError si no entraron y OrderOutcomeUnknownError si no se sabe. Nunca se reintentan
-    solas."""
+class AccountReader(Protocol):
+    """Cuenta y posiciones, sin las órdenes. Una lectura da None si no se pudo hacer."""
 
     async def account(self) -> Account | None: ...
 
@@ -76,6 +75,27 @@ class Trading(Protocol):
     async def daily_results(self, symbol: str, days: int) -> DailyResults | None:
         """Resultado de los últimos `days` días, incluido hoy. `symbol` solo sirve para saber qué día es en el
         servidor. Los grupos cuentan quién abrió la posición, no quién la cerró."""
+
+    async def find_fill(
+        self,
+        symbol: str,
+        side: Side,
+        opener: BotOpener,
+        comment: str,
+        since: int,
+        exclude: Collection[int] = (),
+    ) -> Fill | None:
+        """Busca la apertura que quedó en duda: la de ese símbolo, lado y `opener` hecha desde `since` (hora del
+        servidor leída antes de enviarla), siga abierta o no. De una ya cerrada, `sl` y `tp` son 0. `exclude`: tickets
+        que ya se sabe de quién son.
+
+        None significa que aún no aparece. El broker puede tardar en ejecutarla: hay que repetir la búsqueda antes de
+        darla por no enviada. Sin conexión lanza BrokerConnectionError."""
+
+
+class Trading(AccountReader, Protocol):
+    """Además, las órdenes. Lanzan OrderRejectedError si no entraron y OrderOutcomeUnknownError si no se sabe. Nunca se
+    reintentan solas."""
 
     async def open_by_distance(
         self,
@@ -107,10 +127,3 @@ class Trading(Protocol):
 
     async def close_position(self, ticket: int, comment: str, volume: float | None = None) -> bool:
         """Cierra a mercado la posición, o solo `volume` lotes. False si ya no estaba abierta."""
-
-    async def find_fill(self, symbol: str, opener: BotOpener, comment: str, since: int) -> Fill | None:
-        """Busca la apertura que quedó en duda: la de ese símbolo y `opener` hecha desde `since` (hora del servidor
-        leída antes de enviarla), siga abierta o no. De una ya cerrada, `sl` y `tp` son 0.
-
-        None significa que aún no aparece. El broker puede tardar en ejecutarla: hay que repetir la búsqueda antes de
-        darla por no enviada. Sin conexión lanza BrokerConnectionError."""

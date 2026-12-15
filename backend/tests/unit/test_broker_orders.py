@@ -8,6 +8,7 @@ from pydantic import SecretStr
 
 from app import repositories
 from app.domain.broker import Fill, OpenStatus
+from app.domain.models import Side
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
 from app.repositories.broker.mt5_account import MAGICS
 from app.repositories.broker.mt5_market import Mt5Config
@@ -146,9 +147,9 @@ def test_lost_answer_can_be_checked_afterwards() -> None:
         with pytest.raises(OrderOutcomeUnknownError, match="compruébalo"):
             broker.open_by_distance(symbol, "short", 0.02, 4.0, 20.0, comment, "zones")
 
-    found = broker.find_fill("XAUUSD", "zones", comment, SERVER_NOW)
+    found = broker.find_fill("XAUUSD", "short", "zones", comment, SERVER_NOW)
     assert found == Fill(5001, 2650.1, 2654.1, 2630.1, 0.02, SERVER_NOW)
-    assert broker.find_fill("EURUSD+", "zones", comment, SERVER_NOW) is None
+    assert broker.find_fill("EURUSD+", "short", "zones", comment, SERVER_NOW) is None
     assert len(fake.sent) == 2
 
 
@@ -161,7 +162,7 @@ def test_find_fill_matches_symbol_opener_and_time() -> None:
         make_position(3, magic=MAGICS["zones"], comment="agente ob", time=SERVER_NOW, symbol="EURUSD+"),
     ]
 
-    assert broker.find_fill("XAUUSD", "zones", "agente ob", SERVER_NOW) is None
+    assert broker.find_fill("XAUUSD", "long", "zones", "agente ob", SERVER_NOW) is None
 
 
 def test_find_fill_prefers_the_comment_but_does_not_require_it() -> None:
@@ -169,13 +170,29 @@ def test_find_fill_prefers_the_comment_but_does_not_require_it() -> None:
     broker = broker_with(fake)
     fake.positions = [make_position(1, magic=MAGICS["app"], comment="cambiado por el broker", time=SERVER_NOW)]
 
-    first = broker.find_fill("XAUUSD", "app", "bot rsi M15", SERVER_NOW)
+    first = broker.find_fill("XAUUSD", "long", "app", "bot rsi M15", SERVER_NOW)
     fake.positions.append(make_position(2, magic=MAGICS["app"], comment="bot rsi M15", time=SERVER_NOW))
-    second = broker.find_fill("XAUUSD", "app", "bot rsi M15", SERVER_NOW)
+    second = broker.find_fill("XAUUSD", "long", "app", "bot rsi M15", SERVER_NOW)
 
     assert first is not None
     assert second is not None
     assert (first.ticket, second.ticket) == (1, 2)
+
+
+def test_find_fill_skips_the_other_side_and_the_known_tickets() -> None:
+    fake = FakeMetaTrader()
+    broker = broker_with(fake)
+    fake.positions = [make_position(1, magic=MAGICS["app"], comment="bot rsi M15", time=SERVER_NOW)]
+    fake.deals = [make_deal(7, magic=MAGICS["app"], time=SERVER_NOW + 1, price=2650.3)]
+
+    def find(side: Side, exclude: set[int]) -> int | None:
+        fill = broker.find_fill("XAUUSD", side, "app", "bot rsi M15", SERVER_NOW, exclude)
+        return fill.ticket if fill else None
+
+    assert find("long", set()) == 1
+    assert find("long", {1}) == 7
+    assert find("long", {1, 7}) is None
+    assert find("short", set()) is None
 
 
 def test_find_fill_sees_a_position_already_closed() -> None:
@@ -186,7 +203,9 @@ def test_find_fill_sees_a_position_already_closed() -> None:
         make_deal(7, magic=0, time=SERVER_NOW + 5, entry=1, type=1, reason=4),
     ]
 
-    assert broker.find_fill("XAUUSD", "telegram", "TG", SERVER_NOW) == Fill(7, 2650.3, 0.0, 0.0, 0.03, SERVER_NOW + 1)
+    assert broker.find_fill("XAUUSD", "long", "telegram", "TG", SERVER_NOW) == Fill(
+        7, 2650.3, 0.0, 0.0, 0.03, SERVER_NOW + 1
+    )
 
 
 def test_find_fill_without_connection_does_not_say_there_is_none() -> None:
@@ -195,4 +214,4 @@ def test_find_fill_without_connection_does_not_say_there_is_none() -> None:
     fake.connected = False
 
     with pytest.raises(BrokerConnectionError):
-        broker.find_fill("XAUUSD", "app", "bot", SERVER_NOW)
+        broker.find_fill("XAUUSD", "long", "app", "bot", SERVER_NOW)

@@ -61,10 +61,10 @@ min_confidence = 60
 ignore_decorators = ["@router.*", "@field_validator", "@pytest.fixture*"]
 ignore_names = [
     "model_config", "settings_cls", "settings_customise_sources", "cls", "status", "tags", "pytestmark", "test_*",
-    # Campos de las señales guardadas que aún no usa ninguna regla. Quitarlos de aquí en la fase 5.
-    "agent", "agent_tried", "chat_id", "close_at", "close_at_auto", "created", "cur_tp", "decided", "live_pnl", "msg_id",
-    "note", "open_time", "planned", "prob_edge", "prob_live", "prob_target",
-    "sl_tp_from",  # ídem, en el historial de la cuenta
+    # Campos guardados de las señales de Telegram y del historial que aún no usa ninguna regla: son de la segunda entrega
+    # de la fase 5 y de la fase 6. Quitarlos de aquí entonces.
+    "chat_id", "cur_tp", "decided", "msg_id", "planned", "sl_tp_from",
+    "backtest_at", "markets",  # los lee el código original al generar las referencias
     "raiseExceptions", "TIMEFRAME_*",  # los leen logging y getattr
     "editado",  # clave de un diccionario: solo se conserva
 ]

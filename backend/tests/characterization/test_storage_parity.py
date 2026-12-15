@@ -25,6 +25,7 @@ from legacy_formats import OBSOLETE_SIGNAL_FIELDS, read_csv, upgrade_signal
 from tests.characterization import storage_cases as cases
 
 REFERENCES = cases.REFERENCES_DIR
+NEW_FIELDS = {"opening", "partial", "stop_pending"}  # órdenes a medias: el original no las guardaba
 
 
 def text_of(path: Path) -> str:
@@ -68,7 +69,7 @@ def test_references_cover_every_field_and_status() -> None:
 
     for records in (stored, trades):
         filled = {name for record in records for name, value in asdict(record).items() if value not in (None, False)}
-        assert set(asdict(records[0])) - filled == set()
+        assert set(asdict(records[0])) - filled - NEW_FIELDS == set()
     assert {s.status for s in stored} == {
         "pending",
         "missed",

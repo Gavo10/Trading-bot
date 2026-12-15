@@ -1,7 +1,7 @@
 """Cuenta, posiciones e historial con la librería MetaTrader5. Aquí no se envía ninguna orden."""
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -113,7 +113,15 @@ class Mt5Account(Mt5Market):
                 return _to_fill(positions[0])
         return None
 
-    def find_fill(self, symbol: str, opener: BotOpener, comment: str, since: int) -> Fill | None:
+    def find_fill(
+        self,
+        symbol: str,
+        side: Side,
+        opener: BotOpener,
+        comment: str,
+        since: int,
+        exclude: Collection[int] = (),
+    ) -> Fill | None:
         """El comentario solo desempata, porque algunos brokers lo cambian: exigirlo daría por perdida una orden que sí
         entró."""
         positions = self._mt5.positions_get(symbol=symbol)
@@ -121,14 +129,17 @@ class Mt5Account(Mt5Market):
         if positions is None or deals is None:
             raise BrokerConnectionError(f"MetaTrader 5 no responde: {self._last_error()}")
 
-        def matches(item: Any) -> bool:
-            return bool(item.symbol == symbol and item.magic == MAGICS[opener] and item.time >= since)
+        entry_type = self._mt5.DEAL_TYPE_BUY if side == "long" else self._mt5.DEAL_TYPE_SELL
 
-        found = [(p.comment, _to_fill(p)) for p in positions if matches(p)]
+        def matches(item: Any, ticket: int) -> bool:
+            mine = item.symbol == symbol and item.magic == MAGICS[opener] and item.time >= since
+            return bool(mine and ticket not in exclude)
+
+        found = [(p.comment, _to_fill(p)) for p in positions if matches(p, p.ticket) and self._position_side(p) == side]
         found += [
             (deal.comment, Fill(deal.position_id, deal.price, 0.0, 0.0, deal.volume, deal.time))
             for deal in self._entries(deals)
-            if matches(deal)
+            if matches(deal, deal.position_id) and deal.type == entry_type
         ]
         found.sort(key=lambda item: item[0] != comment[:COMMENT_LENGTH])
         return found[0][1] if found else None
