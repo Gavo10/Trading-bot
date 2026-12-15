@@ -17,7 +17,7 @@ const DEFAULT_EXIT: ExitParameters = { sl_atr: 2, tp_atr: [2, 4, 10], tp_count: 
 const DEFAULT_MAX_SPREAD = 0.1;
 
 /** Los símbolos que operan los agentes del bot: todos los de la cuenta. */
-export const botSymbols = (state: LiveState): string =>
+const botSymbols = (state: LiveState): string =>
   andList(state.instrument?.symbols.map((symbol) => symbol.key) ?? ["XAUUSD", "EURUSD", "BTCUSD"]);
 
 export function statusOf(agent: AgentName, state: LiveState): AgentStatus {

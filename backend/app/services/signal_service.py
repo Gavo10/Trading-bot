@@ -183,7 +183,8 @@ class SignalService:
                 raise NotAllowedError("Ya no se puede entrar en esta señal (pasó su momento o tocó su TP/SL).")
             raise NotAllowedError("Esta acción ya no aplica a la señal.")
         if decision == "dismiss" and signal.ticket and signal.outcome is None:
-            raise NotAllowedError("La posición sigue abierta en MetaTrader. Se podrá quitar cuando se cierre.")
+            where = "" if self._simulated else " en MetaTrader"
+            raise NotAllowedError(f"La posición sigue abierta{where}. Se podrá quitar cuando se cierre.")
         signal.status = status
         log.info("Señal %s: %s", signal_id, status)
         self._save()

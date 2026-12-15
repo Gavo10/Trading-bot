@@ -10,6 +10,10 @@ export const AGENT_NAMES: Readonly<Record<AgentName, string>> = {
 export const agentLabel = (agent: string | null): string | null =>
   agent !== null && agent in AGENT_NAMES ? AGENT_NAMES[agent as AgentName] : null;
 
+/** Las estrategias de cada agente. */
+export const PATTERN_SETUPS: readonly string[] = ["pullback", "rsi", "breakout"];
+export const ZONE_SETUPS: readonly string[] = ["ob", "fvg"];
+
 export const SIDE_ARROW = { long: "▲", short: "▼" } as const;
 export const ZONE_LABELS = { ob: "OB", fvg: "FVG" } as const;
 

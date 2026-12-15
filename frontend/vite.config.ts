@@ -8,8 +8,8 @@ const PORT = Number(process.env.DEV_PORT ?? 5173);
 const BACKEND = new URL(process.env.BACKEND_URL ?? "http://127.0.0.1:8010").origin;
 
 export default defineConfig({
-  base: "/nueva/",
   plugins: [react()],
+  build: { chunkSizeWarningLimit: 700 }, // va en un solo archivo: la sirve este mismo equipo
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {
     host: HOST,

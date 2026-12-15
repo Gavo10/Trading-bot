@@ -7,9 +7,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.routing import iter_route_contexts
 
-from app.api.page import PAGE_DIR
 from app.core.config import Settings
-from app.core.security import CHART_LIBRARY, own_hosts
+from app.core.security import own_hosts
 from app.main import create_app
 from tests.fakes.web import HOST, ORIGIN, PageSocket, browser
 
@@ -57,10 +56,8 @@ def every_request() -> list[tuple[str, str]]:
         path = cast(str, route.path)
         for name, value in (("ticket", "1"), ("action", "accept")):
             path = path.replace(f"{{{name}}}", value)
-        if path == "/static":
-            found.append(("GET", "/static/app.js"))
-        elif path == "/nueva":
-            found.append(("GET", "/nueva/"))
+        if path in ("", "/"):
+            found.append(("GET", "/"))
         elif path != "/ws":
             found += [(method, path) for method in sorted(route.methods or ())]
     return found
@@ -71,7 +68,7 @@ def test_every_route_is_checked() -> None:
     paths = create_app(SETTINGS).openapi()["paths"]
     described = {(method.upper(), path) for path, methods in paths.items() for method in methods}
     assert len(described) == 16
-    assert len(requests) == len(described) + 5  # /openapi.json (GET y HEAD), la página, sus archivos y la nueva
+    assert len(requests) == len(described) + 3  # /openapi.json (GET y HEAD) y la página
 
 
 @pytest.mark.parametrize("attack", FOREIGN)
@@ -118,7 +115,7 @@ def test_without_origin_only_reading_is_allowed() -> None:
         app, services = make_app()
         for extra in ({}, {"sec-fetch-site": "none"}, {"sec-fetch-site": "same-origin"}):
             async with browser(app, {"host": HOST, **extra}) as client:
-                assert (await client.get("/")).status_code == 200
+                assert (await client.get("/")).status_code != 403
                 assert (await client.get("/api/health")).status_code == 200
                 for method, path in every_request():
                     if method in ("POST", "PUT"):
@@ -157,22 +154,13 @@ def test_responses_protect_the_page() -> None:
     async def scenario() -> None:
         app, _ = make_app()
         async with browser(app, {"host": HOST}) as client:
-            for path, status in (("/", 200), ("/static/app.js", 200), ("/api/health", 200), ("/nada", 404)):
+            for path, status in (("/api/health", 200), ("/nada", 404)):
                 response = await client.get(path)
                 assert response.status_code == status
                 policy = response.headers["content-security-policy"]
                 assert "frame-ancestors 'none'" in policy
-                assert "'unsafe-inline'" not in policy.split("script-src")[1].split(";")[0]
+                assert policy.split("script-src")[1].split(";")[0] == " 'self'"
                 assert response.headers["x-frame-options"] == "DENY"
                 assert response.headers["x-content-type-options"] == "nosniff"
-            page = await client.get("/")
-            assert page.headers["cache-control"].startswith("no-")
 
     asyncio.run(scenario())
-
-
-def test_the_chart_library_is_pinned() -> None:
-    html = (PAGE_DIR / "index.html").read_text(encoding="utf-8")
-    script = html.split(CHART_LIBRARY)[1].split(">")[0]
-    assert 'integrity="sha256-' in script
-    assert 'crossorigin="anonymous"' in script

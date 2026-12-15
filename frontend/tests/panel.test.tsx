@@ -1,7 +1,7 @@
 import { act, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { account, history, openSignal, position, signal, telegramTrade, telegramView, update } from "./builders";
-import { FakeSocket, button, renderPanel } from "./harness";
+import { FakeSocket, button, renderApp } from "./harness";
 
 // La gráfica dibuja en un canvas, que jsdom no tiene.
 vi.mock("@/features/chart", () => ({ ChartCard: () => null }));
@@ -18,7 +18,7 @@ const alertTexts = () => screen.queryAllByRole("alert").map((element) => element
 
 describe("aceptar una señal", () => {
   it("pide un segundo clic, envía una sola petición y apaga el botón mientras tanto", async () => {
-    const { server, user } = renderPanel({ signals: [signal()] });
+    const { server, user } = renderApp({ signals: [signal()] });
     await user.click(button("Aceptar"));
     expect(server.calls).toHaveLength(0);
 
@@ -36,7 +36,7 @@ describe("aceptar una señal", () => {
   });
 
   it("un doble clic no confirma, y la confirmación caduca", async () => {
-    const { server, user } = renderPanel({ signals: [signal()] });
+    const { server, user } = renderApp({ signals: [signal()] });
     await user.dblClick(button("Aceptar"));
     expect(button("Confirmar")).toBeDefined();
     act(() => vi.advanceTimersByTime(5100));
@@ -45,7 +45,7 @@ describe("aceptar una señal", () => {
   });
 
   it("504: enseña el mensaje y no deja repetirla ni rechazarla", async () => {
-    const { server, confirm } = renderPanel({ signals: [signal()] });
+    const { server, confirm } = renderApp({ signals: [signal()] });
     await confirm("Aceptar", "Confirmar");
     await server.reply({ status: 504, body: { detail: "Orden enviada, sin respuesta: compruébalo." } });
     expect(alertTexts()).toEqual([expect.stringContaining("Orden enviada, sin respuesta: compruébalo.")]);
@@ -62,7 +62,7 @@ describe("aceptar una señal", () => {
     ["sin respuesta", null],
     ["fallo inesperado del servidor", 500],
   ])("%s: tampoco se sabe si entró, hasta que el usuario lo comprueba", async (_, status) => {
-    const { server, user, confirm } = renderPanel({ signals: [signal()] });
+    const { server, user, confirm } = renderApp({ signals: [signal()] });
     await confirm("Aceptar", "Confirmar");
     await (status === null ? server.fail() : server.reply({ status }));
     expect(button("Aceptar").disabled).toBe(true);
@@ -72,7 +72,7 @@ describe("aceptar una señal", () => {
   });
 
   it("503: no se envió nada y se puede volver a intentar, pero no sola", async () => {
-    const { server, confirm } = renderPanel({ signals: [signal()] });
+    const { server, confirm } = renderApp({ signals: [signal()] });
     await confirm("Aceptar", "Confirmar");
     await server.reply({ status: 503, body: { detail: "MetaTrader no responde: no se envió nada." } });
     expect(alertTexts()).toEqual([expect.stringContaining("no se envió nada")]);
@@ -83,7 +83,7 @@ describe("aceptar una señal", () => {
 
   it("en duda: no se puede aceptar ni rechazar y enseña su nota", async () => {
     const note = "Orden enviada: falta que MetaTrader confirme si entró.";
-    const { server, user } = renderPanel({ signals: [signal({ in_doubt: true, note })] });
+    const { server, user } = renderApp({ signals: [signal({ in_doubt: true, note })] });
     expect(screen.getByText(note)).toBeDefined();
     expect(button("Aceptar").disabled).toBe(true);
     expect(button("Rechazar").disabled).toBe(true);
@@ -98,7 +98,7 @@ describe("cerrar", () => {
     ["una de fuera del bot", { positions: [position()] }, "/api/positions/601/close?symbol=XAUUSD"],
     ["una de Telegram", { telegram: telegramView([telegramTrade()]) }, "/api/telegram/100%3A3/close"],
   ])("%s: con dos clics y una sola petición", async (_, changes, url) => {
-    const { server, user } = renderPanel(changes);
+    const { server, user } = renderApp(changes);
     const card = within(screen.getByRole("heading", { name: /Aceptadas|Abiertas fuera del bot|Telegram/ }).parentElement!);
     await user.click(card.getByRole("button", { name: "Cerrar" }));
     expect(server.calls).toHaveLength(0);
@@ -108,7 +108,7 @@ describe("cerrar", () => {
   });
 
   it("en grupo: enseña cuántas y cuánto, pide confirmar y cuenta qué pasó", async () => {
-    const { server, user } = renderPanel({ signals: [openSignal()], positions: [position()] });
+    const { server, user } = renderApp({ signals: [openSignal()], positions: [position()] });
     const menu = button("Cerrar operaciones de XAUUSD");
     await user.click(menu);
     const group = button(/^Rentables/);
@@ -130,7 +130,7 @@ describe("cerrar en TP", () => {
     ["una señal", { signals: [openSignal()] }, "/api/signals/XAUUSD-1/close-at?symbol=XAUUSD"],
     ["una de Telegram", { telegram: telegramView([telegramTrade()]) }, "/api/telegram/100%3A3/close-at"],
   ])("%s: una sola petición, y no se repite si no se sabe cómo acabó", async (_, changes, url) => {
-    const { server, user } = renderPanel(changes);
+    const { server, user } = renderApp(changes);
     const choices = within(screen.getByRole("group", { name: "Cerrar la posición entera al llegar a un TP" }));
     const target = choices.getByRole<HTMLButtonElement>("button", { name: "TP3" });
     await user.dblClick(target);
@@ -141,7 +141,7 @@ describe("cerrar en TP", () => {
   });
 
   it("todas las del símbolo: pulsando el elegido se apaga", async () => {
-    const { server, user } = renderPanel({ close_at_all: { XAUUSD: 2 } });
+    const { server, user } = renderApp({ close_at_all: { XAUUSD: 2 } });
     const choices = within(screen.getByRole("group", { name: "Cerrar las de XAUUSD en" }));
     await user.click(choices.getByRole("button", { name: "TP2" }));
     expect(server.calls).toEqual([{ method: "PUT", url: "/api/close-at-all?symbol=XAUUSD", body: { tp: null } }]);
@@ -153,7 +153,7 @@ describe("cerrar en TP", () => {
 
 describe("modo", () => {
   it("simulado: nada dice que sea de MetaTrader ni real", () => {
-    renderPanel({ signals: [signal(), openSignal({ id: "XAUUSD-2" })], positions: [position()] });
+    renderApp({ signals: [signal(), openSignal({ id: "XAUUSD-2" })], positions: [position()] });
     expect(screen.getByText("Modo simulado")).toBeDefined();
     expect(button("Aceptar").title).toMatch(/simulada/);
     const titles = [...document.querySelectorAll(".signals [title], .daily-card [title]")].map((e) => (e as HTMLElement).title);
@@ -163,7 +163,7 @@ describe("modo", () => {
   it("operar con cuenta real: lo avisa", async () => {
     const confirm = vi.fn(() => false);
     vi.stubGlobal("confirm", confirm);
-    const { server, user } = renderPanel({ signals: [signal()], account: account({ demo: false }) }, { mode: "operar" });
+    const { server, user } = renderApp({ signals: [signal()], account: account({ demo: false }) }, { mode: "operar" });
     expect(screen.getByText("Modo operar · cuenta REAL")).toBeDefined();
     expect(button("Aceptar").title).toContain("REAL");
     await user.click(screen.getByRole("checkbox", { name: "Ejecutar solas" }));
@@ -172,7 +172,7 @@ describe("modo", () => {
   });
 
   it("operar con cuenta demo: no dice REAL", () => {
-    renderPanel({ signals: [signal()] }, { mode: "operar" });
+    renderApp({ signals: [signal()] }, { mode: "operar" });
     expect(screen.getByText("Modo operar")).toBeDefined();
     expect(button("Aceptar").title).not.toContain("REAL");
   });
@@ -180,7 +180,7 @@ describe("modo", () => {
 
 describe("conexión", () => {
   it("al cortarse avisa, no deja enviar órdenes y se reconecta; al volver olvida lo de antes", () => {
-    renderPanel({ signals: [signal()] });
+    renderApp({ signals: [signal()] });
     expect(button("Aceptar").disabled).toBe(false);
     FakeSocket.last.drop();
     expect(screen.getByText(/Sin conexión con el servidor local/)).toBeDefined();
@@ -198,7 +198,7 @@ describe("conexión", () => {
   });
 
   it("MetaTrader cerrado: lo dice y no deja enviar órdenes", () => {
-    renderPanel({ signals: [signal()] });
+    renderApp({ signals: [signal()] });
     FakeSocket.last.receive({ type: "status", message: "MetaTrader 5 cerrado" });
     expect(screen.getByText(/MetaTrader 5 cerrado o no responde/)).toBeDefined();
     expect(button("Aceptar").disabled).toBe(true);
@@ -207,7 +207,7 @@ describe("conexión", () => {
 
 describe("lotaje", () => {
   it("lo escrito no se pierde al llegar datos, se guarda y un 422 se puede leer", async () => {
-    const { server, user } = renderPanel();
+    const { server, user } = renderApp();
     const input = screen.getByRole<HTMLInputElement>("spinbutton");
     await user.clear(input);
     await user.type(input, "0.5");
@@ -228,7 +228,7 @@ describe("avisos de otros símbolos", () => {
     ({ ...signal({ id, symbol }), kind: "signal", ttl: 10, digits: 5 }) as never;
 
   it("como mucho tres, sin repetir ni del símbolo que se mira, y caducan", () => {
-    renderPanel();
+    renderApp();
     FakeSocket.last.receive(update({ alerts: [alert("a"), alert("b"), alert("c"), alert("d"), alert("x", "XAUUSD")] }));
     FakeSocket.last.receive(update({ alerts: [alert("d")] }));
     expect(screen.getAllByTitle("Ver en EURUSD")).toHaveLength(3);
@@ -239,7 +239,7 @@ describe("avisos de otros símbolos", () => {
   });
 
   it("al pulsarlo, va a su símbolo", async () => {
-    const { user } = renderPanel();
+    const { user } = renderApp();
     FakeSocket.last.receive(update({ alerts: [alert("a")] }));
     await user.click(screen.getByTitle("Ver en EURUSD"));
     expect(FakeSocket.last.url).toContain("symbol=EURUSD");

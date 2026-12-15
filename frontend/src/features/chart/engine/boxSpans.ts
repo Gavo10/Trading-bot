@@ -1,6 +1,6 @@
 import { STORAGE_KEYS, readJson, writeText } from "@/shared/lib/storage";
 import type { ChartTrade } from "@/shared/trading/trades";
-import type { Timeline } from "./timeline";
+import type { Timeline } from "@/shared/chart/timeline";
 
 export type BoxEdge = "start" | "end";
 

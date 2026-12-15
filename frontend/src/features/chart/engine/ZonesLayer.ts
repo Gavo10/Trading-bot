@@ -1,8 +1,8 @@
 import type { PublicZone } from "@/shared/api/contract";
 import { SIDE_ARROW, ZONE_LABELS } from "@/shared/trading/names";
-import { Layer } from "./Layer";
-import type { TimeScale } from "./TimeScale";
-import { type Box, type CanvasTarget, LABEL_FONT, cssColor, overlaps, withAlpha } from "./canvas";
+import { Layer } from "@/shared/chart/Layer";
+import type { TimeScale } from "@/shared/chart/TimeScale";
+import { type Box, type CanvasTarget, LABEL_FONT, cssColor, overlaps, withAlpha } from "@/shared/chart/canvas";
 
 const LABEL_HEIGHT = 12;
 

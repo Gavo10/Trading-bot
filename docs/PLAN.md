@@ -57,12 +57,11 @@ Todo lo demás se conserva igual.
 19. La página dice siempre si está en modo simulado u operando. Una señal con la orden en duda no se puede aceptar ni
     rechazar.
 20. Si el puerto está ocupado, el programa no arranca ni se conecta a MetaTrader.
-21. Interfaz nueva: sin conexión no se pueden enviar órdenes, y los datos se ven atenuados con su hora.
-22. Interfaz nueva: si no se sabe si una orden entró, no se puede repetir hasta pulsar «Ya lo comprobé» o hasta que cambie
+21. Sin conexión no se pueden enviar órdenes, y los datos se ven atenuados con su hora.
+22. Si no se sabe si una orden entró, no se puede repetir hasta pulsar «Ya lo comprobé» o hasta que cambie
     la operación.
-23. Interfaz nueva: entre los dos clics de cualquier confirmación tienen que pasar 0,4 segundos.
-24. Interfaz nueva: en modo simulado no se llama «de MetaTrader» ni «real» a lo simulado. Quedan por cambiar las notas que
-    escribe el backend.
+23. Entre los dos clics de cualquier confirmación tienen que pasar 0,4 segundos.
+24. En modo simulado no se llama «de MetaTrader» ni «real» a lo simulado.
 
 ## Requisitos y riesgos
 

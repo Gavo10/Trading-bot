@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import type { DailyGroup } from "@/shared/api/contract";
 import { signedAmount } from "@/shared/lib/format";
+import { useElementSize } from "@/shared/ui/useElementSize";
 import { type DailyBar, dailyLayout } from "../lib/dailyChart";
 
 const shortDay = new Intl.DateTimeFormat("es", { weekday: "short", day: "numeric", timeZone: "UTC" });
@@ -10,17 +11,7 @@ const toDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
 /** Una barra por día; el último es hoy. */
 export function DailyChart({ days, currency }: DailyGroup) {
   const box = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    const element = box.current;
-    if (!element) return undefined;
-    const observer = new ResizeObserver(() => setSize({ width: element.clientWidth, height: element.clientHeight }));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  const { width, height } = size;
+  const { width, height } = useElementSize(box);
   const { base, band, bars } = dailyLayout(days, width, height);
   return (
     <div className="daily-chart" ref={box}>

@@ -1,10 +1,8 @@
 import type { BacktestView, StrategyResult } from "@/shared/api/contract";
 import { percent, plural, signedAmount } from "@/shared/lib/format";
-import type { AgentName } from "@/shared/trading/names";
+import { type AgentName, PATTERN_SETUPS, ZONE_SETUPS } from "@/shared/trading/names";
 import { VERDICT_ICONS } from "@/shared/trading/verdict";
 
-const PATTERN_SETUPS: readonly string[] = ["pullback", "rsi", "breakout"];
-const ZONE_SETUPS: readonly string[] = ["ob", "fvg"];
 
 /** Veredicto, trades, resultado, las dos pruebas, las dos mitades y la peor caída de una estrategia. */
 export function resultLine(label: string, result: StrategyResult): string {

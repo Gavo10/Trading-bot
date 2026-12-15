@@ -2,8 +2,8 @@ import type { IChartApi, ISeriesApi, LogicalRange } from "lightweight-charts";
 import type { Candle, HistoryMessage, OlderBarsResponse } from "@/shared/api/contract";
 import { serverDate } from "@/shared/lib/format";
 import { type Store, createStore } from "@/shared/lib/store";
-import type { Timeline } from "./timeline";
-import { toSeriesData } from "./seriesData";
+import type { Timeline } from "@/shared/chart/timeline";
+import { toSeriesData } from "@/shared/chart/seriesData";
 
 const MIN_AHEAD = 750;
 const RETRY_MS = 5000;

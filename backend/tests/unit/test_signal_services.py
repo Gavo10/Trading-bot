@@ -54,6 +54,14 @@ def test_trades_of_the_other_mode_are_left_alone(
     run(scenario())
 
 
+@pytest.mark.parametrize(("simulated", "ticket"), [(False, 7), (True, -7)])
+def test_an_open_simulated_trade_is_not_said_to_be_in_metatrader(tmp_path: Path, simulated: bool, ticket: int) -> None:
+    desk = ServiceDesk(tmp_path, [executed(1, ticket)], simulated=simulated)
+    with pytest.raises(NotAllowedError, match="sigue abierta") as error:
+        desk.book.decide(ID, "dismiss")
+    assert ("MetaTrader" in str(error.value)) is not simulated
+
+
 def test_doubt_of_the_other_mode_is_not_searched(tmp_path: Path) -> None:
     async def scenario() -> None:
         opening = {"since": START, "sent": 0.0, "agent": None, "simulated": True}

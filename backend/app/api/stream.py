@@ -31,7 +31,7 @@ from app.services.page_state import Update
 
 log = logging.getLogger(__name__)
 
-PAGE_VERSION = 60  # la de `legacy_ui/app.js`: si no coinciden, la página pide recargar
+PAGE_VERSION = 60  # la de `frontend/src/app/notices.tsx`: si no coinciden, la página pide recargar
 CONNECTION_LOST = "Se perdió la conexión con MetaTrader 5. Reintentando…"
 
 router = APIRouter()

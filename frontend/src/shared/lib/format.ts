@@ -9,6 +9,9 @@ export const signedAmount = (value: number): string => signedFormat.format(value
 export const percent = (ratio: number | null | undefined): string =>
   ratio === null || ratio === undefined ? "—" : `${Math.round(ratio * 100)}%`;
 
+/** 0.618 -> «61.8 %» */
+export const exactPercent = (ratio: number): string => `${Number((ratio * 100).toFixed(1))} %`;
+
 export const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /** ["M15", "M30", "H1"] -> «M15, M30 y H1» */

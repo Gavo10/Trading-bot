@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { signClass, signedAmount } from "@/shared/lib/format";
 import { useLive } from "@/shared/live/LiveProvider";
+import { useDismiss } from "@/shared/ui/useDismiss";
 import type { useCloseGroup } from "../hooks/useCloseGroup";
 import { useConfirm } from "../hooks/useConfirm";
 import { CLOSE_GROUPS, type CloseGroup, groupTotal } from "../lib/closeGroup";
@@ -21,30 +22,14 @@ export function CloseMenu({ symbol, group }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    const onClick = (event: MouseEvent) => {
-      if (event.target instanceof Node && !box.current?.contains(event.target)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    document.addEventListener("click", onClick);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("click", onClick);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isOpen]);
+  useDismiss(isOpen, () => setOpen(false), box, button);
 
   return (
     <div className="close-menu" ref={box}>
       <button
         ref={button}
         type="button"
-        className="close-menu-button"
+        className="menu-button"
         aria-expanded={isOpen}
         aria-label={`Cerrar operaciones de ${symbol}`}
         title="Cerrar a mercado varias operaciones de este símbolo"
@@ -53,7 +38,7 @@ export function CloseMenu({ symbol, group }: Props) {
         Cerrar
       </button>
       {isOpen && (
-        <div className="close-pop">
+        <div className="menu-pop close-pop">
           <p className="close-pop-title">Cerrar a mercado las de {symbol}</p>
           {GROUPS.map((which) => (
             <GroupButton

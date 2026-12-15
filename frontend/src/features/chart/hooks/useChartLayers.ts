@@ -3,9 +3,9 @@ import type { ChartLevels } from "@/shared/api/contract";
 import { useLive } from "@/shared/live/LiveProvider";
 import { timeframeSeconds } from "@/shared/trading/timeframes";
 import { chartTrades, visibleTelegram } from "@/shared/trading/trades";
+import { useColorScheme } from "@/shared/chart/useColorScheme";
 import type { PriceChart } from "../engine/PriceChart";
 import { watchedIn } from "../lib/watch";
-import { useColorScheme } from "./useColorScheme";
 import type { LayerToggles } from "./useLayerToggles";
 
 const NO_LEVELS: ChartLevels = { sr: [], fib: null };

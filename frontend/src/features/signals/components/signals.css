@@ -24,35 +24,7 @@
 
 /* «Cerrar ▾»: todas, las rentables o las no rentables del símbolo, con cuántas son y cuánto van */
 .close-menu { position: relative; }
-.close-menu-button {
-  white-space: nowrap;
-  padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface-1);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.close-menu-button::after { content: " ▾"; color: var(--text-secondary); }
-.close-menu-button:hover, .close-menu-button[aria-expanded="true"] { border-color: var(--axis); }
-.close-pop {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 250px;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface-1);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-}
+.close-pop { gap: 2px; min-width: 250px; }
 .close-pop-title { margin: 2px 6px 4px; color: var(--text-secondary); font-size: 12px; }
 .close-pop button {
   display: flex;

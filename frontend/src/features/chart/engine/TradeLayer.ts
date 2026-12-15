@@ -1,8 +1,8 @@
 import type { ChartTrade } from "@/shared/trading/trades";
-import { Layer } from "./Layer";
-import type { TimeScale } from "./TimeScale";
+import { Layer } from "@/shared/chart/Layer";
+import type { TimeScale } from "@/shared/chart/TimeScale";
 import type { BoxEdge, BoxSpans } from "./boxSpans";
-import { type CanvasTarget, cssColor, withAlpha } from "./canvas";
+import { type CanvasTarget, cssColor, withAlpha } from "@/shared/chart/canvas";
 
 const MIN_WIDTH = 8;
 

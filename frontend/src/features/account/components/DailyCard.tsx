@@ -4,6 +4,7 @@ import { signClass, signedAmount } from "@/shared/lib/format";
 import { STORAGE_KEYS, readText, writeText } from "@/shared/lib/storage";
 import { useConnection, useLive } from "@/shared/live/LiveProvider";
 import { isSimulated } from "@/shared/live/state";
+import { RefreshButton } from "@/shared/ui/RefreshButton";
 import { DAILY_VIEWS, type DailyView, VIEW_LABELS, dailyNote, viewSource } from "../lib/dailyViews";
 import { DailyChart } from "./DailyChart";
 import "./daily.css";
@@ -49,16 +50,7 @@ export function DailyCard() {
         <span className={`week-total ${signClass(total)}`}>
           {group && `Total ${signedAmount(total)} ${group.currency}`}
         </span>
-        <button
-          type="button"
-          className={refresh.isRefreshing ? "icon-button spinning" : "icon-button"}
-          title="Actualizar ahora"
-          aria-label="Actualizar resultados"
-          disabled={refresh.isRefreshing}
-          onClick={refresh.run}
-        >
-          ↻
-        </button>
+        <RefreshButton label="Actualizar resultados" isLoading={refresh.isRefreshing} onClick={refresh.run} />
       </div>
       {group ? <DailyChart {...group} /> : <div className="daily-chart" />}
       <p className={isWarning ? "kpi-sub warn" : "kpi-sub"} role="status">

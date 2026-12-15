@@ -1,0 +1,1340 @@
+{
+ "boards": [
+  {
+   "note": "Pullback · RSI · Ruptura: 3 operaciones cerradas. El resultado es el real de MetaTrader, con comisión y swap. Horas del servidor de Vantage. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "pullback=Pullback",
+     "rsi=RSI"
+    ],
+    "value": ""
+   },
+   "tf": {
+    "options": [
+     "=Todas",
+     "M15=M15",
+     "H1=H1"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": ""
+   },
+   "result": [
+    "-2.50 USD",
+    "en 3 operaciones cerradas · 2 abiertas ahora (+0.45 USD sin cerrar)"
+   ],
+   "success": [
+    "33%",
+    "1 ganada · 1 en cero · 1 perdida"
+   ],
+   "odds": [
+    "59%",
+    "ganaron el 33%; con las que quedaron en cero, el 67% (8 puntos más)"
+   ],
+   "average": [
+    "-0.83 USD",
+    "ganadas +10.00 USD · perdidas -12.50 USD en promedio"
+   ],
+   "line": "M33.0,67.5 L276.9,206.3 L500.4,95.3 L724.0,95.3",
+   "ticks": [
+    "-15",
+    "-10",
+    "-5",
+    "0",
+    "5",
+    "13 dic",
+    "14 dic",
+    "15 dic",
+    "-2.50 USD"
+   ],
+   "groups": [
+    [
+     "Pullback · M15",
+     "2",
+     "50%",
+     "62%",
+     "+10.00 USD",
+     "Pullback · M15: +10.00 USD"
+    ],
+    [
+     "RSI · H1",
+     "1",
+     "0%",
+     "52%",
+     "-12.50 USD",
+     "RSI · H1: -12.50 USD"
+    ]
+   ],
+   "groupsHint": "Clic en una fila para ver solo esa.",
+   "buckets": [
+    [
+     "50–59 %",
+     "2",
+     "0%",
+     "55%",
+     "-12.50 USD",
+     "50–59 %: -12.50 USD"
+    ],
+    [
+     "60–69 %",
+     "1",
+     "100%",
+     "66%",
+     "+10.00 USD",
+     "60–69 %: +10.00 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "15 dic, 14:05",
+     "Pullback · M15",
+     "58%",
+     "0.00 USD",
+     "-2.50 USD"
+    ],
+    [
+     "14 dic, 16:05",
+     "Pullback · M15",
+     "66%",
+     "+10.00 USD",
+     "-2.50 USD"
+    ],
+    [
+     "13 dic, 18:05",
+     "RSI · H1",
+     "52%",
+     "-12.50 USD",
+     "-12.50 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Pullback · RSI · Ruptura: 3 operaciones cerradas. El resultado es el real de MetaTrader, con comisión y swap. Horas de Ciudad de México. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "pullback=Pullback",
+     "rsi=RSI"
+    ],
+    "value": ""
+   },
+   "tf": {
+    "options": [
+     "=Todas",
+     "M15=M15",
+     "H1=H1"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": ""
+   },
+   "result": [
+    "-2.50 USD",
+    "en 3 operaciones cerradas · 2 abiertas ahora (+0.45 USD sin cerrar)"
+   ],
+   "success": [
+    "33%",
+    "1 ganada · 1 en cero · 1 perdida"
+   ],
+   "odds": [
+    "59%",
+    "ganaron el 33%; con las que quedaron en cero, el 67% (8 puntos más)"
+   ],
+   "average": [
+    "-0.83 USD",
+    "ganadas +10.00 USD · perdidas -12.50 USD en promedio"
+   ],
+   "line": "M33.0,67.5 L276.9,206.3 L500.4,95.3 L724.0,95.3",
+   "ticks": [
+    "-15",
+    "-10",
+    "-5",
+    "0",
+    "5",
+    "13 dic",
+    "14 dic",
+    "15 dic",
+    "-2.50 USD"
+   ],
+   "groups": [
+    [
+     "Pullback · M15",
+     "2",
+     "50%",
+     "62%",
+     "+10.00 USD",
+     "Pullback · M15: +10.00 USD"
+    ],
+    [
+     "RSI · H1",
+     "1",
+     "0%",
+     "52%",
+     "-12.50 USD",
+     "RSI · H1: -12.50 USD"
+    ]
+   ],
+   "groupsHint": "Clic en una fila para ver solo esa.",
+   "buckets": [
+    [
+     "50–59 %",
+     "2",
+     "0%",
+     "55%",
+     "-12.50 USD",
+     "50–59 %: -12.50 USD"
+    ],
+    [
+     "60–69 %",
+     "1",
+     "100%",
+     "66%",
+     "+10.00 USD",
+     "60–69 %: +10.00 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "15 dic, 06:05",
+     "Pullback · M15",
+     "58%",
+     "0.00 USD",
+     "-2.50 USD"
+    ],
+    [
+     "14 dic, 08:05",
+     "Pullback · M15",
+     "66%",
+     "+10.00 USD",
+     "-2.50 USD"
+    ],
+    [
+     "13 dic, 10:05",
+     "RSI · H1",
+     "52%",
+     "-12.50 USD",
+     "-12.50 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Pullback · RSI · Ruptura: 2 operaciones cerradas con estos filtros (3 en total). El resultado es el real de MetaTrader, con comisión y swap. Horas del servidor de Vantage. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "pullback=Pullback",
+     "rsi=RSI"
+    ],
+    "value": "pullback"
+   },
+   "tf": {
+    "options": [
+     "=Todas",
+     "M15=M15"
+    ],
+    "value": "M15"
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": ""
+   },
+   "result": [
+    "+10.00 USD",
+    "en 2 operaciones cerradas · 2 abiertas ahora (+0.45 USD sin cerrar)"
+   ],
+   "success": [
+    "50%",
+    "1 ganada · 1 en cero · 0 perdidas"
+   ],
+   "odds": [
+    "62%",
+    "ganaron el 50%; con las que quedaron en cero, el 100% (38 puntos más)"
+   ],
+   "average": [
+    "+5.00 USD",
+    "ganadas +10.00 USD en promedio"
+   ],
+   "line": "M47.0,197.0 L151.2,49.0 L724.0,49.0",
+   "ticks": [
+    "-2.50",
+    "0",
+    "2.50",
+    "5",
+    "7.50",
+    "10",
+    "12.50",
+    "14 dic, 18:00",
+    "15 dic, 00:00",
+    "15 dic, 06:00",
+    "15 dic, 12:00",
+    "+10.00 USD"
+   ],
+   "groups": [
+    [
+     "Pullback · M15",
+     "2",
+     "50%",
+     "62%",
+     "+10.00 USD",
+     "Pullback · M15: +10.00 USD"
+    ]
+   ],
+   "groupsHint": "Clic en la fila otra vez para ver todas.",
+   "buckets": [
+    [
+     "50–59 %",
+     "1",
+     "0%",
+     "58%",
+     "0.00 USD",
+     "50–59 %: 0.00 USD"
+    ],
+    [
+     "60–69 %",
+     "1",
+     "100%",
+     "66%",
+     "+10.00 USD",
+     "60–69 %: +10.00 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "15 dic, 14:05",
+     "Pullback · M15",
+     "58%",
+     "0.00 USD",
+     "+10.00 USD"
+    ],
+    [
+     "14 dic, 16:05",
+     "Pullback · M15",
+     "66%",
+     "+10.00 USD",
+     "+10.00 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Pullback · RSI · Ruptura: 1 operación cerrada de los últimos 7 días con estos filtros (3 en total). El resultado es el real de MetaTrader, con comisión y swap. Horas del servidor de Vantage. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "pullback=Pullback",
+     "rsi=RSI"
+    ],
+    "value": ""
+   },
+   "tf": {
+    "options": [
+     "=Todas",
+     "M15=M15",
+     "H1=H1"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": "min60"
+   },
+   "result": [
+    "+10.00 USD",
+    "en 1 operación cerrada · 1 abierta ahora (+1.25 USD sin cerrar)"
+   ],
+   "success": [
+    "100%",
+    "1 ganada · 0 perdidas"
+   ],
+   "odds": [
+    "66%",
+    "ganaron el 100% (34 puntos más)"
+   ],
+   "average": [
+    "+10.00 USD",
+    "ganadas +10.00 USD en promedio"
+   ],
+   "line": "M47.0,197.0 L724.0,49.0",
+   "ticks": [
+    "-2.50",
+    "0",
+    "2.50",
+    "5",
+    "7.50",
+    "10",
+    "12.50",
+    "14 dic, 13:00",
+    "14 dic, 14:00",
+    "14 dic, 15:00",
+    "14 dic, 16:00",
+    "+10.00 USD"
+   ],
+   "groups": [
+    [
+     "Pullback · M15",
+     "1",
+     "100%",
+     "66%",
+     "+10.00 USD",
+     "Pullback · M15: +10.00 USD"
+    ]
+   ],
+   "groupsHint": "Clic en una fila para ver solo esa.",
+   "buckets": [
+    [
+     "60–69 %",
+     "1",
+     "100%",
+     "66%",
+     "+10.00 USD",
+     "60–69 %: +10.00 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "14 dic, 16:05",
+     "Pullback · M15",
+     "66%",
+     "+10.00 USD",
+     "+10.00 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Pullback · RSI · Ruptura: 2 operaciones cerradas con estos filtros (3 en total). El resultado es el real de MetaTrader, con comisión y swap. Horas del servidor de Vantage. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "pullback=Pullback",
+     "rsi=RSI"
+    ],
+    "value": ""
+   },
+   "tf": {
+    "options": [
+     "=Todas",
+     "M15=M15",
+     "H1=H1"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": "r50"
+   },
+   "result": [
+    "-12.50 USD",
+    "en 2 operaciones cerradas · 1 abierta ahora (-0.80 USD sin cerrar)"
+   ],
+   "success": [
+    "0%",
+    "0 ganadas · 1 en cero · 1 perdida"
+   ],
+   "odds": [
+    "55%",
+    "ganaron el 0%; con las que quedaron en cero, el 50% (5 puntos menos)"
+   ],
+   "average": [
+    "-6.25 USD",
+    "perdidas -12.50 USD en promedio"
+   ],
+   "line": "M33.0,67.5 L276.9,206.3 L724.0,206.3",
+   "ticks": [
+    "-15",
+    "-10",
+    "-5",
+    "0",
+    "5",
+    "13 dic",
+    "14 dic",
+    "15 dic",
+    "-12.50 USD"
+   ],
+   "groups": [
+    [
+     "Pullback · M15",
+     "1",
+     "0%",
+     "58%",
+     "0.00 USD",
+     "Pullback · M15: 0.00 USD"
+    ],
+    [
+     "RSI · H1",
+     "1",
+     "0%",
+     "52%",
+     "-12.50 USD",
+     "RSI · H1: -12.50 USD"
+    ]
+   ],
+   "groupsHint": "Clic en una fila para ver solo esa.",
+   "buckets": [
+    [
+     "50–59 %",
+     "2",
+     "0%",
+     "55%",
+     "-12.50 USD",
+     "50–59 %: -12.50 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "15 dic, 14:05",
+     "Pullback · M15",
+     "58%",
+     "0.00 USD",
+     "-12.50 USD"
+    ],
+    [
+     "13 dic, 18:05",
+     "RSI · H1",
+     "52%",
+     "-12.50 USD",
+     "-12.50 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Ninguna operación cerrada con estos filtros.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "pullback=Pullback",
+     "rsi=RSI"
+    ],
+    "value": ""
+   },
+   "tf": {
+    "options": [
+     "=Todas",
+     "M15=M15",
+     "H1=H1"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": "none"
+   }
+  },
+  {
+   "note": "Pullback · RSI · Ruptura: 3 operaciones cerradas. El resultado es el real de MetaTrader, con comisión y swap. Horas del servidor de Vantage. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "pullback=Pullback",
+     "rsi=RSI"
+    ],
+    "value": ""
+   },
+   "tf": {
+    "options": [
+     "=Todas",
+     "M15=M15",
+     "H1=H1"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": ""
+   },
+   "result": [
+    "-2.50 USD",
+    "en 3 operaciones cerradas · 2 abiertas ahora (+0.45 USD sin cerrar)"
+   ],
+   "success": [
+    "33%",
+    "1 ganada · 1 en cero · 1 perdida"
+   ],
+   "odds": [
+    "59%",
+    "ganaron el 33%; con las que quedaron en cero, el 67% (8 puntos más)"
+   ],
+   "average": [
+    "-0.83 USD",
+    "ganadas +10.00 USD · perdidas -12.50 USD en promedio"
+   ],
+   "line": "M33.0,67.5 L276.9,206.3 L500.4,95.3 L724.0,95.3",
+   "ticks": [
+    "-15",
+    "-10",
+    "-5",
+    "0",
+    "5",
+    "13 dic",
+    "14 dic",
+    "15 dic",
+    "-2.50 USD"
+   ],
+   "groups": [
+    [
+     "Pullback · M15",
+     "2",
+     "50%",
+     "62%",
+     "+10.00 USD",
+     "Pullback · M15: +10.00 USD"
+    ],
+    [
+     "RSI · H1",
+     "1",
+     "0%",
+     "52%",
+     "-12.50 USD",
+     "RSI · H1: -12.50 USD"
+    ]
+   ],
+   "groupsHint": "Clic en una fila para ver solo esa.",
+   "buckets": [
+    [
+     "50–59 %",
+     "2",
+     "0%",
+     "55%",
+     "-12.50 USD",
+     "50–59 %: -12.50 USD"
+    ],
+    [
+     "60–69 %",
+     "1",
+     "100%",
+     "66%",
+     "+10.00 USD",
+     "60–69 %: +10.00 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "15 dic, 14:05",
+     "Pullback · M15",
+     "58%",
+     "0.00 USD",
+     "-2.50 USD"
+    ],
+    [
+     "14 dic, 16:05",
+     "Pullback · M15",
+     "66%",
+     "+10.00 USD",
+     "-2.50 USD"
+    ],
+    [
+     "13 dic, 18:05",
+     "RSI · H1",
+     "52%",
+     "-12.50 USD",
+     "-12.50 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Order Blocks + FVG: 2 operaciones cerradas. El resultado es el real de MetaTrader, con comisión y swap. Horas del servidor de Vantage. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "fvg=FVG",
+     "ob=Order Block"
+    ],
+    "value": ""
+   },
+   "tf": {
+    "options": [
+     "=Todas",
+     "H1>M15=H1 → M15",
+     "H4>M30=H4 → M30"
+    ],
+    "value": ""
+   },
+   "symbol": null,
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": ""
+   },
+   "result": [
+    "+10.00 USD",
+    "en 2 operaciones cerradas"
+   ],
+   "success": [
+    "50%",
+    "1 ganada · 1 perdida"
+   ],
+   "odds": [
+    "70%",
+    "ganaron el 50% (20 puntos menos)"
+   ],
+   "average": [
+    "+5.00 USD",
+    "ganadas +20.00 USD · perdidas -10.00 USD en promedio"
+   ],
+   "line": "M33.0,123.0 L121.3,197.0 L724.0,49.0",
+   "ticks": [
+    "-15",
+    "-10",
+    "-5",
+    "0",
+    "5",
+    "10",
+    "15",
+    "9 dic",
+    "11 dic",
+    "13 dic",
+    "15 dic",
+    "+10.00 USD"
+   ],
+   "groups": [
+    [
+     "Order Block · H1 → M15",
+     "1",
+     "100%",
+     "91%",
+     "+20.00 USD",
+     "Order Block · H1 → M15: +20.00 USD"
+    ],
+    [
+     "FVG · H4 → M30",
+     "1",
+     "0%",
+     "49%",
+     "-10.00 USD",
+     "FVG · H4 → M30: -10.00 USD"
+    ]
+   ],
+   "groupsHint": "Clic en una fila para ver solo esa.",
+   "buckets": [
+    [
+     "Menos de 50 %",
+     "1",
+     "0%",
+     "49%",
+     "-10.00 USD",
+     "Menos de 50 %: -10.00 USD"
+    ],
+    [
+     "90 % o más",
+     "1",
+     "100%",
+     "91%",
+     "+20.00 USD",
+     "90 % o más: +20.00 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "15 dic, 14:05",
+     "Order Block · H1 → M15",
+     "91%",
+     "+20.00 USD",
+     "+10.00 USD"
+    ],
+    [
+     "08 dic, 18:06",
+     "FVG · H4 → M30",
+     "49%",
+     "-10.00 USD",
+     "-10.00 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Order Blocks + FVG: 1 operación cerrada de las últimas 24 horas con estos filtros (2 en total). El resultado es el real de MetaTrader, con comisión y swap. Horas del servidor de Vantage. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todas",
+     "fvg=FVG",
+     "ob=Order Block"
+    ],
+    "value": "ob"
+   },
+   "tf": null,
+   "symbol": null,
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": ""
+   },
+   "result": [
+    "+20.00 USD",
+    "en 1 operación cerrada"
+   ],
+   "success": [
+    "100%",
+    "1 ganada · 0 perdidas"
+   ],
+   "odds": [
+    "91%",
+    "ganaron el 100% (9 puntos más)"
+   ],
+   "average": [
+    "+20.00 USD",
+    "ganadas +20.00 USD en promedio"
+   ],
+   "line": "M26.0,197.0 L724.0,49.0",
+   "ticks": [
+    "-5",
+    "0",
+    "5",
+    "10",
+    "15",
+    "20",
+    "25",
+    "15 dic, 14:00",
+    "+20.00 USD"
+   ],
+   "groups": [
+    [
+     "Order Block · H1 → M15",
+     "1",
+     "100%",
+     "91%",
+     "+20.00 USD",
+     "Order Block · H1 → M15: +20.00 USD"
+    ]
+   ],
+   "groupsHint": "Clic en una fila para ver solo esa.",
+   "buckets": [
+    [
+     "90 % o más",
+     "1",
+     "100%",
+     "91%",
+     "+20.00 USD",
+     "90 % o más: +20.00 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "15 dic, 14:05",
+     "Order Block · H1 → M15",
+     "91%",
+     "+20.00 USD",
+     "+20.00 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Telegram · FX Kings: 2 operaciones cerradas. El resultado es el real de MetaTrader, con comisión y swap. Horas del servidor de Vantage. Se actualiza cada 10 s.",
+   "strategy": {
+    "options": [
+     "=Todos",
+     "londres=FX KINGS - LONDRES",
+     "pulse=FX KINGS - PULSE"
+    ],
+    "value": ""
+   },
+   "tf": null,
+   "symbol": null,
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": ""
+   },
+   "result": [
+    "+2.20 USD",
+    "en 2 operaciones cerradas"
+   ],
+   "success": [
+    "50%",
+    "1 ganada · 1 perdida"
+   ],
+   "odds": [
+    "64%",
+    "en 1 de 2; ganaron el 100% (36 puntos más)"
+   ],
+   "average": [
+    "+1.10 USD",
+    "ganadas +23.20 USD · perdidas -21.00 USD en promedio"
+   ],
+   "line": "M33.0,67.5 L149.8,184.1 L724.0,55.3",
+   "ticks": [
+    "-30",
+    "-20",
+    "-10",
+    "0",
+    "10",
+    "10 dic",
+    "+2.20 USD"
+   ],
+   "groups": [
+    [
+     "FX KINGS - PULSE",
+     "1",
+     "100%",
+     "64%",
+     "+23.20 USD",
+     "FX KINGS - PULSE: +23.20 USD"
+    ],
+    [
+     "FX KINGS - LONDRES",
+     "1",
+     "0%",
+     "—",
+     "-21.00 USD",
+     "FX KINGS - LONDRES: -21.00 USD"
+    ]
+   ],
+   "groupsHint": "Clic en una fila para ver solo esa.",
+   "buckets": [
+    [
+     "60–69 %",
+     "1",
+     "100%",
+     "64%",
+     "+23.20 USD",
+     "60–69 %: +23.20 USD"
+    ],
+    [
+     "Sin probabilidad",
+     "1",
+     "0%",
+     "—",
+     "-21.00 USD",
+     "Sin probabilidad: -21.00 USD"
+    ]
+   ],
+   "trades": [
+    [
+     "15 dic, 14:05",
+     "FX KINGS - PULSE",
+     "64%",
+     "+23.20 USD",
+     "+2.20 USD"
+    ],
+    [
+     "05 dic, 18:05",
+     "FX KINGS - LONDRES",
+     "—",
+     "-21.00 USD",
+     "-21.00 USD"
+    ]
+   ]
+  },
+  {
+   "note": "Ninguna operación cerrada con estos filtros.",
+   "strategy": {
+    "options": [
+     "=Todos",
+     "londres=FX KINGS - LONDRES",
+     "pulse=FX KINGS - PULSE"
+    ],
+    "value": ""
+   },
+   "tf": null,
+   "symbol": null,
+   "probability": {
+    "options": [
+     "=Todas",
+     "min50=50 % o más",
+     "min60=60 % o más",
+     "min70=70 % o más",
+     "min80=80 % o más",
+     "min90=90 % o más",
+     "r0=Menos de 50 %",
+     "r50=50–59 %",
+     "r60=60–69 %",
+     "r70=70–79 %",
+     "r80=80–89 %",
+     "r90=90 % o más",
+     "none=Sin probabilidad"
+    ],
+    "value": "none"
+   }
+  }
+ ],
+ "fibonacci": [
+  {
+   "note": "XAUUSD · M15. No es un agente: ninguno opera con Fibonacci. Es para ver cómo podría usarse; el impulso es el mismo que dibuja el botón «Fibo» de la gráfica. Se actualiza cada 10 s.",
+   "now": "Impulso alcista en M15: de A (2300.00, 13 dic, 18:05) a B (2340.00, 14 dic, 18:05), 40.00 (9.5 ATR). El último cierre está en el 30 % del retroceso.",
+   "how": [
+    "Retroceso para entrar. Tras un impulso, el precio suele corregir antes de seguir. Los retrocesos de 38.2, 50 y 61.8 % son donde muchos traders esperan que acabe la corrección: ahí se podría poner una orden limitada a favor del impulso (una compra si es alcista, una venta si es bajista), con el SL en A (100 %): si el precio pasa de A, el impulso ya no vale. Así se mide en el estudio de abajo.",
+    "Extensión para salir. Si el precio supera B, la extensión de 127.2 % y la de 161.8 % son objetivos para los TP. B (0 %) es el más cercano: sirve para un primer TP o para subir el SL a la entrada.",
+    "Con el impulso de ahora: una compra limitada en el 61.8 % (2315.28) con el SL en A (2300.00) arriesgaría 15.28 (3.6 ATR). Con el TP en B (2340.00) ganaría 1.6R; en 127.2 % (2350.88), 2.3R, y en 161.8 % (2364.72), 3.2R.",
+    "Mejor con algo más. Un nivel de Fibonacci que coincide con un soporte o una resistencia (el botón «S/R» de la gráfica), un Order Block o un FVG pesa más que uno solo.",
+    "Mira el historial (abajo). Entrar más hondo acierta menos, pero gana más cuando acierta: lo que cuenta es el R medio después del spread, no solo el % de aciertos."
+   ],
+   "studyNote": "XAUUSD M15: 20.000 velas (18 feb 2026 – 15 dic 2026), 1234 impulsos con alguna entrada. Vela a vela, sin mirar el futuro: con el impulso de cada momento, una orden limitada la primera vez que el precio toca el nivel, SL en A (100 %) y cada TP por separado, con el spread de cada vela. Si una vela toca el SL y el TP, cuenta el SL. Lo que sigue abierto tras 1000 velas se cierra a mercado. «% · R»: cuántas llegaron al TP y lo ganado por operación, en R (lo arriesgado).",
+   "study": [
+    [
+     "38.2 %",
+     "812",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 0.6R.",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.1R.",
+     "—"
+    ],
+    [
+     "45 % · control | No es de Fibonacci: está para comparar",
+     "1045",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 0.8R.",
+     "—",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.9R."
+    ],
+    [
+     "61.8 %",
+     "12",
+     "—",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 2.3R.",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 3.2R."
+    ]
+   ],
+   "conclusion": "La mejor: entrar en el 38.2 % con el TP en B, +0.12R por operación en 812 entradas. Con 18 combinaciones, alguna sale bien por suerte: fíjate en si se repite en M15, M30 y H1. Los niveles de 45 y 70 % no son de Fibonacci: están para comparar. Si dan lo mismo que los de Fibonacci, en el oro esos niveles no tienen nada especial. Es el pasado: no asegura lo que vendrá."
+  },
+  {
+   "note": "XAUUSD · M15. No es un agente: ninguno opera con Fibonacci. Es para ver cómo podría usarse; el impulso es el mismo que dibuja el botón «Fibo» de la gráfica. Se actualiza cada 10 s.",
+   "now": "Impulso bajista en M15: de A (2340.00, 13 dic, 18:05) a B (2300.00, 14 dic, 18:05), 40.00 (9.5 ATR). El último cierre está en el 65 % del retroceso. B aún no está confirmado: si el precio sigue bajando, B se mueve con él.",
+   "how": [
+    "Retroceso para entrar. Tras un impulso, el precio suele corregir antes de seguir. Los retrocesos de 38.2, 50 y 61.8 % son donde muchos traders esperan que acabe la corrección: ahí se podría poner una orden limitada a favor del impulso (una compra si es alcista, una venta si es bajista), con el SL en A (100 %): si el precio pasa de A, el impulso ya no vale. Así se mide en el estudio de abajo.",
+    "Extensión para salir. Si el precio supera B, la extensión de 127.2 % y la de 161.8 % son objetivos para los TP. B (0 %) es el más cercano: sirve para un primer TP o para subir el SL a la entrada.",
+    "Con el impulso de ahora: una venta limitada en el 78.6 % (2331.44) con el SL en A (2340.00) arriesgaría 8.56 (2.0 ATR). Con el TP en B (2300.00) ganaría 3.7R; en 127.2 % (2289.12), 4.9R, y en 161.8 % (2275.28), 6.6R.",
+    "Mejor con algo más. Un nivel de Fibonacci que coincide con un soporte o una resistencia (el botón «S/R» de la gráfica), un Order Block o un FVG pesa más que uno solo.",
+    "Mira el historial (abajo). Entrar más hondo acierta menos, pero gana más cuando acierta: lo que cuenta es el R medio después del spread, no solo el % de aciertos."
+   ],
+   "studyNote": "XAUUSD M15: 20.000 velas (18 feb 2026 – 15 dic 2026), 1234 impulsos con alguna entrada. Vela a vela, sin mirar el futuro: con el impulso de cada momento, una orden limitada la primera vez que el precio toca el nivel, SL en A (100 %) y cada TP por separado, con el spread de cada vela. Si una vela toca el SL y el TP, cuenta el SL. Lo que sigue abierto tras 1000 velas se cierra a mercado. «% · R»: cuántas llegaron al TP y lo ganado por operación, en R (lo arriesgado).",
+   "study": [
+    [
+     "38.2 %",
+     "812",
+     "41% · −0.20R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 0.6R.",
+     "41% · −0.01R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.1R.",
+     "41% · −0.20R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.6R."
+    ],
+    [
+     "45 % · control | No es de Fibonacci: está para comparar",
+     "1045",
+     "41% · −0.01R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 0.8R.",
+     "41% · −0.20R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.3R.",
+     "41% · −0.01R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.9R."
+    ],
+    [
+     "61.8 %",
+     "12",
+     "41% · −0.20R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.6R.",
+     "41% · −0.01R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 2.3R.",
+     "41% · −0.20R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 3.2R."
+    ]
+   ],
+   "conclusion": "La mejor: entrar en el 38.2 % con el TP en 127.2 %, −0.01R por operación en 812 entradas. Ninguna combinación gana después del spread: en este historial, Fibonacci solo no basta. Con 18 combinaciones, alguna sale bien por suerte: fíjate en si se repite en M15, M30 y H1. Los niveles de 45 y 70 % no son de Fibonacci: están para comparar. Si dan lo mismo que los de Fibonacci, en el oro esos niveles no tienen nada especial. Es el pasado: no asegura lo que vendrá."
+  },
+  {
+   "note": "XAUUSD · M15. No es un agente: ninguno opera con Fibonacci. Es para ver cómo podría usarse; el impulso es el mismo que dibuja el botón «Fibo» de la gráfica. Se actualiza cada 10 s.",
+   "now": "Impulso alcista en M15: de A (2300.00, 13 dic, 18:05) a B (2340.00, 14 dic, 18:05), 40.00. El último cierre está en el 90 % del retroceso.",
+   "how": [
+    "Retroceso para entrar. Tras un impulso, el precio suele corregir antes de seguir. Los retrocesos de 38.2, 50 y 61.8 % son donde muchos traders esperan que acabe la corrección: ahí se podría poner una orden limitada a favor del impulso (una compra si es alcista, una venta si es bajista), con el SL en A (100 %): si el precio pasa de A, el impulso ya no vale. Así se mide en el estudio de abajo.",
+    "Extensión para salir. Si el precio supera B, la extensión de 127.2 % y la de 161.8 % son objetivos para los TP. B (0 %) es el más cercano: sirve para un primer TP o para subir el SL a la entrada.",
+    "Con el impulso de ahora: el precio ya pasó del 78.6 %: este impulso está casi roto; mejor esperar al siguiente.",
+    "Mejor con algo más. Un nivel de Fibonacci que coincide con un soporte o una resistencia (el botón «S/R» de la gráfica), un Order Block o un FVG pesa más que uno solo.",
+    "Mira el historial (abajo). Entrar más hondo acierta menos, pero gana más cuando acierta: lo que cuenta es el R medio después del spread, no solo el % de aciertos."
+   ],
+   "studyNote": "Se calcula con el backtest (al arrancar el servidor y cada 3 h). Aún no está: vuelve en unos minutos.",
+   "study": [],
+   "conclusion": ""
+  },
+  {
+   "note": "XAUUSD · M15. No es un agente: ninguno opera con Fibonacci. Es para ver cómo podría usarse; el impulso es el mismo que dibuja el botón «Fibo» de la gráfica. Se actualiza cada 10 s.",
+   "now": "Impulso alcista en M15: de A (2300.00, 13 dic, 18:05) a B (2340.00, 14 dic, 18:05), 40.00 (9.5 ATR). El último cierre ya superó B: va por el 131 % de la extensión.",
+   "how": [
+    "Retroceso para entrar. Tras un impulso, el precio suele corregir antes de seguir. Los retrocesos de 38.2, 50 y 61.8 % son donde muchos traders esperan que acabe la corrección: ahí se podría poner una orden limitada a favor del impulso (una compra si es alcista, una venta si es bajista), con el SL en A (100 %): si el precio pasa de A, el impulso ya no vale. Así se mide en el estudio de abajo.",
+    "Extensión para salir. Si el precio supera B, la extensión de 127.2 % y la de 161.8 % son objetivos para los TP. B (0 %) es el más cercano: sirve para un primer TP o para subir el SL a la entrada.",
+    "Con el impulso de ahora: el precio ya superó B, así que el retroceso de este impulso ya no da entrada; la extensión marca hasta dónde podría llegar: 127.2 % en 2350.88 y 161.8 % en 2364.72.",
+    "Mejor con algo más. Un nivel de Fibonacci que coincide con un soporte o una resistencia (el botón «S/R» de la gráfica), un Order Block o un FVG pesa más que uno solo.",
+    "Mira el historial (abajo). Entrar más hondo acierta menos, pero gana más cuando acierta: lo que cuenta es el R medio después del spread, no solo el % de aciertos."
+   ],
+   "studyNote": "XAUUSD M15: 20.000 velas (18 feb 2026 – 15 dic 2026), 1234 impulsos con alguna entrada. Vela a vela, sin mirar el futuro: con el impulso de cada momento, una orden limitada la primera vez que el precio toca el nivel, SL en A (100 %) y cada TP por separado, con el spread de cada vela. Si una vela toca el SL y el TP, cuenta el SL. Lo que sigue abierto tras 1000 velas se cierra a mercado. «% · R»: cuántas llegaron al TP y lo ganado por operación, en R (lo arriesgado).",
+   "study": [
+    [
+     "38.2 %",
+     "812",
+     "—",
+     "—",
+     "—"
+    ],
+    [
+     "45 % · control | No es de Fibonacci: está para comparar",
+     "1045",
+     "—",
+     "—",
+     "—"
+    ],
+    [
+     "61.8 %",
+     "12",
+     "—",
+     "—",
+     "—"
+    ]
+   ],
+   "conclusion": "Con 18 combinaciones, alguna sale bien por suerte: fíjate en si se repite en M15, M30 y H1. Los niveles de 45 y 70 % no son de Fibonacci: están para comparar. Si dan lo mismo que los de Fibonacci, en el oro esos niveles no tienen nada especial. Es el pasado: no asegura lo que vendrá."
+  },
+  {
+   "note": "XAUUSD · M15. No es un agente: ninguno opera con Fibonacci. Es para ver cómo podría usarse; el impulso es el mismo que dibuja el botón «Fibo» de la gráfica. Se actualiza cada 10 s.",
+   "now": "Impulso alcista en M15: de A (2300.00, 13 dic, 18:05) a B (2340.00, 14 dic, 18:05), 40.00 (9.5 ATR). El último cierre pasó de A: el impulso ya no vale.",
+   "how": [
+    "Retroceso para entrar. Tras un impulso, el precio suele corregir antes de seguir. Los retrocesos de 38.2, 50 y 61.8 % son donde muchos traders esperan que acabe la corrección: ahí se podría poner una orden limitada a favor del impulso (una compra si es alcista, una venta si es bajista), con el SL en A (100 %): si el precio pasa de A, el impulso ya no vale. Así se mide en el estudio de abajo.",
+    "Extensión para salir. Si el precio supera B, la extensión de 127.2 % y la de 161.8 % son objetivos para los TP. B (0 %) es el más cercano: sirve para un primer TP o para subir el SL a la entrada.",
+    "Con el impulso de ahora: el precio ya pasó del 78.6 %: este impulso está casi roto; mejor esperar al siguiente.",
+    "Mejor con algo más. Un nivel de Fibonacci que coincide con un soporte o una resistencia (el botón «S/R» de la gráfica), un Order Block o un FVG pesa más que uno solo.",
+    "Mira el historial (abajo). Entrar más hondo acierta menos, pero gana más cuando acierta: lo que cuenta es el R medio después del spread, no solo el % de aciertos."
+   ],
+   "studyNote": "XAUUSD M15: 20.000 velas (18 feb 2026 – 15 dic 2026), 1234 impulsos con alguna entrada. Vela a vela, sin mirar el futuro: con el impulso de cada momento, una orden limitada la primera vez que el precio toca el nivel, SL en A (100 %) y cada TP por separado, con el spread de cada vela. Si una vela toca el SL y el TP, cuenta el SL. Lo que sigue abierto tras 1000 velas se cierra a mercado. «% · R»: cuántas llegaron al TP y lo ganado por operación, en R (lo arriesgado).",
+   "study": [
+    [
+     "38.2 %",
+     "812",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 0.6R.",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.1R.",
+     "—"
+    ],
+    [
+     "45 % · control | No es de Fibonacci: está para comparar",
+     "1045",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 0.8R.",
+     "—",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.9R."
+    ],
+    [
+     "61.8 %",
+     "12",
+     "—",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 2.3R.",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 3.2R."
+    ]
+   ],
+   "conclusion": "La mejor: entrar en el 38.2 % con el TP en B, +0.12R por operación en 812 entradas. Con 18 combinaciones, alguna sale bien por suerte: fíjate en si se repite en M15, M30 y H1. Los niveles de 45 y 70 % no son de Fibonacci: están para comparar. Si dan lo mismo que los de Fibonacci, en el oro esos niveles no tienen nada especial. Es el pasado: no asegura lo que vendrá."
+  },
+  {
+   "note": "XAUUSD · M15. No es un agente: ninguno opera con Fibonacci. Es para ver cómo podría usarse; el impulso es el mismo que dibuja el botón «Fibo» de la gráfica. Se actualiza cada 10 s.",
+   "now": "Aún no hay ningún impulso en M15: hacen falta más velas cerradas.",
+   "how": [
+    "Retroceso para entrar. Tras un impulso, el precio suele corregir antes de seguir. Los retrocesos de 38.2, 50 y 61.8 % son donde muchos traders esperan que acabe la corrección: ahí se podría poner una orden limitada a favor del impulso (una compra si es alcista, una venta si es bajista), con el SL en A (100 %): si el precio pasa de A, el impulso ya no vale. Así se mide en el estudio de abajo.",
+    "Extensión para salir. Si el precio supera B, la extensión de 127.2 % y la de 161.8 % son objetivos para los TP. B (0 %) es el más cercano: sirve para un primer TP o para subir el SL a la entrada.",
+    "Con el impulso de ahora: aún no hay ninguno.",
+    "Mejor con algo más. Un nivel de Fibonacci que coincide con un soporte o una resistencia (el botón «S/R» de la gráfica), un Order Block o un FVG pesa más que uno solo.",
+    "Mira el historial (abajo). Entrar más hondo acierta menos, pero gana más cuando acierta: lo que cuenta es el R medio después del spread, no solo el % de aciertos."
+   ],
+   "studyNote": "XAUUSD M15: 20.000 velas (18 feb 2026 – 15 dic 2026), 1234 impulsos con alguna entrada. Vela a vela, sin mirar el futuro: con el impulso de cada momento, una orden limitada la primera vez que el precio toca el nivel, SL en A (100 %) y cada TP por separado, con el spread de cada vela. Si una vela toca el SL y el TP, cuenta el SL. Lo que sigue abierto tras 1000 velas se cierra a mercado. «% · R»: cuántas llegaron al TP y lo ganado por operación, en R (lo arriesgado).",
+   "study": [
+    [
+     "38.2 %",
+     "812",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 0.6R.",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.1R.",
+     "—"
+    ],
+    [
+     "45 % · control | No es de Fibonacci: está para comparar",
+     "1045",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 0.8R.",
+     "—",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 1.9R."
+    ],
+    [
+     "61.8 %",
+     "12",
+     "—",
+     "41% · +0.12R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 2.3R.",
+     "41% · −0.05R | Llegaron al TP el 41%. Para no perder (sin el spread) haría falta el 38%: el TP está a 3.2R."
+    ]
+   ],
+   "conclusion": "La mejor: entrar en el 38.2 % con el TP en B, +0.12R por operación en 812 entradas. Con 18 combinaciones, alguna sale bien por suerte: fíjate en si se repite en M15, M30 y H1. Los niveles de 45 y 70 % no son de Fibonacci: están para comparar. Si dan lo mismo que los de Fibonacci, en el oro esos niveles no tienen nada especial. Es el pasado: no asegura lo que vendrá."
+  }
+ ]
+}

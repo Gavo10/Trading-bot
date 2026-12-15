@@ -1,0 +1,128 @@
+.analysis-view { padding: 16px 24px 24px; }
+.analysis-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 18px; }
+.analysis-agents { display: flex; flex-wrap: wrap; gap: 6px; }
+.analysis-agents button {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.analysis-agents button:hover { border-color: var(--axis); color: var(--text-primary); }
+.analysis-agents button[aria-pressed="true"] { border-color: var(--button-active); background: var(--button-active); color: var(--button-active-text); }
+.analysis-body { display: flex; flex-direction: column; gap: 18px; }
+.analysis-figures { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 12px; }
+.analysis-figures > * { border: 1px solid var(--border); border-radius: 8px; }
+.analysis-hero { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; }
+.analysis-hero-value { font-size: 44px; font-weight: 600; line-height: 1.1; }
+.analysis-block h3, .analysis-trades summary { margin: 0 0 8px; color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+/* El dibujo no cuenta para el ancho de la página: al girar el celular, uno viejo más ancho la haría alejarse. */
+.analysis-chart { position: relative; height: 260px; overflow: hidden; border-radius: 6px; }
+.analysis-chart svg { position: absolute; inset: 0; display: block; }
+.analysis-chart .grid { stroke: var(--grid); stroke-width: 1; }
+.analysis-chart .baseline { stroke: var(--axis); stroke-width: 1; }
+.analysis-chart .tick { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.analysis-chart .tick.y { text-anchor: end; }
+.analysis-chart .tick.x { text-anchor: middle; }
+.analysis-chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.analysis-chart .line.gain { stroke: var(--up); }
+.analysis-chart .line.loss { stroke: var(--down); }
+.analysis-chart .wash.gain { fill: var(--up); opacity: 0.1; }
+.analysis-chart .wash.loss { fill: var(--down); opacity: 0.1; }
+.analysis-chart .dot { stroke: var(--surface-1); stroke-width: 2; }
+.analysis-chart .dot.gain { fill: var(--up); }
+.analysis-chart .dot.loss { fill: var(--down); }
+.analysis-chart .end-label { fill: var(--text-primary); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.analysis-chart .cross-line { stroke: var(--axis); stroke-width: 1; }
+.analysis-chart .hit { fill: transparent; cursor: crosshair; }
+.chart-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chart-tip strong { color: var(--text-primary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.analysis-tables { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; align-items: start; }
+/* Tabla más ancha que su columna: se desplaza dentro. «relative» para que recorte también los textos ocultos
+   (.visually-hidden, con posición absoluta), que si no ensanchan la página en el celular. */
+.analysis-tables > .analysis-block { position: relative; min-width: 0; overflow-x: auto; }
+.analysis-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.analysis-table th {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.analysis-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.analysis-table .num { text-align: right; }
+.analysis-table td.gain, .analysis-table td.loss { font-weight: 600; }
+.analysis-table tr.pick { cursor: pointer; }
+.analysis-table tr.pick:hover td, .analysis-table tr.picked td { background: var(--hover); }
+.analysis-table tr.picked .pick-button { font-weight: 600; }
+.pick-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.analysis-table .bar-col { width: 32%; min-width: 110px; }
+.dbar { position: relative; height: 8px; }
+.dbar::before { content: ""; position: absolute; top: -3px; bottom: -3px; left: 50%; width: 1px; background: var(--axis); }
+.dbar-fill { position: absolute; top: 0; height: 8px; }
+.dbar-fill.gain { left: calc(50% + 1px); border-radius: 0 4px 4px 0; background: var(--up); }
+.dbar-fill.loss { right: 50%; border-radius: 4px 0 0 4px; background: var(--down); }
+.analysis-trades summary { cursor: pointer; }
+.analysis-trades-scroll { max-height: 420px; overflow: auto; }
+
+@media (max-width: 1100px) {
+  .analysis-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analysis-tables { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .analysis-view { padding: 12px; }
+  .analysis-card { padding: 12px; }
+  .analysis-figures { grid-template-columns: minmax(0, 1fr); }
+  .analysis-hero-value { font-size: 36px; }
+  .analysis-chart { height: 220px; }
+}
+
+/* Fibonacci: no es un agente, así que su botón va aparte */
+.analysis-agents .analysis-tool { margin-left: 10px; }
+.fib-view { display: flex; flex-direction: column; gap: 18px; }
+.fib-toolbar .kpi-sub { flex: 1 1 320px; }
+.fib-top { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+.fib-chart { position: relative; height: 320px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.fib-text { margin: 8px 0 0; color: var(--text-primary); font-size: 13px; line-height: 1.5; }
+.fib-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.fib-list b { font-weight: 600; }
+.fib-table-scroll { position: relative; overflow-x: auto; }
+.fib-table tr.control td { color: var(--text-secondary); }
+.fib-table td span.gain, .fib-table td span.loss { font-weight: 600; }
+@media (max-width: 1100px) {
+  .fib-top { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .fib-chart { height: 260px; }
+  .analysis-agents .analysis-tool { margin-left: 0; }
+}

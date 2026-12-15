@@ -8,7 +8,8 @@ import {
   selectChart,
   socketClosed,
 } from "@/shared/live/state";
-import { account, history, loadedState, openSignal, signal, update } from "./builders";
+import { account, history, openSignal, signal, update } from "./builders";
+import { loadedState } from "./liveState";
 
 const bar = { time: 1_797_356_700, open: 1, high: 1, low: 1, close: 1 };
 
