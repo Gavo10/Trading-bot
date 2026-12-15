@@ -159,7 +159,7 @@ def test_an_unexpected_error_is_explained_too(tmp_path: Path) -> None:
         page.broker.replies = [Reply(RuntimeError("algo interno"))]
         answer = await client.post(ACCEPT)
         assert answer.status_code == 500
-        assert "comprueba en MetaTrader" in answer.json()["detail"]
+        assert "comprueba si entró" in answer.json()["detail"]
         assert "interno" not in answer.text
 
     run(tmp_path, scenario)

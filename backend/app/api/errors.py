@@ -23,7 +23,7 @@ STATUS_CODES: dict[type[Exception], int] = {
 }
 
 UNEXPECTED = (
-    "Error inesperado. Si estabas enviando una orden, comprueba en MetaTrader si entró antes de repetirla. "
+    "Error inesperado. Si estabas enviando una orden, comprueba si entró antes de repetirla. "
     "El detalle está en la ventana del programa."
 )
 
