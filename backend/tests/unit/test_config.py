@@ -112,3 +112,9 @@ def test_example_file_matches_settings_and_defaults(monkeypatch: pytest.MonkeyPa
 
     assert names == {name.upper() for name in Settings.model_fields}
     assert Settings() == defaults
+
+
+def test_allowed_hosts_are_separated_by_commas(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert Settings().allowed_hosts == ()
+    monkeypatch.setenv("ALLOWED_HOSTS", "192.168.1.20, mi-pc")
+    assert Settings().allowed_hosts == ("192.168.1.20", "mi-pc")

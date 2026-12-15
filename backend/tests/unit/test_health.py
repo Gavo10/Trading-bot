@@ -1,8 +1,8 @@
 import pytest
-from httpx import ASGITransport, AsyncClient
 
-from app.core.config import Settings, TradingMode, get_settings
+from app.core.config import Settings, TradingMode
 from app.main import create_app
+from tests.fakes.web import browser
 
 pytestmark = pytest.mark.anyio
 
@@ -13,9 +13,7 @@ def anyio_backend() -> str:
 
 
 async def get_health(settings: Settings) -> tuple[int, object]:
-    app = create_app()
-    app.dependency_overrides[get_settings] = lambda: settings
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://127.0.0.1:8010") as client:
+    async with browser(create_app(settings)) as client:
         response = await client.get("/api/health")
     return response.status_code, response.json()
 

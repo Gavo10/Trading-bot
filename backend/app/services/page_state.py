@@ -83,17 +83,25 @@ class PageState:
     def trades(self) -> list[TelegramTrade]:
         return self._telegram.visible()
 
+    def telegram(self, trades: list[TelegramTrade] | None = None) -> TelegramState:
+        """`trades`: las visibles, si ya se tienen."""
+        trades = self.trades() if trades is None else trades
+        return TelegramState(self._source.status, trades, self._backtests.profile)
+
+    def zones_agent(self) -> ZonesState:
+        scanners = self._scanners
+        return ZonesState(
+            all(scanner.zones_ready for scanner in scanners.values()),
+            {symbol: scanner.active_zones for symbol, scanner in scanners.items()},
+        )
+
     def common(self, trades: list[TelegramTrade]) -> Update:
         """Lo que es igual en todas las páginas."""
-        scanners = self._scanners
         update: Update = {
-            "telegram": TelegramState(self._source.status, trades, self._backtests.profile),
+            "telegram": self.telegram(trades),
             "agents": self._agents.settings,
             "backtest": self._backtests.state(),
-            "zones_agent": ZonesState(
-                all(scanner.zones_ready for scanner in scanners.values()),
-                {symbol: scanner.active_zones for symbol, scanner in scanners.items()},
-            ),
+            "zones_agent": self.zones_agent(),
         }
         if self._daily.report is not None:
             update["daily"] = self._daily.report

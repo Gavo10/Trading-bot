@@ -47,6 +47,7 @@ NAME = "page"
 MODULES = (
     *("backtest", "broker_time", "exits", "levels", "signals", "telegram_parser", "telegram_profile", "trade_odds"),
     *("zones", "signal_book", "signal_history", "telegram_book", "telegram_agent", "excel_log"),
+    "lot_settings",
 )
 SERVER_NAMES = {
     *("Market", "Timer", "market_for", "publish_telegram", "telegram_comment", "execute_telegram", "TELEGRAM_INTERVAL"),
@@ -169,11 +170,16 @@ class OriginalPage:
             **{"REQUIRE_PROFITABLE_TELEGRAM": False, "settings": SimpleNamespace(telegram_channels=cases.CHANNELS)},
             "app": SimpleNamespace(state=self._state, get=_route, put=_route, post=_route),
         }
+        self._server |= self._replacements()
         exec(compile(source, "server.py", "exec"), self._server)
         self._state.markets = {symbol: self._market(symbol) for symbol in cases.SPECS}
         self._state.main = self._state.markets[cases.MAIN]
         self._alerts: Any = None
         self._server["publish_telegram"]()
+
+    def _replacements(self) -> dict[str, Any]:
+        """Lo que cambia `generate_contract_reference` antes de cargar `server.py`."""
+        return {}
 
     @staticmethod
     def _asyncio(sleep: Any) -> SimpleNamespace:

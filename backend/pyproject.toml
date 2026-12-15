@@ -15,6 +15,7 @@ dependencies = [
     "pydantic-settings>=2.6",
     "telethon>=1.40,<2",
     "uvicorn>=0.30",
+    "websockets>=13",
 ]
 
 [dependency-groups]
@@ -60,15 +61,17 @@ ignore_missing_imports = true
 
 [tool.vulture]
 paths = ["app", "tests", "../scripts"]
-exclude = ["*/domain/results.py"]  # solo declara claves de diccionarios, y vulture no las ve usarse
+# Solo declaran campos de los datos que se envían, y vulture no los ve usarse.
+exclude = ["*/domain/results.py", "*/api/schemas/*"]
 min_confidence = 60
 # Nombres que usan FastAPI, Pydantic y pytest, no nuestro código.
 ignore_decorators = ["@router.*", "@field_validator", "@pytest.fixture*"]
 ignore_names = [
     "model_config", "settings_cls", "settings_customise_sources", "cls", "status", "tags", "pytestmark", "test_*",
-    "planned",  # campo guardado de las señales que solo enseña la página: lo leerán las rutas de la fase 6
-    "broker_connected",  # clave de un diccionario que leerán las rutas de la fase 6: quitarla de aquí entonces
+    "planned",  # dato que se guarda con cada señal, como en el original: aún no lo lee nadie
     "_latest_time", "backtest_at", "markets", "tg_backtest",  # los lee el código original al generar las referencias
     "raiseExceptions", "TIMEFRAME_*",  # los leen logging y getattr
     "editado",  # clave de un diccionario: solo se conserva
+    "broker_connected",  # clave de un diccionario que lee `api/stream.py`
+    "should_exit",  # lo lee uvicorn
 ]

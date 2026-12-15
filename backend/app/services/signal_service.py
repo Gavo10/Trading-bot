@@ -17,7 +17,7 @@ from app.domain.scanning import Analysis
 from app.repositories.history_csv import SignalHistory
 from app.repositories.settings import LotRepository
 from app.repositories.signals import SignalRepository
-from app.services.errors import NotAllowedError, NotFoundError
+from app.services.errors import InvalidLotError, NotAllowedError, NotFoundError
 
 log = logging.getLogger(__name__)
 
@@ -70,8 +70,11 @@ class SignalService:
         return signal.opening is not None and signal.opening.simulated != self._simulated
 
     def set_lot(self, value: float) -> None:
-        """Lotaje de las señales nuevas y de las que se abran. ValueError si el broker no lo admite."""
-        lot = lots.normalize(value, self.spec)
+        """Lotaje de las señales nuevas y de las que se abran. InvalidLotError si el broker no lo admite."""
+        try:
+            lot = lots.normalize(value, self.spec)
+        except ValueError as error:
+            raise InvalidLotError(str(error)) from error
         self._lots.set(self.symbol, lot)
         self.lot = lot
         log.info("Lotaje de %s guardado: %s", self.symbol, lot)

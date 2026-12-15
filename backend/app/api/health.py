@@ -1,11 +1,12 @@
 """Estado del servidor."""
 
-from typing import Annotated, Literal
+from typing import Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from pydantic import BaseModel
 
-from app.core.config import Settings, TradingMode, get_settings
+from app.api.dependencies import SettingsDep
+from app.core.config import TradingMode
 
 router = APIRouter(tags=["estado"])
 
@@ -16,5 +17,5 @@ class HealthResponse(BaseModel):
 
 
 @router.get("/health")
-def read_health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthResponse:
+def read_health(settings: SettingsDep) -> HealthResponse:
     return HealthResponse(status="ok", mode=settings.trading_mode)

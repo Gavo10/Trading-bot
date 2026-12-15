@@ -53,6 +53,10 @@ Todo lo demás se conserva igual.
 15. Telegram, aviso completado en otro mensaje: si después se edita el aviso, ya no se abre una segunda operación.
 16. La conexión con MetaTrader se recupera aunque no haya ninguna página abierta. El original la esperaba.
 17. Un nombre vacío en `TELEGRAM_CHANNELS` se ignora. En el original valdría para cualquier chat.
+18. La página solo se abre escribiendo su dirección o desde un favorito. Un enlace desde otra web se rechaza.
+19. La página dice siempre si está en modo simulado u operando. Una señal con la orden en duda no se puede aceptar ni
+    rechazar.
+20. Si el puerto está ocupado, el programa no arranca ni se conecta a MetaTrader.
 
 ## Requisitos y riesgos
 
