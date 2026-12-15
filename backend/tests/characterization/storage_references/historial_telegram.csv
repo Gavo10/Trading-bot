@@ -1,7 +1,0 @@
-﻿id,fecha_mensaje,canal,numero,direccion,zona,sl,tps,decision,motivo,lote,ticket_mt5,entrada,tps_alcanzados,sl_final,precio_salida,resultado,resultado_usd,fecha_cierre,probabilidad_pct
--1001:2,@1749998500,CANAL INVENTADO · Ñ 🥇,7,venta,2710.0 - 2714.0,2719.0,2705 / 2700 / 2695.5,omitida,el agente está desactivado,,,,,,,,,,
--1001:1,@1749998500,CANAL INVENTADO · Ñ 🥇,,compra,,,,sin niveles,el aviso no trajo niveles a tiempo,,,,,,,,,,
--1001:4,@1750000500,CANAL INVENTADO · Ñ 🥇,7,venta,2710.0 - 2714.0,2719.0,2705 / 2700 / 2695.5,ejecutada,,0.02,204,2711.0,3,2719.0,2695.5,TP final,31.0,@1750000560,63
--1001:5,@1750000500,CANAL INVENTADO · Ñ 🥇,,venta,,2729.0,2719 / 2714,ejecutada,"zona ignorada (2724-320, parece una errata)",0.02,205,2711.0,0,2719.0,2719.0,SL,-16.0,@1750000560,100
--1001:6,@1750000500,CANAL INVENTADO · Ñ 🥇,7,venta,2710.0 - 2714.0,2719.0,2705 / 2700 / 2695.5,ejecutada,,0.02,206,2711.0,0,2719.0,2710.0,cerrada manualmente,0.0,@1750000560,63
--1001:9,@1750000500,CANAL INVENTADO · Ñ 🥇,7,venta,2710.0 - 2714.0,2719.0,2705 / 2700 / 2695.5,omitida,el agente está desactivado,,,,,,,,,,
