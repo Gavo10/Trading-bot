@@ -1,0 +1,97 @@
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from app.core.config import BACKEND_DIR, Settings
+
+VARIABLES = ("HOST", "PORT", "TRADING_MODE", "ALLOW_REAL_ACCOUNT", "SYMBOL", "EXTRA_SYMBOLS", "DATA_DIR")
+
+
+@pytest.fixture(autouse=True)
+def _clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Las pruebas no dependen del .env ni de las variables de quien las ejecuta."""
+    for name in VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+
+
+def test_defaults_never_trade() -> None:
+    settings = Settings()
+
+    assert settings.trading_mode == "simulado"
+    assert settings.allow_real_account is False
+
+
+def test_default_address_is_local_and_avoids_original_port() -> None:
+    settings = Settings()
+
+    assert (settings.host, settings.port) == ("127.0.0.1", 8010)
+
+
+def test_values_come_from_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("TRADING_MODE", "operar")
+    monkeypatch.setenv("ALLOW_REAL_ACCOUNT", "true")
+    monkeypatch.setenv("PORT", "9000")
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+
+    settings = Settings()
+
+    assert settings.trading_mode == "operar"
+    assert settings.allow_real_account is True
+    assert settings.port == 9000
+    assert settings.data_dir == tmp_path
+
+
+def test_env_file_wins_over_inherited_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    env_file = tmp_path / ".env"
+    env_file.write_text("TRADING_MODE=simulado\n", encoding="utf-8")
+    monkeypatch.setenv("TRADING_MODE", "operar")
+    monkeypatch.setenv("PORT", "9000")
+    monkeypatch.setitem(Settings.model_config, "env_file", env_file)
+
+    settings = Settings()
+
+    assert settings.trading_mode == "simulado"
+    assert settings.port == 9000
+
+
+@pytest.mark.parametrize(
+    ("name", "value"), [("TRADING_MODE", "real"), ("TRADING_MODE", ""), ("PORT", "0"), ("SYMBOL", " ")]
+)
+def test_invalid_values_are_rejected(monkeypatch: pytest.MonkeyPatch, name: str, value: str) -> None:
+    monkeypatch.setenv(name, value)
+
+    with pytest.raises(ValidationError):
+        Settings()
+
+
+def test_symbols_are_normalized_without_repeats(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SYMBOL", " xauusd ")
+    monkeypatch.setenv("EXTRA_SYMBOLS", "eurusd, XAUUSD,,btcusd")
+
+    assert Settings().symbols == ("XAUUSD", "EURUSD", "BTCUSD")
+
+
+def test_extra_symbols_can_be_empty(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EXTRA_SYMBOLS", "")
+
+    assert Settings().symbols == ("XAUUSD",)
+
+
+def test_relative_data_dir_starts_at_backend(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATA_DIR", "../data")
+
+    assert Settings().data_dir == BACKEND_DIR.parent / "data"
+
+
+def test_example_file_matches_settings_and_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+    example = BACKEND_DIR / ".env.example"
+    names = {
+        line.split("=", 1)[0] for line in example.read_text(encoding="utf-8").splitlines() if line and line[0] != "#"
+    }
+    defaults = Settings()
+    monkeypatch.setitem(Settings.model_config, "env_file", example)
+
+    assert names == {name.upper() for name in Settings.model_fields}
+    assert Settings() == defaults
