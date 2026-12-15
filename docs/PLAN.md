@@ -1,0 +1,39 @@
+# Plan por fases
+
+Estado: pendiente de aprobación. No se escribe código de la aplicación hasta entonces.
+
+Mientras dura el trabajo, el proyecto original sigue funcionando en su carpeta y no se modifica. La versión nueva se
+puede usar con la interfaz actual desde la fase 6.
+
+| Fase | Rama | Perfil | Resultado | Termina cuando |
+|---|---|---|---|---|
+| 0 | `feature/fase-0-arquitectura` | Arquitecto | Este análisis y el plan | Gavo lo aprueba |
+| 1 | `feature/fase-1-base-pruebas` | Tester y backend | Esqueleto del backend, herramientas y resultados de referencia tomados del original | Las referencias se generan siempre igual |
+| 2 | `feature/fase-2-dominio` | Backend | Indicadores, patrones, zonas, niveles, salidas, probabilidad, backtest y lector de Telegram | Mismo resultado que el original |
+| 3 | `feature/fase-3-persistencia` | Backend | Repositorios de JSON, CSV y Excel, e importador que copia tus datos | Los datos actuales se leen completos |
+| 4 | `feature/fase-4-broker` | Backend | Interfaz del broker, MetaTrader en proceso aparte y broker falso | Pruebas de órdenes en verde con el broker falso |
+| 5 | `feature/fase-5-servicios` | Backend | Señales, órdenes, salidas, agentes y Telegram. Corrige F1 y R1 | Las reglas coinciden, salvo esas correcciones |
+| 6 | `feature/fase-6-api` | Backend | API, WebSocket, control de origen (F2) e interfaz actual servida de forma temporal | La interfaz actual funciona sobre el backend nuevo |
+| 7 | `feature/fase-7-frontend-operar` | Frontend | React: gráfica, señales, agentes, cuenta y avisos | Paridad en la vista principal |
+| 8 | `feature/fase-8-frontend-consultar` | Frontend | React: historial, análisis, Fibonacci y aprendizaje | Paridad completa; se borra la interfaz temporal |
+| 9 | `release/1.0.0` | Tester | Prueba en cuenta demo, guía de uso y cambio definitivo | Gavo confirma el cambio |
+
+Orden: 1 a 6 son consecutivas. Las fases 7 y 8 dependen del contrato de la 6.
+
+## Cambios de comportamiento previstos
+
+Todo lo demás se conserva igual.
+
+1. F1: un parcial ya cerrado no se repite si falla el movimiento del SL.
+2. F2: se rechazan órdenes que lleguen desde otra web.
+3. R1: si se pierde la respuesta de una orden, se comprueba en MetaTrader antes de permitir otro intento.
+4. El modo simulado es el valor por defecto.
+5. Se deja de seguir señales de M5 anteriores a la v60.
+
+## Requisitos y riesgos
+
+| Tema | Situación | Propuesta |
+|---|---|---|
+| Node.js | No se encontró en este equipo. Hace falta para compilar React en las fases 7 y 8, no para usar el bot. | Lo instala Gavo antes de la fase 7 |
+| Control inteligente de aplicaciones de Windows | Está activo y ya bloqueó una herramienta de análisis. Podría bloquear también los ejecutables de Vite. | Probar un proyecto vacío al empezar la fase 7. Si falla, mantener la interfaz actual, separada en módulos, sin desactivar la protección |
+| Dos bots a la vez | El original está en marcha en el puerto 8000 | Puerto 8010 y modo simulado hasta la fase 9 |
