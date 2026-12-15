@@ -1,0 +1,23 @@
+# Secretos y sesiones
+.env
+*.session
+*.session-journal
+
+# Datos locales (cuenta, señales, registros)
+data/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Frontend
+node_modules/
+dist/
+
+# Editor
+.vscode/
