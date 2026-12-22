@@ -11,7 +11,10 @@ const DRAG_PX = 3;
 /** Lo que se agarra: un borde del recuadro, que lo alarga o lo acorta, o la línea del SL o del TP, que la sube o la baja. */
 export type Grab = { id: string; edge: BoxEdge; level?: never } | { id: string; level: TradeLevel; edge?: never };
 
-/** Lo que el arrastre necesita de la gráfica. `move`: envía el nivel nuevo; true si se aceptó. */
+/**
+ * Lo que el arrastre necesita de la gráfica. `grabLevel`: se empieza a mover una línea. `drop`: se soltó en otro precio;
+ * queda pendiente hasta que se confirme. `undo`: se soltó donde estaba.
+ */
 export interface DragHost {
   chart: IChartApi;
   scale: TimeScale;
@@ -19,7 +22,9 @@ export interface DragHost {
   layers: ReadonlyMap<string, TradeLayer>;
   priceAt: (y: number) => number | null;
   onPreview: (id: string) => void;
-  move: (id: string, level: TradeLevel, price: number) => Promise<boolean>;
+  grabLevel: (id: string, level: TradeLevel) => void;
+  drop: (id: string, level: TradeLevel, price: number) => void;
+  undo: (id: string) => void;
 }
 
 interface Candidate {
@@ -55,7 +60,7 @@ const sameGrab = (a: Grab | null, b: Grab | null) => a?.id === b?.id && a?.edge 
 
 /**
  * Los bordes de los recuadros se arrastran, y con doble clic vuelven a su sitio. Las líneas del SL y del TP de las
- * operaciones abiertas se suben o se bajan, y al soltarlas se envía el precio nuevo a MetaTrader. Los eventos se miran
+ * operaciones abiertas se suben o se bajan; al soltarlas, el precio nuevo queda pendiente de confirmar. Los eventos se miran
  * antes que la gráfica (fase de captura): si se agarra algo, la gráfica no se desplaza. Devuelve cómo dejar de escuchar.
  */
 export function enableBoxDrag(container: HTMLElement, host: DragHost): () => void {
@@ -119,6 +124,7 @@ export function enableBoxDrag(container: HTMLElement, host: DragHost): () => voi
     event.stopPropagation();
     event.preventDefault();
     highlight(target);
+    if (target.level) host.grabLevel(target.id, target.level);
     active = { ...target, fromY: point.y, isMoved: false };
     chart.applyOptions({ handleScroll: false, handleScale: false });
     container.setPointerCapture(event.pointerId);
@@ -142,20 +148,8 @@ export function enableBoxDrag(container: HTMLElement, host: DragHost): () => voi
     const layer = layers.get(done.id);
     const price = layer?.preview[done.level];
     if (!layer || price === undefined) return;
-    if (price === layer.trade[done.level]) {
-      undo(layer, done.id);
-      return;
-    }
-    void host.move(done.id, done.level, price).then((isSent) => {
-      // Si se envió, la operación llega con su nivel nuevo y se dibuja otra vez; si no, vuelve a donde estaba.
-      if (!isSent) undo(layer, done.id);
-    });
-  };
-
-  const undo = (layer: TradeLayer, id: string) => {
-    layer.preview = {};
-    layer.redraw();
-    host.onPreview(id);
+    if (price === layer.trade[done.level]) host.undo(done.id);
+    else host.drop(done.id, done.level, price);
   };
 
   const onLeave = () => {

@@ -9,11 +9,12 @@ import { usePriceChart } from "../hooks/usePriceChart";
 import { ChartLegend } from "./ChartLegend";
 import { ChartStatus } from "./ChartStatus";
 import { ChartTools } from "./ChartTools";
+import { LevelConfirm } from "./LevelConfirm";
 import { WatchPanel } from "./WatchPanel";
 import "@/shared/chart/overlays.css";
 import "./chart.css";
 
-/** `selectedTrade`: la única operación que se dibuja; null, todas. `onMoveLevel`: envía el SL o el TP arrastrado. */
+/** `selectedTrade`: la única operación que se dibuja; null, todas. `onMoveLevel`: envía el SL o el TP arrastrado, al confirmarlo. */
 export function ChartCard({ selectedTrade, onMoveLevel }: { selectedTrade: string | null; onMoveLevel: MoveLevel }) {
   const card = useRef<HTMLElement>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -38,6 +39,7 @@ export function ChartCard({ selectedTrade, onMoveLevel }: { selectedTrade: strin
       <ChartStatus ref={status} />
       <div className="chart" ref={container} />
       {chart && <ChartNote chart={chart} />}
+      {chart && <LevelConfirm chart={chart} />}
       <ChartTools ref={tools} toggles={toggles} onCenter={() => chart?.center()} />
     </section>
   );

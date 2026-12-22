@@ -150,3 +150,38 @@
   .level-toggles button, .zone-toggles button { padding: 0 7px; }
   .watch-panel { max-width: 240px; }
 }
+/* SL o TP soltado en la gráfica, pendiente de confirmar: abajo en el centro, donde no lo tapan los avisos */
+.level-confirm {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 8px;
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1px var(--axis);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.level-confirm b { color: var(--text-primary); }
+.level-confirm .level-from { color: var(--text-secondary); }
+.level-confirm button {
+  padding: 4px 10px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.level-confirm button.primary {
+  background: var(--button-active);
+  border-color: var(--button-active);
+  color: var(--button-active-text);
+}
+.level-confirm button:disabled { opacity: 0.5; cursor: default; }

@@ -27,8 +27,8 @@ Al terminar, pulsa Ctrl+C y cierra la ventana.
 | 2 | Abrir a mano 0,01 lotes de EURUSD en MetaTrader | En EURUSD aparece en «Abiertas fuera del bot» |
 | 3 | Cerrarla desde la página | Desaparece también en MetaTrader y sale en el Historial con el mismo resultado |
 | 4 | Guardar un lotaje de 0,03 en XAUUSD y aceptar una señal cuando salga | Una sola posición en MetaTrader, con los mismos lotes, SL y TP que la tarjeta |
-| 5 | En esa operación, subir el TP en la gráfica (arrastrando su línea), pulsar «Cerrar todo en» TP2 y luego otra vez TP2 | El TP cambia en MetaTrader al soltar la línea y al pulsar TP2. Al quitar TP2 vuelve el TP arrastrado |
-| 5b | Bajar un poco el SL en la gráfica; luego subirlo por encima del precio | El primero cambia en MetaTrader. El segundo no se envía: la tarjeta dice por qué y la línea vuelve a su sitio |
+| 5 | En esa operación, subir el TP en la gráfica (arrastrando su línea) y pulsar Cancelar; volver a subirlo y pulsar Confirmar; luego pulsar «Cerrar todo en» TP2 y otra vez TP2 | Al soltar no cambia nada en MetaTrader. Cancelar devuelve la línea. Confirmar cambia el TP. Al quitar TP2 vuelve el TP confirmado |
+| 5b | Bajar un poco el SL en la gráfica y confirmar; luego subirlo por encima del precio y confirmar | El primero cambia en MetaTrader. El segundo no se acepta: la tarjeta dice por qué y la línea vuelve a su sitio |
 | 6 | Con la operación abierta, cerrar el programa con Ctrl+C y volver a arrancarlo | Se cierra sin errores. Al volver, la operación sigue en su tarjeta |
 | 7 | Con la operación abierta, cerrar MetaTrader medio minuto y volver a abrirlo | La página avisa y no deja enviar órdenes. Se recupera sola |
 | 8 | Dejarla hasta TP1 | Se cierra una parte, una sola vez, y el SL sube a la entrada |
