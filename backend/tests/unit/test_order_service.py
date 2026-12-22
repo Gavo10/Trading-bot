@@ -413,6 +413,17 @@ def test_moving_the_target_replaces_close_at_and_the_stop_stays(tmp_path: Path) 
     run(scenario())
 
 
+def test_stop_and_target_move_together_in_one_order(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = await opened(tmp_path)
+        desk.broker.price(2651.0)
+        await desk.move_levels(ID, sl=2647.5, tp=2668.4)
+        assert desk.broker.orders == [("modify", 101, 2647.5, 2668.4)]
+        assert (desk.signal.sl, desk.signal.tp) == (2647.5, 2668.4)
+
+    run(scenario())
+
+
 @pytest.mark.parametrize(
     ("levels", "message"),
     [

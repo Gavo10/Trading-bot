@@ -168,6 +168,7 @@
   white-space: nowrap;
 }
 .level-confirm b { color: var(--text-primary); }
+.level-confirm > span + span { padding-left: 8px; border-left: 1px solid var(--grid); }
 .level-confirm .level-from { color: var(--text-secondary); }
 .level-confirm button {
   padding: 4px 10px;

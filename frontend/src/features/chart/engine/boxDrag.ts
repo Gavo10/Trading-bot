@@ -22,9 +22,9 @@ export interface DragHost {
   layers: ReadonlyMap<string, TradeLayer>;
   priceAt: (y: number) => number | null;
   onPreview: (id: string) => void;
-  grabLevel: (id: string, level: TradeLevel) => void;
+  grabLevel: (id: string) => void;
   drop: (id: string, level: TradeLevel, price: number) => void;
-  undo: (id: string) => void;
+  undo: (id: string, level: TradeLevel) => void;
 }
 
 interface Candidate {
@@ -124,7 +124,7 @@ export function enableBoxDrag(container: HTMLElement, host: DragHost): () => voi
     event.stopPropagation();
     event.preventDefault();
     highlight(target);
-    if (target.level) host.grabLevel(target.id, target.level);
+    if (target.level) host.grabLevel(target.id);
     active = { ...target, fromY: point.y, isMoved: false };
     chart.applyOptions({ handleScroll: false, handleScale: false });
     container.setPointerCapture(event.pointerId);
@@ -148,7 +148,7 @@ export function enableBoxDrag(container: HTMLElement, host: DragHost): () => voi
     const layer = layers.get(done.id);
     const price = layer?.preview[done.level];
     if (!layer || price === undefined) return;
-    if (price === layer.trade[done.level]) host.undo(done.id);
+    if (price === layer.trade[done.level]) host.undo(done.id, done.level);
     else host.drop(done.id, done.level, price);
   };
 

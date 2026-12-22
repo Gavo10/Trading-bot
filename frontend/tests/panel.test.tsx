@@ -13,11 +13,11 @@ vi.mock("@/features/chart", () => ({
   },
 }));
 
-/** Lo que haría soltar una línea en la gráfica. */
-function drop(id: string, level: "sl" | "tp", price: number): Promise<boolean> {
+/** Lo que haría confirmar en la gráfica los niveles soltados. */
+function drop(id: string, levels: { sl?: number; tp?: number }): Promise<boolean> {
   let sent: Promise<boolean> = Promise.resolve(false);
   act(() => {
-    sent = chart.moveLevel?.(id, level, price) ?? sent;
+    sent = chart.moveLevel?.(id, levels) ?? sent;
   });
   return sent;
 }
@@ -148,7 +148,7 @@ describe("SL y TP arrastrados en la gráfica", () => {
     ["una de fuera", { positions: [position()] }, "pos-601", "/api/positions/601/levels?symbol=XAUUSD"],
   ])("%s: envía solo el nivel movido y, si se rechaza, lo dice en su tarjeta", async (_, changes, id, url) => {
     const { server } = renderApp(changes);
-    const sent = drop(id, "tp", 2300.5);
+    const sent = drop(id, { tp: 2300.5 });
     expect(server.calls).toEqual([{ method: "PUT", url, body: { sl: null, tp: 2300.5 } }]);
     await server.reply({ status: 409, body: { detail: "El TP de una venta tiene que quedar por debajo." } });
     expect(await sent).toBe(false);
@@ -157,13 +157,14 @@ describe("SL y TP arrastrados en la gráfica", () => {
 
   it("si no se sabe si entró, no deja mover nada más de esa operación hasta comprobarlo", async () => {
     const { server, user } = renderApp({ signals: [openSignal()] });
-    const first = drop("XAUUSD-1", "sl", 2270.1);
+    const first = drop("XAUUSD-1", { sl: 2270.1, tp: 2310 });
+    expect(server.calls[0]?.body).toEqual({ sl: 2270.1, tp: 2310 });
     await server.reply({ status: 504, body: { detail: "Sin respuesta." } });
     expect(await first).toBe(false);
-    expect(await drop("XAUUSD-1", "sl", 2271)).toBe(false);
+    expect(await drop("XAUUSD-1", { sl: 2271 })).toBe(false);
     expect(server.calls).toHaveLength(1);
     await user.click(button("Ya lo comprobé"));
-    const second = drop("XAUUSD-1", "sl", 2271);
+    const second = drop("XAUUSD-1", { sl: 2271 });
     await server.reply({ body: { signals: [openSignal({ sl: 2271 })] } });
     expect(await second).toBe(true);
     expect(server.calls).toHaveLength(2);
@@ -171,9 +172,9 @@ describe("SL y TP arrastrados en la gráfica", () => {
 
   it("una operación que ya no está, o sin conexión, no envía nada", async () => {
     const { server } = renderApp({ signals: [openSignal()] });
-    expect(await drop("XAUUSD-9", "tp", 2300)).toBe(false);
+    expect(await drop("XAUUSD-9", { tp: 2300 })).toBe(false);
     FakeSocket.last.drop();
-    expect(await drop("XAUUSD-1", "tp", 2300)).toBe(false);
+    expect(await drop("XAUUSD-1", { tp: 2300 })).toBe(false);
     expect(server.calls).toHaveLength(0);
   });
 });

@@ -12,7 +12,8 @@ function fakeChart() {
   return chart;
 }
 
-const dropped: PendingLevel = { id: "a", level: "tp", name: "TP3", price: 2300.8, from: 2291.3, isSending: false };
+const tp = { level: "tp", name: "TP3", price: 2300.8, from: 2291.3 } as const;
+const dropped: PendingLevel = { id: "a", levels: [tp], isSending: false };
 
 describe("SL o TP soltado en la gráfica", () => {
   it("no envía nada hasta pulsar Confirmar", async () => {
@@ -23,6 +24,15 @@ describe("SL o TP soltado en la gráfica", () => {
     expect(chart.confirmLevel).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(chart.confirmLevel).toHaveBeenCalledOnce();
+  });
+
+  it("el SL y el TP movidos se enseñan juntos, con un solo Confirmar", () => {
+    const chart = fakeChart();
+    const sl = { level: "sl", name: "SL", price: 2275, from: null } as const;
+    act(() => chart.pending.set({ id: "a", levels: [sl, tp], isSending: false }));
+    const group = screen.getByRole("group", { name: "Nuevo SL y TP3" });
+    expect(group.textContent).toContain("Nuevo SL: 2275.00Nuevo TP3: 2300.80 (antes 2291.30)");
+    expect(screen.getAllByRole("button", { name: "Confirmar" })).toHaveLength(1);
   });
 
   it("Cancelar o Escape lo descartan; mientras se envía no se puede tocar", async () => {

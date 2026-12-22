@@ -43,17 +43,17 @@ function targetOf(state: LiveState, id: string): Target | null {
   return null;
 }
 
-/** Envía el SL o el TP soltado en la gráfica, por el mismo sitio que los botones de las tarjetas. */
+/** Envía el SL y el TP soltados en la gráfica, por el mismo sitio que los botones de las tarjetas. */
 export function useMoveLevel(): MoveLevel {
   const desk = use(DeskContext);
   if (!desk) throw new Error("Falta DeskContext");
   const { store } = useConnection();
   return useCallback(
-    async (id, level, price) => {
+    async (id, levels) => {
       const state = store.get();
       const target = canSendOrders(state) ? targetOf(state, id) : null;
       if (!target) return false;
-      const body = { sl: level === "sl" ? price : null, tp: level === "tp" ? price : null };
+      const body = { sl: levels.sl ?? null, tp: levels.tp ?? null };
       const response = await desk.send({ id, action: "levels", stateKey: target.stateKey }, () => target.send(body));
       if (response) store.set(applyResponse(store.get(), state.symbolKey, response));
       return response !== null;

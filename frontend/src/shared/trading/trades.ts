@@ -18,8 +18,8 @@ export const visibleTelegram = (
 
 export type TradeLevel = "sl" | "tp";
 
-/** Envía a MetaTrader el SL o el TP de una operación, soltado en la gráfica. True si se aceptó. */
-export type MoveLevel = (id: string, level: TradeLevel, price: number) => Promise<boolean>;
+/** Envía a MetaTrader el SL, el TP o los dos de una operación, soltados en la gráfica. True si se aceptó. */
+export type MoveLevel = (id: string, levels: Partial<Record<TradeLevel, number>>) => Promise<boolean>;
 
 /**
  * Una operación tal como se dibuja: un recuadro desde `start` hasta `end`. `sl` y `tp` son null si no tiene. `targets`:
