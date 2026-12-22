@@ -1,9 +1,8 @@
 import type { HistoryResponse } from "@/shared/api/contract";
 import type { Polled } from "@/shared/api/usePolling";
 import { percent, signClass } from "@/shared/lib/format";
-import type { Mode } from "@/shared/live/state";
 import { type Clock, money, staleText } from "@/shared/trading/history";
-import { analysisNote, averageDetail, oddsDetail, resultDetail, successDetail, successLabel } from "../lib/analysisText";
+import { SUCCESS_LABEL, analysisNote, averageDetail, oddsDetail, resultDetail, successDetail } from "../lib/analysisText";
 import { type AgentBoard, agentBoard, cumulativePoints, isPicked, togglePick } from "../lib/board";
 import { ANALYZED_AGENTS, type AgentFilters as Filters, type AnalyzedAgent } from "../lib/choice";
 import { AgentFilters } from "./AgentFilters";
@@ -17,19 +16,18 @@ interface Props {
   chosen: Filters;
   onChange: (change: Partial<Filters>) => void;
   clock: Clock;
-  mode: Mode | undefined;
 }
 
-export function AgentAnalysis({ loaded: { data, at, error }, agent, chosen, onChange, clock, mode }: Props) {
+export function AgentAnalysis({ loaded: { data, at, error }, agent, chosen, onChange, clock }: Props) {
   if (!data) return <Note error={error} text={error ?? "Cargando…"} />;
   const board = agentBoard(data, agent, chosen);
   return (
     <>
       <AgentFilters board={board} onChange={onChange} />
-      <Note error={error} text={error === null ? analysisNote(board, clock, mode) : staleText(error, at)} />
+      <Note error={error} text={error === null ? analysisNote(board, clock) : staleText(error, at)} />
       {board.closed.length > 0 && (
         <div className={error === null ? "analysis-body" : "analysis-body old-rows"}>
-          <Board board={board} info={data} onChange={onChange} clock={clock} mode={mode} />
+          <Board board={board} info={data} onChange={onChange} clock={clock} />
         </div>
       )}
     </>
@@ -44,25 +42,24 @@ function Note({ text, error }: { text: string; error: string | null }) {
   );
 }
 
-interface BoardProps extends Pick<Props, "onChange" | "clock" | "mode"> {
+interface BoardProps extends Pick<Props, "onChange" | "clock"> {
   board: AgentBoard;
   info: Pick<HistoryResponse, "currency" | "symbols">;
 }
 
-function Board({ board, info, onChange, clock, mode }: BoardProps) {
+function Board({ board, info, onChange, clock }: BoardProps) {
   const { sourceLabel } = ANALYZED_AGENTS[board.agent];
   const { filters, bySource, byProbability } = board;
   const points = cumulativePoints(board.closed, clock);
-  const success = successLabel(mode);
   const breakdown = {
-    success,
+    success: SUCCESS_LABEL,
     currency: info.currency,
     filters,
     onPick: (pick: Partial<Filters>) => onChange(togglePick(filters, pick)),
   };
   return (
     <>
-      <Figures board={board} currency={info.currency} success={success} />
+      <Figures board={board} currency={info.currency} />
       <section className="analysis-block" aria-labelledby="analysis-chart-title">
         <h3 id="analysis-chart-title">Resultado acumulado</h3>
         <CumulativeChart points={points} info={info} clock={clock} />
@@ -85,7 +82,7 @@ function Board({ board, info, onChange, clock, mode }: BoardProps) {
   );
 }
 
-function Figures({ board, currency, success }: { board: AgentBoard; currency: string; success: string }) {
+function Figures({ board, currency }: { board: AgentBoard; currency: string }) {
   const { stats } = board;
   const average = stats.total / stats.count;
   return (
@@ -102,7 +99,7 @@ function Figures({ board, currency, success }: { board: AgentBoard; currency: st
           "ni perdieron."
         }
       >
-        <span className="kpi-label">{success}</span>
+        <span className="kpi-label">{SUCCESS_LABEL}</span>
         <span className="kpi-value">{percent(stats.winRate)}</span>
         <span className="kpi-sub">{successDetail(stats)}</span>
       </div>

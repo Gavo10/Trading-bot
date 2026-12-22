@@ -27,11 +27,6 @@ class OperatedGroup(ApiModel):
     currency: str
 
 
-class ExcelStatus(ApiModel):
-    ok: bool
-    message: str
-
-
 class DailyResponse(ApiModel):
     """De la cuenta: todo, lo abierto desde el celular y lo del agente de Telegram. `operated`: señales operadas."""
 
@@ -39,4 +34,3 @@ class DailyResponse(ApiModel):
     mobile: DailyGroup
     telegram: DailyGroup
     operated: OperatedGroup
-    excel: ExcelStatus

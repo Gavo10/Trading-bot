@@ -30,7 +30,7 @@ export function patternsStatus(agent: PatternsAgent | null, symbols: string): Ag
       };
 }
 
-export function zonesStatus(agent: ZonesAgent | null, isSimulated: boolean): AgentStatus {
+export function zonesStatus(agent: ZonesAgent | null): AgentStatus {
   if (!agent) return { kind: "starting", text: "Buscando zonas…", details: [] };
   const counts = Object.entries(agent.counts).map(([symbol, count]) => `${symbol}: ${count}`);
   return {
@@ -44,7 +44,7 @@ export function zonesStatus(agent: ZonesAgent | null, isSimulated: boolean): Age
       ...(counts.length ? [counts.join(" · ")] : []),
       `Entradas confirmadas en ${andList(agent.entry_timeframes)}, en «Posibles trades».`,
       agent.enabled
-        ? `Las abre él solo${isSimulated ? ", simuladas" : " en MetaTrader"}.`
+        ? "Las abre él solo en MetaTrader."
         : "Márcalo para que las abra él solo; si no, acéptalas tú.",
     ],
   };

@@ -2,11 +2,12 @@
 
 Versión reestructurada del bot de trading con MetaTrader 5 (XAUUSD, EURUSD y BTCUSD).
 
-Estado: terminada la fase 8. El programa y su interfaz en React funcionan enteros. Falta la fase 9, la prueba en una
-cuenta demo: hasta entonces, úsalo en modo simulado. El bot original sigue siendo el que opera.
+Versión 1.0.0, en prueba. **Al arrancar siempre opera:** envía las órdenes a la cuenta abierta en MetaTrader. Mientras no se
+complete la prueba, úsalo solo con una cuenta demo y con el bot original cerrado.
 
 - Arquitectura: `docs/ARCHITECTURE.md`
 - Plan por fases: `docs/PLAN.md`
+- Prueba en una cuenta demo: `docs/PRUEBA-DEMO.md`
 - Mensajes en vivo: `docs/WEBSOCKET.md`
 - Decisiones: `docs/adr/`
 
@@ -52,8 +53,8 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-No hace falta cambiar nada para empezar: viene en **modo simulado**, que no envía ninguna orden. Cada ajuste está
-explicado en el propio archivo. Comprueba que dice `TRADING_MODE=simulado`.
+No hace falta cambiar nada para empezar. Cada ajuste está explicado en el propio archivo. Con `ALLOW_REAL_ACCOUNT=false`,
+como viene, el programa rechaza las órdenes si la cuenta no es demo.
 
 ### 3. Traer los datos del bot original (opcional)
 
@@ -65,13 +66,13 @@ $original = "C:\ruta\al\bot\original"
 .\.venv\Scripts\python.exe ..\scripts\import_data.py --from $original
 ```
 
-La segunda línea solo muestra lo que se importaría; la tercera lo importa. Las señales y los históricos importados son
-para cuando se opere: el modo simulado empieza con los suyos, vacíos. Más detalles en
+La segunda línea solo muestra lo que se importaría; la tercera lo importa. Más detalles en
 [Importar los datos](#importar-los-datos-del-bot-original).
 
 ### 4. Arrancar
 
-Con MetaTrader abierto, desde la carpeta `backend`:
+Cierra antes el bot original: los dos a la vez gestionarían las mismas operaciones. Con MetaTrader abierto en la cuenta que
+quieras usar, desde la carpeta `backend`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.main
@@ -82,8 +83,8 @@ programa. Para cerrarlo bien, pulsa Ctrl+C en ella.
 
 ### 5. Abrir la página
 
-Escribe http://127.0.0.1:8010 en el navegador. Arriba, junto al símbolo, debe poner **Modo simulado** en amarillo. Si
-pone **Modo operar**, las órdenes van a MetaTrader.
+Escribe http://127.0.0.1:8010 en el navegador. Arriba, junto al símbolo, pone **Modo operar**: las órdenes van a
+MetaTrader. Si añade **cuenta REAL**, la cuenta abierta no es demo.
 
 ### Si algo falla
 
@@ -120,10 +121,8 @@ Python puro, y se instala con `--no-binary mypy`. No hay que desactivar la prote
 
 Los ajustes `MT5_*` de `backend/.env` son opcionales: sin ellos se usa el terminal abierto y su cuenta.
 
-- **`TRADING_MODE=simulado`** (por defecto): precios reales y órdenes simuladas. Todo lo que escribe va a
-  `data/simulado/`, aparte de los datos con los que se opera. No inicia sesión aunque haya `MT5_LOGIN`.
-- **`TRADING_MODE=operar`**: envía las órdenes. Si la cuenta no es demo, además hace falta `ALLOW_REAL_ACCOUNT=true`. Con
-  `MT5_LOGIN` cambia la cuenta del terminal, también para otros programas que lo usen.
+- El programa envía las órdenes a esa cuenta. Si no es demo, las rechaza salvo con `ALLOW_REAL_ACCOUNT=true`.
+- Con `MT5_LOGIN` cambia la cuenta del terminal, también para otros programas que lo usen.
 
 ## Telegram
 
@@ -140,10 +139,22 @@ Es opcional. Para que el bot escuche los canales de señales:
 Pide el teléfono, el código y, si la hay, la contraseña de la verificación en dos pasos. La sesión queda en
 `data/tradebot_telegram.session`, fuera de git. Da acceso a tu cuenta: no la compartas. No uses la del bot original.
 
+## Historial en CSV
+
+El bot añade cada operación cerrada a `data/registros/historial.csv`. Al arrancar apunta también las que ya
+estaban en MetaTrader.
+
+- **Columnas:** las de la sección «Historial», con la probabilidad, quién la abrió y quién la cerró, y el número de
+  posición. Las horas son las del servidor del broker.
+- **Las filas guardadas no cambian**, aunque el bot olvide después con qué señal se abrieron.
+- **Se puede abrir en Excel.** Mientras esté abierto no se añade nada; al cerrarlo se ponen al día las que falten. No lo
+  guardes desde Excel: si cambia su formato, el bot lo aparta y empieza otro.
+- **Si cambias de cuenta**, mueve antes el archivo o usa otra `DATA_DIR`: si no, se mezclan las operaciones de las dos.
+
 ## Importar los datos del bot original
 
-Copia señales, operaciones de Telegram, lotajes, agentes, probabilidades, históricos en CSV y mensajes exportados a la
-carpeta de datos (`DATA_DIR`, por defecto `data/`). Los dos Excel diarios se regeneran. Desde la raíz del repositorio:
+Copia señales, operaciones de Telegram, lotajes, agentes, probabilidades y mensajes exportados a la carpeta de datos
+(`DATA_DIR`, por defecto `data/`). Desde la raíz del repositorio:
 
 ```powershell
 $original = "C:\ruta\al\proyecto\original"
@@ -159,8 +170,22 @@ $LASTEXITCODE   # 0 si todo se ha importado y comprobado
 - **Agentes:** los que abren operaciones se importan apagados. El programa dice cuáles estaban encendidos.
 - **Operaciones abiertas:** si las hay, avisa. Los dos bots no deben gestionarlas a la vez.
 - **Símbolos:** `SYMBOL` y `EXTRA_SYMBOLS` de `backend/.env` deben ser los del original.
-- **No se copian** `.env` ni `telegram.session`: se configuran aparte.
+- **No se copian** `.env` ni `telegram.session`: se configuran aparte. Tampoco los históricos en CSV ni los Excel,
+  que son otros. El historial de este bot se llena solo con el de MetaTrader.
 - **Si algo está dañado o no cuadra**, no se importa nada y el código de salida no es 0.
+
+## Cambiar del bot original a este
+
+Después de la prueba en una cuenta demo:
+
+1. Cierra las operaciones abiertas, o espera a que se cierren, y cierra el bot original.
+2. [Importa sus datos](#importar-los-datos-del-bot-original).
+3. Para una cuenta que no sea demo, pon `ALLOW_REAL_ACCOUNT=true` en `backend/.env`: desde ese momento, las órdenes mueven
+   dinero de verdad.
+4. Arranca y comprueba que la cuenta es la tuya.
+5. Los agentes que abren operaciones empiezan apagados. Enciende solo los que quieras.
+
+**Para volver atrás:** cierra este bot y abre el original. Sigue como lo dejaste, sin lo que se haya operado con este.
 
 ## Comprobar
 
@@ -210,7 +235,7 @@ git diff --stat tests/characterization/references   # sin cambios si nada se ha 
 El generador extrae el commit a una carpeta temporal. No modifica el original, no lee su `.env` y no conecta con
 MetaTrader.
 
-Los archivos que guarda el original (JSON, CSV y Excel) tienen su propio generador, que deja en
+Los archivos JSON que guarda el original tienen su propio generador, que deja en
 `storage_references/` lo que escribe con datos inventados:
 
 ```powershell

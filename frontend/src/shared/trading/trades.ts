@@ -16,9 +16,15 @@ export const visibleTelegram = (
 ): readonly TelegramItem[] =>
   isMainSymbol(state) ? (state.telegram?.items ?? NO_ITEMS) : NO_ITEMS;
 
+export type TradeLevel = "sl" | "tp";
+
+/** Envía a MetaTrader el SL, el TP o los dos de una operación, soltados en la gráfica. True si se aceptó. */
+export type MoveLevel = (id: string, levels: Partial<Record<TradeLevel, number>>) => Promise<boolean>;
+
 /**
  * Una operación tal como se dibuja: un recuadro desde `start` hasta `end`. `sl` y `tp` son null si no tiene. `targets`:
- * los TP intermedios que faltan por tocar. `tpName`: «TP» o, en las del bot, cuál de los tres es.
+ * los TP intermedios que faltan por tocar. `tpName`: «TP» o, en las del bot, cuál de los tres es. `canMove`: está
+ * abierta y su SL y su TP se pueden arrastrar.
  */
 export interface ChartTrade {
   id: string;
@@ -30,6 +36,7 @@ export interface ChartTrade {
   tp: number | null;
   tpName: string;
   targets: readonly { name: string; price: number }[];
+  canMove: boolean;
 }
 
 // Lo que suele durar una operación: 12 velas de su temporalidad las del bot y 30 minutos las demás (scalping).
@@ -55,6 +62,7 @@ function signalTrade(signal: SignalItem): ChartTrade {
       .slice(0, last - 1)
       .map((price, index) => ({ name: `TP${index + 1}`, price }))
       .slice(signal.stage),
+    canMove: isOpenSignal(signal) && !signal.in_doubt,
   };
 }
 
@@ -65,7 +73,16 @@ function scalpTrade(
 ): ChartTrade {
   const { openTime, sl, tp, ...rest } = trade;
   const start = openTime - (openTime % step);
-  return { ...rest, start, end: start + WINDOW_SECONDS, sl: sl || null, tp: tp || null, tpName: "TP", targets: [] };
+  return {
+    ...rest,
+    start,
+    end: start + WINDOW_SECONDS,
+    sl: sl || null,
+    tp: tp || null,
+    tpName: "TP",
+    targets: [],
+    canMove: true,
+  };
 }
 
 /** Las operaciones en curso del símbolo: las aceptadas, las abiertas fuera del bot y las de Telegram. */

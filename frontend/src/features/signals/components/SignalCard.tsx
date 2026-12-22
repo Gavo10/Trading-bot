@@ -2,7 +2,7 @@ import { memo } from "react";
 import type { SignalItem } from "@/shared/api/contract";
 import { percent, serverTime, signedAmount } from "@/shared/lib/format";
 import { useLive } from "@/shared/live/LiveProvider";
-import { digitsOf, isRealAccount, isSimulated } from "@/shared/live/state";
+import { digitsOf, isRealAccount } from "@/shared/live/state";
 import { formatLot } from "@/shared/trading/lot";
 import { agentLabel, signalSource } from "@/shared/trading/names";
 import { isOpenSignal } from "@/shared/trading/trades";
@@ -87,7 +87,6 @@ function SignalButtons({ signal, actions, decide }: { signal: SignalItem } & Pic
 /** Con la orden en duda, aceptar la abriría dos veces; la nota de la tarjeta lo explica. */
 function PendingButtons({ signal, actions, decide }: { signal: SignalItem } & Pick<SignalActions, "actions" | "decide">) {
   const lot = useLive((state) => (state.lot ? formatLot(state.lot) : "—"));
-  const simulated = useLive(isSimulated);
   const isReal = useLive(isRealAccount);
   return (
     <>
@@ -95,7 +94,7 @@ function PendingButtons({ signal, actions, decide }: { signal: SignalItem } & Pi
         label="Aceptar"
         confirmLabel="Confirmar"
         busyLabel="Enviando…"
-        title={acceptTitle(signal.side, lot, { isSimulated: simulated, isReal })}
+        title={acceptTitle(signal.side, lot, isReal)}
         isBusy={actions.isBusy}
         isDisabled={signal.in_doubt || !actions.canSend("accept")}
         isPrimary
@@ -110,7 +109,6 @@ function PendingButtons({ signal, actions, decide }: { signal: SignalItem } & Pi
 
 function useSignalDetails(signal: SignalItem): DetailRow[] {
   const digits = useLive(digitsOf);
-  const simulated = useLive(isSimulated);
   const backtest = useLive((state) => state.backtest);
   const closeAtAll = useLive((state) => state.closeAtAll);
   const { zone, tps, pnl } = signal;
@@ -119,7 +117,7 @@ function useSignalDetails(signal: SignalItem): DetailRow[] {
   const isPending = signal.status === "pending";
   const isAccepted = signal.status === "accepted";
   return [
-    ["Ticket", signal.ticket !== null && ticketText(signal.ticket, simulated)],
+    ["Ticket", signal.ticket !== null && ticketText(signal.ticket)],
     ["Abierta por", agentLabel(signal.agent)],
     ["Estrategia", `${signal.setup_name} · ${zone ? "confirmación en " : ""}${signal.timeframe}`],
     ["Zona", zone && `${signal.side === "short" ? "Bajista" : "Alcista"} ${price(zone.bottom)} – ${price(zone.top)}`],

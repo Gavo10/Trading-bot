@@ -2,7 +2,7 @@ import { memo } from "react";
 import type { TelegramItem } from "@/shared/api/contract";
 import { localTime } from "@/shared/lib/format";
 import { useLive } from "@/shared/live/LiveProvider";
-import { digitsOf, isSimulated } from "@/shared/live/state";
+import { digitsOf } from "@/shared/live/state";
 import { channelShort } from "@/shared/trading/names";
 import { telegramId } from "@/shared/trading/trades";
 import { useTelegramActions } from "../hooks/useSignalActions";
@@ -15,7 +15,6 @@ import { OddsLine, ProfitFigure, StatusFigure } from "./figures";
 /** Una señal de un canal de Telegram: esperando, abierta o que no se operó. */
 export const TelegramCard = memo(function TelegramCard({ item, ...selection }: { item: TelegramItem } & Selection) {
   const digits = useLive(digitsOf);
-  const simulated = useLive(isSimulated);
   const { actions, close, closeAt } = useTelegramActions(item);
   const isOpen = item.status === "open";
   return (
@@ -40,7 +39,7 @@ export const TelegramCard = memo(function TelegramCard({ item, ...selection }: {
           />
         )
       }
-      details={telegramDetails(item, digits, simulated)}
+      details={telegramDetails(item, digits)}
       note={item.note}
       actions={actions}
     />
@@ -57,7 +56,7 @@ function TelegramFigure({ item }: { item: TelegramItem }) {
 }
 
 /** Se entra a mercado: antes de abrirse no hay precio de entrada, solo la zona de la señal. */
-function telegramDetails(item: TelegramItem, digits: number, simulated: boolean): DetailRow[] {
+function telegramDetails(item: TelegramItem, digits: number): DetailRow[] {
   const price = (value: number) => value.toFixed(digits);
   const isOpen = item.status === "open";
   const hasLevels = item.tps.length > 0;
@@ -65,7 +64,7 @@ function telegramDetails(item: TelegramItem, digits: number, simulated: boolean)
   const tp = item.cur_tp ?? item.tps.at(-1);
   const moved = item.sl !== null && sl !== item.sl ? ` (señal ${price(item.sl)})` : "";
   return [
-    ["Ticket", item.ticket !== null && ticketText(item.ticket, simulated)],
+    ["Ticket", item.ticket !== null && ticketText(item.ticket)],
     ["Señal", item.setup_no !== null && `nº ${item.setup_no}`],
     ["Recibida", localTime(item.posted * 1000)],
     ["Lotes", isOpen && item.lot !== null && item.lot.toFixed(2)],

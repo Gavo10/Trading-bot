@@ -185,7 +185,6 @@ export const account = (changes: Partial<Account> = {}): Account => ({
 export const history = (changes: Partial<HistoryMessage> = {}): HistoryMessage => ({
   type: "history",
   version: 60,
-  mode: "simulado",
   symbol: "XAUUSD+",
   symbol_key: "XAUUSD",
   main_symbol: "XAUUSD",

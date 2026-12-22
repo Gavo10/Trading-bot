@@ -8,7 +8,6 @@ from typing import Any
 
 from app.domain.models import AgentName, Signal
 from app.domain.results import MonteCarlo
-from app.repositories.history_csv import SignalHistory
 from app.repositories.odds import OddsRepository
 from app.repositories.paths import DataPaths
 from app.repositories.settings import AgentRepository, LotRepository
@@ -36,12 +35,11 @@ class ServiceDesk:
         signals: list[dict[str, Any]],
         *,
         auto: bool = False,
-        simulated: bool = False,
         rules: AgentRules | None = None,
     ) -> None:
         self.paths = DataPaths(folder, SYMBOL)
         self.broker, self.clock = FakeBroker(), Clock()
-        self.simulated, self._rules = simulated, rules
+        self._rules = rules
         self._results: dict[tuple[str, str], MonteCarlo] | None = None
         self.paths.signals(SYMBOL).write_text(json.dumps(signals), encoding="utf-8")
         if auto:
@@ -54,9 +52,7 @@ class ServiceDesk:
             symbol=SYMBOL,
             spec=GOLD,
             is_main=True,
-            simulated=self.simulated,
             repository=SignalRepository(self.paths.signals(SYMBOL)),
-            history=SignalHistory(self.paths.signal_history),
             lot_repository=LotRepository(self.paths.lots, SYMBOL),
             clock=self.clock,
         )
@@ -99,6 +95,9 @@ class ServiceDesk:
 
     async def close_at(self, signal_id: str, tp: int | None) -> None:
         await self.orders.set_close_at(self.book, signal_id, tp)
+
+    async def move_levels(self, signal_id: str, sl: float | None = None, tp: float | None = None) -> None:
+        await self.orders.move_levels(self.book, signal_id, sl, tp)
 
     async def close_at_all(self, tp: int | None) -> Any:
         failures = await self.agents.set_close_at_all(SYMBOL, tp)

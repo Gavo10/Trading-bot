@@ -1,12 +1,7 @@
 """Datos inventados y utilidades que comparten el generador de referencias de archivos y sus pruebas."""
 
-import csv
-import io
-from datetime import datetime
 from pathlib import Path
 from typing import Any
-
-from openpyxl import load_workbook
 
 REFERENCES_DIR = Path(__file__).parent / "storage_references"
 BASE_TIME = 1_750_000_500  # 15 de junio de 2025
@@ -17,11 +12,10 @@ LOTS = (("XAUUSD", 0.02), ("EURUSD", 0.1), ("XAUUSD", 0.03))
 ODDS = ((501, 0.61849, "estrategia"), (502, 0.4, "telegram"), (501, 0.9, "distancias"), (503, None, "distancias"))
 AGENTS = {"patterns": True, "telegram": False, "zones": True, "auto": False}
 CLOSE_AT_ALL = {"XAUUSD": 1, "BTCUSD": 3}
-OTHER_SHEET = "Notas"
 
 
 def signal(number: int, **changes: Any) -> dict[str, Any]:
-    """Señal guardada por el original, terminada y en el CSV."""
+    """Señal guardada por el original, terminada y valorada."""
     time = BASE_TIME + number * 900
     return {
         "id": f"M15-{time}-pullback-long",
@@ -134,21 +128,8 @@ def legacy_signals() -> list[dict[str, Any]]:
     ]
 
 
-LEGACY_SIGNAL_CSV = (
-    "id,fecha_senal,temporalidad,patron,direccion,lote,entrada,sl,tp,probabilidad_pct,casos,decision,resultado,"
-    "precio_salida,resultado_usd,fecha_resultado,ticket_mt5\r\n"
-    'M15-1,2025-06-15 10:00,M15,"Reversión RSI, vieja",largo,0.01,2650.0,2645.0,2660.0,51.2,40,rechazada,ganadora,'
-    "2660.0,10.0,2025-06-15 12:00,\r\n"
-)
-LEGACY_TELEGRAM_CSV = (
-    "id,fecha_mensaje,canal,numero,direccion,zona,sl,tps,decision,motivo,lote,ticket_mt5,entrada,tps_alcanzados,"
-    "sl_final,precio_salida,resultado,resultado_usd,fecha_cierre\r\n"
-    "-100:1,2025-06-15 10:00:00,CANAL Ñ,7,venta,2710.0 - 2714.0,2719.0,2705 / 2700,omitida,motivo,,,,,,,,,\r\n"
-)
-
-
 def daily_rows() -> list[dict[str, Any]]:
-    """Señales terminadas que cubren cada decisión y resultado del Excel, en días distintos."""
+    """Señales terminadas que cubren cada decisión y resultado, en días distintos."""
     day = 86400
     cases: list[dict[str, Any]] = [
         {"outcome": "won", "pnl": 10.1},
@@ -162,29 +143,3 @@ def daily_rows() -> list[dict[str, Any]]:
         {"outcome": "lost", "pnl": -1.0, "outcome_time": None},
     ]
     return [signal(n, **{"outcome_time": BASE_TIME + n // 3 * day, **case}) for n, case in enumerate(cases)]
-
-
-def dump_workbook(path: Path) -> dict[str, Any]:
-    """Todo lo que se ve de un libro: hojas, valores, formatos y anchos."""
-    workbook = load_workbook(path)
-    return {
-        sheet.title: {
-            "cells": [[str(cell.value), cell.number_format, bool(cell.font.b)] for row in sheet for cell in row],
-            "widths": {name: column.width for name, column in sorted(sheet.column_dimensions.items())},
-            "freeze": sheet.freeze_panes,
-            "size": sheet.dimensions,
-        }
-        for sheet in workbook.worksheets
-    }
-
-
-def neutral_times(content: bytes) -> bytes:
-    """El CSV de Telegram con sus horas locales en segundos: así no depende de la zona horaria del equipo."""
-    header, *rows = csv.reader(io.StringIO(content.decode("utf-8"), newline=""))
-    for row in rows:
-        for column in (header.index("fecha_mensaje"), header.index("fecha_cierre")):
-            if row[column]:
-                row[column] = f"@{datetime.strptime(row[column], '%Y-%m-%d %H:%M:%S').timestamp():.0f}"
-    text = io.StringIO(newline="")
-    csv.writer(text).writerows([header, *rows])
-    return text.getvalue().encode("utf-8")

@@ -228,12 +228,8 @@ def test_the_hash_is_never_shown(tmp_path: Path, caplog: pytest.LogCaptureFixtur
     assert "hash-secreto" not in f"{settings!r} {settings.model_dump_json()} {caplog.text}"
 
 
-def test_session_belongs_to_this_project_and_is_shared_by_both_modes(tmp_path: Path) -> None:
-    paths = {data_paths(make_settings(tmp_path, mode)).telegram_session for mode in _MODES}
-    assert paths == {tmp_path / "tradebot_telegram.session"}
-
-
-_MODES: Any = ("simulado", "operar")
+def test_session_belongs_to_this_project(tmp_path: Path) -> None:
+    assert data_paths(make_settings(tmp_path)).telegram_session == tmp_path / "tradebot_telegram.session"
 
 
 def test_login_saves_the_messages_the_backtest_reads(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -1,7 +1,5 @@
 """Los repositorios leen y escriben los mismos archivos que el original (ver `generate_storage_reference`)."""
 
-import csv
-import io
 import json
 import time
 from collections.abc import Iterable
@@ -11,21 +9,24 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from openpyxl import Workbook
 
+from app.domain.daily import operated_days
 from app.domain.models import AgentSettings
 from app.repositories import signals, telegram_trades
-from app.repositories.daily_excel import SHEET, DailyExcel
-from app.repositories.history_csv import SIGNAL_HEADERS, TELEGRAM_HEADERS, SignalHistory, TelegramHistory, encode_rows
 from app.repositories.odds import OddsRepository
 from app.repositories.settings import AgentRepository, LotRepository
 from app.repositories.signals import SIGNAL_CODEC, SignalRepository
 from app.repositories.telegram_trades import TRADE_CODEC, TelegramTradeRepository
-from legacy_formats import OBSOLETE_SIGNAL_FIELDS, read_csv, upgrade_signal
+from legacy_formats import OBSOLETE_SIGNAL_FIELDS, upgrade_signal
 from tests.characterization import storage_cases as cases
 
 REFERENCES = cases.REFERENCES_DIR
-NEW_FIELDS = {"opening", "partial", "stop_pending"}  # órdenes a medias: el original no las guardaba
+NEW_FIELDS = {
+    "opening",
+    "partial",
+    "stop_pending",
+    "final_tp",
+}  # órdenes a medias y TP movido: el original no los guardaba
 
 
 def text_of(path: Path) -> str:
@@ -84,32 +85,6 @@ def test_references_cover_every_field_and_status() -> None:
     assert {t.outcome for t in trades} == {None, "won", "lost", "closed"}
 
 
-def logged_ids(name: str) -> list[str]:
-    with (REFERENCES / name).open(encoding="utf-8-sig", newline="") as file:
-        return [row["id"].removeprefix("﻿") for row in csv.DictReader(file)]
-
-
-def test_signal_history_is_the_same(tmp_path: Path) -> None:
-    stored = {s.id: s for s in SignalRepository(REFERENCES / "senales.json").load()}
-    history = SignalHistory(tmp_path / "registros" / "historial_senales.csv")
-
-    for signal_id in logged_ids("historial_senales.csv"):
-        assert history.append([stored[signal_id]])
-
-    assert history.path.read_bytes() == (REFERENCES / "historial_senales.csv").read_bytes()
-
-
-def test_telegram_history_is_the_same(tmp_path: Path) -> None:
-    stored = {t.id: t for t in TelegramTradeRepository(REFERENCES / "telegram_senales.json").load()}
-    path = tmp_path / "registros" / "historial_telegram.csv"
-    history = TelegramHistory(path)
-
-    for trade_id in logged_ids("historial_telegram.csv"):
-        assert history.append(stored[trade_id])
-
-    assert cases.neutral_times(path.read_bytes()) == (REFERENCES / "historial_telegram.csv").read_bytes()
-
-
 def test_same_finished_records_are_trimmed() -> None:
     expected = json.loads(text_of(REFERENCES / "recortadas.json"))
 
@@ -143,22 +118,13 @@ def test_odds_file_is_the_same(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert text_of(tmp_path / "registros" / "probabilidades.json") == expected
 
 
-def test_workbooks_are_the_same(tmp_path: Path) -> None:
-    expected = json.loads(text_of(REFERENCES / "excel.json"))
-    history = SignalHistory(tmp_path / "historial.csv")
-    history.append(map(SIGNAL_CODEC.decode, cases.daily_rows()))
-    paths = tmp_path / "todas.xlsx", tmp_path / "operadas.xlsx"
-    existing = Workbook()
-    existing.worksheets[0].title = cases.OTHER_SHEET
-    existing.worksheets[0]["A1"] = "se conserva"
-    existing.create_sheet(SHEET)["A40"] = "se borra"
-    existing.save(paths[1])
+def test_operated_days_are_the_same() -> None:
+    signals = map(SIGNAL_CODEC.decode, cases.daily_rows())
 
-    summary = DailyExcel(*paths, "USD").update(history, date.fromtimestamp(cases.BASE_TIME + 86400))
+    days = operated_days(signals, date.fromtimestamp(cases.BASE_TIME + 86400))
 
-    assert {path.stem: cases.dump_workbook(path) for path in paths} == {k: expected[k] for k in ("todas", "operadas")}
-    assert [{"date": day.isoformat(), **asdict(totals)} for day, totals in summary.operated] == expected["operated"]
-    assert summary.currency == expected["currency"]
+    expected = json.loads(text_of(REFERENCES / "operadas.json"))
+    assert [{"date": day.isoformat(), **asdict(totals)} for day, totals in days] == expected
 
 
 # ---------- Formatos anteriores ----------
@@ -177,25 +143,3 @@ def test_legacy_signals_are_upgraded_like_the_original() -> None:
         # `agent_tried` era sí o no: el original lo deja así y aquí pasa a la lista de agentes.
         compared = {name for name in original if name not in (*OBSOLETE_SIGNAL_FIELDS, "agent_tried")}
         assert {name: upgraded[original["id"]][name] for name in compared} == {n: original[n] for n in compared}
-
-
-@pytest.mark.parametrize(
-    ("name", "legacy", "headers"),
-    [
-        ("historial_senales.csv", cases.LEGACY_SIGNAL_CSV, SIGNAL_HEADERS),
-        ("historial_telegram.csv", cases.LEGACY_TELEGRAM_CSV, TELEGRAM_HEADERS),
-    ],
-)
-def test_legacy_csv_gets_new_columns_like_the_original(name: str, legacy: str, headers: tuple[str, ...]) -> None:
-    rows, is_current = read_csv(legacy.encode("utf-8-sig"), headers)
-
-    assert is_current
-    assert encode_rows([headers, *rows], bom=True) == (REFERENCES / "anteriores" / name).read_bytes()
-
-
-def test_references_keep_bom_and_windows_line_endings() -> None:
-    """Git no debe convertirlos (ver .gitattributes)."""
-    for name in ("historial_senales.csv", "historial_telegram.csv"):
-        content = (REFERENCES / name).read_bytes()
-        assert content.startswith(b"\xef\xbb\xbf")
-        assert content.count(b"\r\n") == content.count(b"\n") == len(list(csv.reader(io.StringIO(content.decode()))))

@@ -21,12 +21,8 @@ _FEWEST_BARS = 1000  # desde aquí ya no se prueba con menos
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Mt5Config:
-    """`trading`: si el proceso puede enviar órdenes. Sin él tampoco se inicia sesión: cambiaría la cuenta del terminal,
-    que puede estar usando otro programa."""
-
     symbol: str
     symbols: tuple[str, ...]
-    trading: bool = False
     allow_real_account: bool = False
     path: str | None = None
     login: int | None = None
@@ -78,7 +74,7 @@ class Mt5Market:
     def _options(self) -> dict[str, object]:
         config = self._config
         options: dict[str, object] = {"path": config.path} if config.path else {}
-        if config.trading and config.login:
+        if config.login:
             password = config.password.get_secret_value() if config.password else ""
             options.update(login=config.login, password=password, server=config.server or "")
         return options

@@ -6,7 +6,7 @@ from fastapi import APIRouter
 
 from app.api.dependencies import BookDep, ServicesDep
 from app.api.errors import ORDER_ERRORS
-from app.api.schemas.trades import CloseAtAllResponse, CloseAtRequest, SignalsResponse
+from app.api.schemas.trades import CloseAtAllResponse, CloseAtRequest, LevelsRequest, SignalsResponse
 from app.api.views import signal_items
 from app.services.signal_service import Decision, SignalService
 
@@ -34,6 +34,15 @@ async def close_signal_at(
 ) -> SignalsResponse:
     """TP en el que se cierra entera. Si el precio ya lo pasó, se cierra a mercado."""
     await services.orders.set_close_at(book, signal_id, body.tp)
+    return _visible(book)
+
+
+@router.put("/signals/{signal_id}/levels")
+async def move_signal_levels(
+    signal_id: str, body: LevelsRequest, book: BookDep, services: ServicesDep
+) -> SignalsResponse:
+    """SL o TP arrastrado en la gráfica. Un TP movido quita «Cerrar todo en» y es al que se vuelve al quitarlo."""
+    await services.orders.move_levels(book, signal_id, body.sl, body.tp)
     return _visible(book)
 
 

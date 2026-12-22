@@ -107,15 +107,6 @@ describe("historial", () => {
     expect(headers()).toHaveLength(13);
   });
 
-  it("simulado: no dice que sea de MetaTrader ni que cuente comisiones", async () => {
-    await open();
-    fireEvent.click(rowOf(102));
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Historial de las operaciones simuladas");
-    expect(shownText()).toContain("El resultado es simulado, sin comisión ni swap.");
-    expect(shownText()).not.toMatch(/incluye comisión|en MetaTrader\b/);
-    expect(document.querySelector<HTMLElement>(".trade-result")?.title).toBe("Resultado simulado, sin comisión ni swap");
-  });
-
   it("si falla, lo dice, apaga lo que se ve y sigue intentándolo", async () => {
     const { server } = await open();
     pass(REFRESH_MS);
@@ -170,13 +161,6 @@ describe("análisis", () => {
     expect(shownText()).toContain("1 operación cerrada con estos filtros (3 en total)");
     await user.click(button("RSI · H1"));
     expect(shownText()).toContain("3 operaciones cerradas.");
-  });
-
-  it("simulado: no dice que el resultado sea real", async () => {
-    const { server } = renderConnected(<AnalysisSection isActive />);
-    await server.reply({ body: HISTORY }, API);
-    expect(shownText()).toContain("resultado de las operaciones simuladas");
-    expect(shownText()).not.toMatch(/\breal\b/);
   });
 
   it("Fibonacci: al cambiar de temporalidad no se ven los datos de la otra, ni si llegan tarde", async () => {

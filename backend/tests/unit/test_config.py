@@ -16,11 +16,15 @@ def _clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(Settings.model_config, "env_file", None)
 
 
-def test_defaults_never_trade() -> None:
-    settings = Settings()
+def test_real_accounts_need_permission_by_default() -> None:
+    assert Settings().allow_real_account is False
 
-    assert settings.trading_mode == "simulado"
-    assert settings.allow_real_account is False
+
+def test_the_old_mode_setting_is_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Un `.env` de antes puede tenerla todavía."""
+    monkeypatch.setenv("TRADING_MODE", "simulado")
+
+    assert "trading_mode" not in Settings().model_dump()
 
 
 def test_default_address_is_local_and_avoids_original_port() -> None:
@@ -30,14 +34,12 @@ def test_default_address_is_local_and_avoids_original_port() -> None:
 
 
 def test_values_come_from_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setenv("TRADING_MODE", "operar")
     monkeypatch.setenv("ALLOW_REAL_ACCOUNT", "true")
     monkeypatch.setenv("PORT", "9000")
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
 
     settings = Settings()
 
-    assert settings.trading_mode == "operar"
     assert settings.allow_real_account is True
     assert settings.port == 9000
     assert settings.data_dir == tmp_path
@@ -45,19 +47,19 @@ def test_values_come_from_environment(monkeypatch: pytest.MonkeyPatch, tmp_path:
 
 def test_env_file_wins_over_inherited_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     env_file = tmp_path / ".env"
-    env_file.write_text("TRADING_MODE=simulado\n", encoding="utf-8")
-    monkeypatch.setenv("TRADING_MODE", "operar")
+    env_file.write_text("ALLOW_REAL_ACCOUNT=false\n", encoding="utf-8")
+    monkeypatch.setenv("ALLOW_REAL_ACCOUNT", "true")
     monkeypatch.setenv("PORT", "9000")
     monkeypatch.setitem(Settings.model_config, "env_file", env_file)
 
     settings = Settings()
 
-    assert settings.trading_mode == "simulado"
+    assert settings.allow_real_account is False
     assert settings.port == 9000
 
 
 @pytest.mark.parametrize(
-    ("name", "value"), [("TRADING_MODE", "real"), ("TRADING_MODE", ""), ("PORT", "0"), ("SYMBOL", " ")]
+    ("name", "value"), [("ALLOW_REAL_ACCOUNT", "quizá"), ("ALLOW_REAL_ACCOUNT", ""), ("PORT", "0"), ("SYMBOL", " ")]
 )
 def test_invalid_values_are_rejected(monkeypatch: pytest.MonkeyPatch, name: str, value: str) -> None:
     monkeypatch.setenv(name, value)

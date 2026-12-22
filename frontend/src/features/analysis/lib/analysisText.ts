@@ -1,5 +1,4 @@
 import { percent, plural } from "@/shared/lib/format";
-import type { Mode } from "@/shared/live/state";
 import { type Clock, PERIOD_TEXT, money, openText } from "@/shared/trading/history";
 import type { AgentBoard } from "./board";
 import { ANALYZED_AGENTS } from "./choice";
@@ -8,22 +7,12 @@ import { type Stats, sumProfit } from "./stats";
 export const closedText = (count: number): string =>
   count === 1 ? "1 operación cerrada" : `${count} operaciones cerradas`;
 
-/** Sin saber aún el modo, no se dice de dónde sale. */
-export function analysisTitle(mode: Mode | undefined): string {
-  const title = "Análisis por agente";
-  if (mode === undefined) return title;
-  return `${title} · ${mode === "simulado" ? "resultado de las operaciones simuladas" : "resultado real en MetaTrader"}`;
-}
+export const ANALYSIS_TITLE = "Análisis por agente · resultado real en MetaTrader";
 
-/** Lo que de verdad pasó, frente a la probabilidad que se le dio. En simulado no es dinero real. */
-export const successLabel = (mode: Mode | undefined): string => (mode === "operar" ? "Éxito real" : "Éxito");
+/** Lo que de verdad pasó, frente a la probabilidad que se le dio. */
+export const SUCCESS_LABEL = "Éxito real";
 
-const RESULT_NOTES: Readonly<Record<Mode, string>> = {
-  operar: "El resultado es el real de MetaTrader, con comisión y swap. ",
-  simulado: "El resultado es simulado, sin comisión ni swap. ",
-};
-
-export function analysisNote(board: AgentBoard, clock: Clock, mode: Mode | undefined): string {
+export function analysisNote(board: AgentBoard, clock: Clock): string {
   const { name } = ANALYZED_AGENTS[board.agent];
   const { closed, open, isNarrowed, filters, total, totalClosed } = board;
   if (!total) {
@@ -36,7 +25,7 @@ export function analysisNote(board: AgentBoard, clock: Clock, mode: Mode | undef
   }
   return (
     `${name}: ${closedText(closed.length)}${PERIOD_TEXT[filters.period]}${isNarrowed ? " con estos filtros" : ""}` +
-    `${isFiltered ? ` (${totalClosed} en total)` : ""}. ${mode ? RESULT_NOTES[mode] : ""}` +
+    `${isFiltered ? ` (${totalClosed} en total)` : ""}. El resultado es el real de MetaTrader, con comisión y swap. ` +
     `${clock === "local" ? "Horas de Ciudad de México." : "Horas del servidor de Vantage."} Se actualiza cada 10 s.`
   );
 }

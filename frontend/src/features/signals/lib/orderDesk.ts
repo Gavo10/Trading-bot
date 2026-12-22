@@ -1,7 +1,8 @@
 import { ApiError } from "@/shared/api/client";
 import { createStore } from "@/shared/lib/store";
 
-export type OrderAction = "accept" | "close" | "close-at";
+/** `levels`: el SL o el TP arrastrado en la gráfica. */
+export type OrderAction = "accept" | "close" | "close-at" | "levels";
 export type TradeAction = OrderAction | "reject" | "decline" | "dismiss";
 
 /** Lo que pasó con una petición que falló. `stateKey`: cómo estaba la operación; si cambia, deja de valer. */
@@ -19,7 +20,7 @@ interface DeskState {
   notices: readonly Notice[];
 }
 
-const ORDER_ACTIONS: ReadonlySet<TradeAction> = new Set<OrderAction>(["accept", "close", "close-at"]);
+const ORDER_ACTIONS: ReadonlySet<TradeAction> = new Set<OrderAction>(["accept", "close", "close-at", "levels"]);
 
 /**
  * Por aquí pasan todas las peticiones sobre operaciones. Una operación solo tiene una en marcha, ninguna se repite sola

@@ -3,9 +3,8 @@ import { ApiError, request } from "@/shared/api/client";
 import { signClass, signedAmount } from "@/shared/lib/format";
 import { STORAGE_KEYS, readText, writeText } from "@/shared/lib/storage";
 import { useConnection, useLive } from "@/shared/live/LiveProvider";
-import { isSimulated } from "@/shared/live/state";
 import { RefreshButton } from "@/shared/ui/RefreshButton";
-import { DAILY_VIEWS, type DailyView, VIEW_LABELS, dailyNote, viewSource } from "../lib/dailyViews";
+import { DAILY_VIEWS, type DailyView, VIEW_LABELS, VIEW_SOURCES } from "../lib/dailyViews";
 import { DailyChart } from "./DailyChart";
 import "./daily.css";
 
@@ -17,13 +16,11 @@ function savedView(): DailyView {
 /** Resultado de los últimos 7 días. */
 export function DailyCard() {
   const daily = useLive((state) => state.daily);
-  const simulated = useLive(isSimulated);
   const [view, setView] = useState(savedView);
   const refresh = useDailyRefresh();
   const group = daily?.[view];
   const total = group?.days.reduce((sum, day) => sum + day.profit, 0) ?? 0;
-  const note = refresh.error ?? (daily && dailyNote(daily, view, simulated));
-  const isWarning = refresh.error !== null || daily?.excel.ok === false;
+  const note = refresh.error ?? (daily && VIEW_SOURCES[view]);
 
   const choose = (next: DailyView) => {
     writeText(STORAGE_KEYS.dailyView, next);
@@ -40,7 +37,7 @@ export function DailyCard() {
               key={option}
               type="button"
               aria-pressed={option === view}
-              title={viewSource(option, simulated)}
+              title={VIEW_SOURCES[option]}
               onClick={() => choose(option)}
             >
               {VIEW_LABELS[option]}
@@ -53,7 +50,7 @@ export function DailyCard() {
         <RefreshButton label="Actualizar resultados" isLoading={refresh.isRefreshing} onClick={refresh.run} />
       </div>
       {group ? <DailyChart {...group} /> : <div className="daily-chart" />}
-      <p className={isWarning ? "kpi-sub warn" : "kpi-sub"} role="status">
+      <p className={refresh.error !== null ? "kpi-sub warn" : "kpi-sub"} role="status">
         {note}
       </p>
     </section>

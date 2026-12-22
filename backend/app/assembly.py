@@ -12,8 +12,7 @@ from typing import Any
 from app.core.config import Settings
 from app.domain.broker import SymbolSpec
 from app.repositories.broker.factory import Broker, create_broker
-from app.repositories.daily_excel import DailyExcel
-from app.repositories.history_csv import SignalHistory, TelegramHistory
+from app.repositories.history_csv import HistoryFile
 from app.repositories.odds import OddsRepository
 from app.repositories.paths import DataPaths
 from app.repositories.settings import AgentRepository, LotRepository
@@ -26,6 +25,7 @@ from app.services.chart_service import ChartService
 from app.services.connection import ConnectionMonitor
 from app.services.daily_service import DailyService
 from app.services.exit_manager import ExitManager
+from app.services.history_recorder import HistoryRecorder
 from app.services.history_service import HistoryService
 from app.services.live_feed import LiveFeed
 from app.services.market_scanner import MarketScanner
@@ -59,6 +59,7 @@ class Services:
     history: HistoryService
     daily: DailyService
     charts: ChartService
+    recorder: HistoryRecorder
     page: PageState
     feed: LiveFeed
 
@@ -87,6 +88,7 @@ async def running(services: Services) -> AsyncIterator[None]:
         "mensajes de Telegram": services.source.run(services.telegram.receive),
         "backtest": services.backtests.run(),
         "resultado por día": services.daily.run(),
+        "historial en CSV": services.recorder.run(),
         "datos en vivo": services.feed.run(),
     }
     tasks = [asyncio.create_task(_logged(name, loop), name=name) for name, loop in loops.items()]
@@ -115,7 +117,7 @@ def create_source(settings: Settings) -> MessageSource:
 
 
 def data_paths(settings: Settings) -> DataPaths:
-    return DataPaths(settings.data_dir, settings.symbol, simulated=settings.trading_mode == "simulado")
+    return DataPaths(settings.data_dir, settings.symbol)
 
 
 def create_services(
@@ -127,14 +129,12 @@ def create_services(
 ) -> Services:
     """`specs`: las fichas que da `connect`. No arranca nada."""
     paths, market, account = data_paths(settings), broker.market, broker.trading
-    odds, signal_history = OddsRepository(paths.odds), SignalHistory(paths.signal_history)
-    books = _create_books(settings, paths, specs, signal_history, clock)
+    odds = OddsRepository(paths.odds)
+    books = _create_books(settings, paths, specs, clock)
     main = books[settings.symbol]
     telegram_book = TelegramBook(
         main=main,
-        simulated=settings.trading_mode == "simulado",
         repository=TelegramTradeRepository(paths.telegram_trades),
-        history=TelegramHistory(paths.telegram_history),
         clock=clock,
     )
     all_books: list[TradeBook] = [*books.values(), telegram_book]
@@ -158,8 +158,8 @@ def create_services(
     scanners = {symbol: MarketScanner(market, book) for symbol, book in books.items()}
     monitor = PositionMonitor(market, account, orders, all_books, odds)
     exits = ExitManager(market, account, orders, clock)
-    excel = DailyExcel(paths.daily_all, paths.daily_operated, main.spec.currency_profit)
-    daily = DailyService(account, main, signal_history, excel, clock)
+    daily = DailyService(account, main, list(books.values()), clock)
+    history = HistoryService(account, books, telegram_book, monitor, odds, server_clock, settings.telegram_channels)
     connection = ConnectionMonitor(market)
     page = PageState(scanners, monitor, agents, telegram_book, source, backtests, daily)
     return Services(
@@ -173,8 +173,9 @@ def create_services(
         source=source,
         connection=connection,
         backtests=backtests,
-        history=HistoryService(account, books, telegram_book, monitor, odds, server_clock, settings.telegram_channels),
+        history=history,
         daily=daily,
+        recorder=HistoryRecorder(history, daily, HistoryFile(paths.history)),
         charts=ChartService(market, scanners, server_clock),
         page=page,
         feed=LiveFeed(market, account, connection, books, page, server_clock, clock),
@@ -185,7 +186,6 @@ def _create_books(
     settings: Settings,
     paths: DataPaths,
     specs: Mapping[str, SymbolSpec],
-    history: SignalHistory,
     clock: Callable[[], float],
 ) -> dict[str, SignalService]:
     """Uno por cada símbolo que tenga el broker."""
@@ -195,9 +195,7 @@ def _create_books(
             symbol=symbol,
             spec=specs[symbol],
             is_main=symbol == settings.symbol,
-            simulated=settings.trading_mode == "simulado",
             repository=SignalRepository(paths.signals(symbol)),
-            history=history,
             lot_repository=lots,
             clock=clock,
         )

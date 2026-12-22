@@ -361,6 +361,113 @@ def test_lost_target_change_is_checked_in_the_position(tmp_path: Path, executes:
     run(scenario())
 
 
+# ---------- SL y TP arrastrados en la gráfica ----------
+
+
+def test_a_moved_target_is_where_close_at_comes_back(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = await opened(tmp_path)
+        desk.broker.price(2651.0)
+        await desk.move_levels(ID, tp=2668.4)
+        await desk.close_at(ID, 1)
+        await desk.close_at(ID, 2)
+        await desk.close_at(ID, None)
+        assert desk.broker.orders == [
+            ("modify", 101, 2645.2, 2668.4),
+            ("modify", 101, 2645.2, 2655.2),
+            ("modify", 101, 2645.2, 2660.2),
+            ("modify", 101, 2645.2, 2668.4),
+        ]
+        assert (desk.signal.tp, desk.signal.close_at, desk.signal.final_tp) == (2668.4, None, None)
+
+    run(scenario())
+
+
+def test_a_target_moved_in_metatrader_also_comes_back(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = await opened(tmp_path)
+        desk.broker.price(2651.0)
+        await desk.broker.modify_position(101, 2645.2, 2690.0)  # desde MetaTrader
+        desk.broker.orders.clear()
+        await desk.close_at(ID, 2)
+        desk.restart()
+        await desk.close_at(ID, None)
+        assert desk.broker.orders == [("modify", 101, 2645.2, 2660.2), ("modify", 101, 2645.2, 2690.0)]
+
+    run(scenario())
+
+
+def test_moving_the_target_replaces_close_at_and_the_stop_stays(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = await opened(tmp_path)
+        desk.broker.price(2651.0)
+        await desk.close_at(ID, 2)
+        await desk.move_levels(ID, sl=2648.06)
+        assert desk.signal.close_at == 2
+        await desk.move_levels(ID, tp=2657.0)
+        moved = desk.signal
+        assert (moved.sl, moved.tp, moved.close_at) == (2648.06, 2657.0, None)
+        await desk.close_at(ID, 1)
+        assert desk.broker.orders[-1] == ("modify", 101, 2648.06, 2655.2)
+
+    run(scenario())
+
+
+def test_stop_and_target_move_together_in_one_order(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = await opened(tmp_path)
+        desk.broker.price(2651.0)
+        await desk.move_levels(ID, sl=2647.5, tp=2668.4)
+        assert desk.broker.orders == [("modify", 101, 2647.5, 2668.4)]
+        assert (desk.signal.sl, desk.signal.tp) == (2647.5, 2668.4)
+
+    run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("levels", "message"),
+    [
+        ({"sl": 2652.0}, "El SL de una compra tiene que quedar por debajo del precio actual"),
+        ({"tp": 2649.0}, "El TP de una compra tiene que quedar por encima del precio actual"),
+        ({}, "Falta el precio"),
+    ],
+)
+def test_levels_on_the_wrong_side_are_not_sent(tmp_path: Path, levels: dict[str, float], message: str) -> None:
+    async def scenario() -> None:
+        desk = await opened(tmp_path)
+        desk.broker.price(2651.0)
+        with pytest.raises(NotAllowedError, match=message):
+            await desk.move_levels(ID, **levels)
+        assert desk.broker.orders == []
+
+    run(scenario())
+
+
+def test_levels_of_a_closed_trade_cannot_move(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = await opened(tmp_path)
+        await desk.close(ID)
+        desk.broker.orders.clear()
+        with pytest.raises(NotAllowedError, match="ya está cerrada"):
+            await desk.move_levels(ID, sl=2640.0)
+        assert desk.broker.orders == []
+
+    run(scenario())
+
+
+def test_levels_of_an_external_position(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = ServiceDesk(tmp_path, [])
+        desk.broker.price(2651.0)
+        desk.broker.add_external(900)
+        await desk.orders.move_position_levels(GOLD, 900, 2642.5, None)
+        assert desk.broker.orders == [("modify", 900, 2642.5, 2670.0)]
+        with pytest.raises(NotAllowedError, match="ya está cerrada"):
+            await desk.orders.move_position_levels(GOLD, 901, 2640.0, None)
+
+    run(scenario())
+
+
 def test_unknown_signal(tmp_path: Path) -> None:
     with pytest.raises(NotFoundError):
         run(ServiceDesk(tmp_path, []).close(ID))

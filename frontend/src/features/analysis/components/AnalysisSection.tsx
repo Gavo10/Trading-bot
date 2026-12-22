@@ -1,12 +1,11 @@
 import { useCallback } from "react";
 import { request } from "@/shared/api/client";
 import { usePolling } from "@/shared/api/usePolling";
-import { useLive } from "@/shared/live/LiveProvider";
 import { HISTORY_REFRESH_MS, loadHistory, savedClock } from "@/shared/trading/history";
 import { RefreshButton } from "@/shared/ui/RefreshButton";
 import "@/shared/ui/filters.css";
 import { useAnalysisChoice } from "../hooks/useAnalysisChoice";
-import { analysisTitle } from "../lib/analysisText";
+import { ANALYSIS_TITLE } from "../lib/analysisText";
 import { ANALYSIS_TABS, ANALYZED_AGENTS, type AnalysisTab, FIBONACCI } from "../lib/choice";
 import { AgentAnalysis } from "./AgentAnalysis";
 import { FibonacciAnalysis } from "./FibonacciAnalysis";
@@ -17,7 +16,6 @@ import "./analysis.css";
  * la sección se ve.
  */
 export function AnalysisSection({ isActive }: { isActive: boolean }) {
-  const mode = useLive((state) => state.instrument?.mode);
   const [choice, change] = useAnalysisChoice();
   const { agent, fibTf } = choice;
   const isFibonacci = agent === FIBONACCI;
@@ -33,14 +31,14 @@ export function AnalysisSection({ isActive }: { isActive: boolean }) {
     <section className="analysis-view" aria-labelledby="analysis-title" hidden={!isActive}>
       <div className="card analysis-card">
         <div className="card-head">
-          <h2 id="analysis-title">{isFibonacci ? "Análisis · Fibonacci en el oro" : analysisTitle(mode)}</h2>
+          <h2 id="analysis-title">{isFibonacci ? "Análisis · Fibonacci en el oro" : ANALYSIS_TITLE}</h2>
           <RefreshButton label="Actualizar análisis" isLoading={isLoading} onClick={refresh} />
         </div>
         <Tabs current={agent} onChange={(next) => change({ agent: next })} />
         {isFibonacci ? (
           <FibonacciAnalysis loaded={fibonacci} timeframe={fibTf} onTimeframe={(next) => change({ fibTf: next })} />
         ) : (
-          <AgentAnalysis loaded={history} agent={agent} chosen={choice} onChange={change} clock={savedClock()} mode={mode} />
+          <AgentAnalysis loaded={history} agent={agent} chosen={choice} onChange={change} clock={savedClock()} />
         )}
       </div>
     </section>

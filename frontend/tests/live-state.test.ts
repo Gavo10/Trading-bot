@@ -69,10 +69,9 @@ describe("estado de la conexión", () => {
     expect(connectionStatus(applyMessage(state, update({ broker_connected: false }), 3000), 3000)).toBe("offline");
   });
 
-  it("mientras no se conoce la cuenta, operar se trata como real", () => {
-    const state = loadedState({}, { mode: "operar" });
+  it("mientras no se conoce la cuenta, se trata como real", () => {
+    const state = loadedState();
     expect(isRealAccount(state)).toBe(false);
     expect(isRealAccount({ ...state, account: null })).toBe(true);
-    expect(isRealAccount(loadedState({ account: null }))).toBe(false);
   });
 });

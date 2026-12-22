@@ -2,9 +2,25 @@ import { act, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { account, history, openSignal, position, signal, telegramTrade, telegramView, update } from "./builders";
 import { FakeSocket, button, renderApp } from "./harness";
+import type { MoveLevel } from "@/shared/trading/trades";
 
-// La gráfica dibuja en un canvas, que jsdom no tiene.
-vi.mock("@/features/chart", () => ({ ChartCard: () => null }));
+// La gráfica dibuja en un canvas, que jsdom no tiene. Se guarda cómo envía el SL o el TP arrastrado.
+const chart = vi.hoisted(() => ({ moveLevel: null as MoveLevel | null }));
+vi.mock("@/features/chart", () => ({
+  ChartCard: ({ onMoveLevel }: { onMoveLevel: MoveLevel }) => {
+    chart.moveLevel = onMoveLevel;
+    return null;
+  },
+}));
+
+/** Lo que haría confirmar en la gráfica los niveles soltados. */
+function drop(id: string, levels: { sl?: number; tp?: number }): Promise<boolean> {
+  let sent: Promise<boolean> = Promise.resolve(false);
+  act(() => {
+    sent = chart.moveLevel?.(id, levels) ?? sent;
+  });
+  return sent;
+}
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -125,6 +141,44 @@ describe("cerrar", () => {
   });
 });
 
+describe("SL y TP arrastrados en la gráfica", () => {
+  it.each([
+    ["una señal", { signals: [openSignal()] }, "XAUUSD-1", "/api/signals/XAUUSD-1/levels?symbol=XAUUSD"],
+    ["una de Telegram", { telegram: telegramView([telegramTrade()]) }, "tg-100:3", "/api/telegram/100%3A3/levels"],
+    ["una de fuera", { positions: [position()] }, "pos-601", "/api/positions/601/levels?symbol=XAUUSD"],
+  ])("%s: envía solo el nivel movido y, si se rechaza, lo dice en su tarjeta", async (_, changes, id, url) => {
+    const { server } = renderApp(changes);
+    const sent = drop(id, { tp: 2300.5 });
+    expect(server.calls).toEqual([{ method: "PUT", url, body: { sl: null, tp: 2300.5 } }]);
+    await server.reply({ status: 409, body: { detail: "El TP de una venta tiene que quedar por debajo." } });
+    expect(await sent).toBe(false);
+    expect(alertTexts()).toEqual([expect.stringContaining("El TP de una venta tiene que quedar por debajo.")]);
+  });
+
+  it("si no se sabe si entró, no deja mover nada más de esa operación hasta comprobarlo", async () => {
+    const { server, user } = renderApp({ signals: [openSignal()] });
+    const first = drop("XAUUSD-1", { sl: 2270.1, tp: 2310 });
+    expect(server.calls[0]?.body).toEqual({ sl: 2270.1, tp: 2310 });
+    await server.reply({ status: 504, body: { detail: "Sin respuesta." } });
+    expect(await first).toBe(false);
+    expect(await drop("XAUUSD-1", { sl: 2271 })).toBe(false);
+    expect(server.calls).toHaveLength(1);
+    await user.click(button("Ya lo comprobé"));
+    const second = drop("XAUUSD-1", { sl: 2271 });
+    await server.reply({ body: { signals: [openSignal({ sl: 2271 })] } });
+    expect(await second).toBe(true);
+    expect(server.calls).toHaveLength(2);
+  });
+
+  it("una operación que ya no está, o sin conexión, no envía nada", async () => {
+    const { server } = renderApp({ signals: [openSignal()] });
+    expect(await drop("XAUUSD-9", { tp: 2300 })).toBe(false);
+    FakeSocket.last.drop();
+    expect(await drop("XAUUSD-1", { tp: 2300 })).toBe(false);
+    expect(server.calls).toHaveLength(0);
+  });
+});
+
 describe("cerrar en TP", () => {
   it.each([
     ["una señal", { signals: [openSignal()] }, "/api/signals/XAUUSD-1/close-at?symbol=XAUUSD"],
@@ -151,19 +205,11 @@ describe("cerrar en TP", () => {
   });
 });
 
-describe("modo", () => {
-  it("simulado: nada dice que sea de MetaTrader ni real", () => {
-    renderApp({ signals: [signal(), openSignal({ id: "XAUUSD-2" })], positions: [position()] });
-    expect(screen.getByText("Modo simulado")).toBeDefined();
-    expect(button("Aceptar").title).toMatch(/simulada/);
-    const titles = [...document.querySelectorAll(".signals [title], .daily-card [title]")].map((e) => (e as HTMLElement).title);
-    expect(`${document.querySelector("main")?.textContent} ${titles.join(" ")}`).not.toMatch(/en MetaTrader|historial real|MT5 #/i);
-  });
-
-  it("operar con cuenta real: lo avisa", async () => {
+describe("cuenta", () => {
+  it("real: lo avisa", async () => {
     const confirm = vi.fn(() => false);
     vi.stubGlobal("confirm", confirm);
-    const { server, user } = renderApp({ signals: [signal()], account: account({ demo: false }) }, { mode: "operar" });
+    const { server, user } = renderApp({ signals: [signal()], account: account({ demo: false }) });
     expect(screen.getByText("Modo operar · cuenta REAL")).toBeDefined();
     expect(button("Aceptar").title).toContain("REAL");
     await user.click(screen.getByRole("checkbox", { name: "Ejecutar solas" }));
@@ -171,8 +217,8 @@ describe("modo", () => {
     expect(server.calls).toHaveLength(0);
   });
 
-  it("operar con cuenta demo: no dice REAL", () => {
-    renderApp({ signals: [signal()] }, { mode: "operar" });
+  it("demo: no dice REAL", () => {
+    renderApp({ signals: [signal()] });
     expect(screen.getByText("Modo operar")).toBeDefined();
     expect(button("Aceptar").title).not.toContain("REAL");
   });

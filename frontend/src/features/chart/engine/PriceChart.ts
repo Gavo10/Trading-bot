@@ -12,7 +12,7 @@ import type { Candle, ChartLevels, HistoryMessage, PublicZone, WatchItem } from 
 import { type Store, createStore } from "@/shared/lib/store";
 import { SIDE_ARROW } from "@/shared/trading/names";
 import { timeframeSeconds } from "@/shared/trading/timeframes";
-import type { ChartTrade } from "@/shared/trading/trades";
+import type { ChartTrade, MoveLevel, TradeLevel } from "@/shared/trading/trades";
 import { FibonacciLayer } from "@/shared/chart/FibonacciLayer";
 import { PriceLines } from "@/shared/chart/PriceLines";
 import { TimeScale } from "@/shared/chart/TimeScale";
@@ -35,10 +35,26 @@ export interface Legend {
   zones: readonly PublicZone[];
 }
 
+/** Un nivel soltado en la gráfica. `from`: el que tiene ahora la posición. */
+export interface DroppedLevel {
+  level: TradeLevel;
+  name: string;
+  price: number;
+  from: number | null;
+}
+
+/** El SL, el TP o los dos de una operación, soltados en la gráfica, que esperan a que se confirmen juntos. */
+export interface PendingLevel {
+  id: string;
+  levels: readonly DroppedLevel[];
+  isSending: boolean;
+}
+
 /** La gráfica de precio con todas sus capas. React solo le pasa datos: cada precio llega aquí sin volver a dibujar nada más. */
 export class PriceChart {
   readonly legend: Store<Legend> = createStore<Legend>({ bar: null, zones: [] });
   readonly note: Store<string>;
+  readonly pending: Store<PendingLevel | null> = createStore<PendingLevel | null>(null);
   readonly #container: HTMLElement;
   readonly #chart: IChartApi;
   readonly #candles: ISeriesApi<"Candlestick">;
@@ -54,6 +70,7 @@ export class PriceChart {
   readonly #levelLines: PriceLines;
   readonly #stopDrag: () => void;
   #digits = 2;
+  #moveLevel: MoveLevel | null = null;
   #lastBar: Candle | null = null;
   #zones: readonly PublicZone[] = [];
   #hover: Legend | null = null;
@@ -75,7 +92,39 @@ export class PriceChart {
     this.#levelLines = new PriceLines(this.#candles);
     this.#older = new OlderBars(this.#chart, this.#candles, this.#timeline, fetchOlder);
     this.note = this.#older.note;
-    this.#stopDrag = enableBoxDrag(container, this.#chart, this.#scale, this.#spans, this.#tradeLayers);
+    this.#stopDrag = enableBoxDrag(container, {
+      chart: this.#chart,
+      scale: this.#scale,
+      spans: this.#spans,
+      layers: this.#tradeLayers,
+      priceAt: (y) => {
+        const price = this.#candles.coordinateToPrice(y);
+        return price === null ? null : Number(price.toFixed(this.#digits));
+      },
+      onPreview: (id) => {
+        const layer = this.#tradeLayers.get(id);
+        if (layer) this.#tradeLines.get(id)?.replace(tradeLabels(layer.shown));
+      },
+      grabLevel: (id) => {
+        // El SL y el TP de la misma operación se confirman juntos; los de otra descartan lo pendiente.
+        if (this.pending.get()?.id !== id) this.cancelLevel();
+      },
+      drop: (id, level, price) => {
+        const trade = this.#tradeLayers.get(id)?.trade;
+        if (!trade) return;
+        const name = level === "sl" ? "SL" : trade.tpName;
+        const others = this.#pendingOf(id).filter((item) => item.level !== level);
+        const levels = [...others, { level, name, price, from: trade[level] }].toSorted((a, b) =>
+          a.level.localeCompare(b.level),
+        );
+        this.pending.set({ id, levels, isSending: false });
+      },
+      undo: (id, level) => {
+        const levels = this.#pendingOf(id).filter((item) => item.level !== level);
+        this.pending.set(levels.length ? { id, levels, isSending: false } : null);
+        this.#showPending(id);
+      },
+    });
     this.#chart.subscribeCrosshairMove(this.#onCrosshair);
     this.#chart.timeScale().subscribeSizeChange(() => {
       if (this.#isCenterPending) this.center();
@@ -170,6 +219,8 @@ export class PriceChart {
   /** Solo se vuelve a dibujar la operación que haya cambiado. */
   setTrades(trades: readonly ChartTrade[]): void {
     const wanted = new Map(trades.map((trade) => [trade.id, trade]));
+    const pending = this.pending.get();
+    if (pending && !pending.isSending && !wanted.get(pending.id)?.canMove) this.pending.set(null);
     for (const [id, layer] of this.#tradeLayers) {
       if (JSON.stringify(wanted.get(id)) === JSON.stringify(layer.trade)) continue;
       this.#candles.detachPrimitive(layer);
@@ -178,6 +229,51 @@ export class PriceChart {
       this.#tradeLines.delete(id);
     }
     for (const trade of trades) if (!this.#tradeLayers.has(trade.id)) this.#drawTrade(trade);
+    // Lo que sigue pendiente se ve donde se soltó aunque la operación se haya dibujado otra vez.
+    const still = this.pending.get();
+    if (still) this.#showPending(still.id);
+  }
+
+  /** Decimales de los precios del símbolo. */
+  get digits(): number {
+    return this.#digits;
+  }
+
+  /** Envía juntos el SL y el TP pendientes. Si no se aceptan, las líneas vuelven a donde estaban. */
+  async confirmLevel(): Promise<void> {
+    const pending = this.pending.get();
+    if (!pending || pending.isSending) return;
+    this.pending.set({ ...pending, isSending: true });
+    const levels = Object.fromEntries(pending.levels.map(({ level, price }) => [level, price]));
+    const isSent = (await this.#moveLevel?.(pending.id, levels)) ?? false;
+    if (this.pending.get()?.id !== pending.id) return;
+    this.pending.set(null);
+    // Si se envió, la operación llega con sus niveles nuevos y se dibuja otra vez.
+    if (!isSent) this.#showPending(pending.id);
+  }
+
+  /** Descarta lo pendiente: las líneas vuelven a donde estaban. */
+  cancelLevel(): void {
+    const pending = this.pending.get();
+    if (!pending || pending.isSending) return;
+    this.pending.set(null);
+    this.#showPending(pending.id);
+  }
+
+  #pendingOf(id: string): readonly DroppedLevel[] {
+    const pending = this.pending.get();
+    return pending?.id === id ? pending.levels : [];
+  }
+
+  /** Dibuja la operación con sus niveles pendientes, o con los suyos si no hay. */
+  #showPending(id: string): void {
+    const layer = this.#tradeLayers.get(id);
+    if (!layer) return;
+    const preview = Object.fromEntries(this.#pendingOf(id).map(({ level, price }) => [level, price]));
+    if (JSON.stringify(preview) === JSON.stringify(layer.preview)) return;
+    layer.preview = preview;
+    layer.redraw();
+    this.#tradeLines.get(id)?.replace(tradeLabels(layer.shown));
   }
 
   #drawTrade(trade: ChartTrade): void {
@@ -187,6 +283,11 @@ export class PriceChart {
     const lines = new PriceLines(this.#candles);
     lines.replace(tradeLabels(trade));
     this.#tradeLines.set(trade.id, lines);
+  }
+
+  /** Quién envía el SL o el TP que se suelta en la gráfica. Sin él, las líneas no se pueden arrastrar a ningún sitio. */
+  setLevelMover(move: MoveLevel | null): void {
+    this.#moveLevel = move;
   }
 
   /** Si la operación no se ve entera, desplaza la gráfica hasta ella. */

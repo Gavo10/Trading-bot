@@ -13,9 +13,6 @@ import { ANALYSIS_CHOICES, CHART_SIZE, FIBONACCI_RESPONSES, HISTORY, HISTORY_FIL
 vi.mock("@/features/history/hooks/useTradeChart", () => ({ useTradeChart: () => null }));
 vi.mock("@/features/analysis/hooks/useImpulseChart", () => ({ useImpulseChart: () => {} }));
 
-// La página original era la de operar de verdad: con ese modo los textos tienen que ser los mismos.
-const REAL = { mode: "operar" } as const;
-
 const find = (selector: string) => document.querySelector<HTMLElement>(selector);
 const texts = (selector: string, parent: ParentNode = document) => [...parent.querySelectorAll(selector)].map(textOf);
 const select = (label: string | RegExp) => optionsOf(screen.queryByLabelText<HTMLSelectElement>(label));
@@ -27,7 +24,7 @@ beforeEach(() => {
 
 async function openHistory(filters: object) {
   writeText(STORAGE_KEYS.historyFilters, JSON.stringify(filters));
-  const { server } = renderConnected(<HistorySection isActive />, REAL);
+  const { server } = renderConnected(<HistorySection isActive />);
   await server.reply({ body: HISTORY }, "/api/history");
   return server;
 }
@@ -78,7 +75,7 @@ describe("Análisis como el de la página original", () => {
 
   async function openAnalysis(choice: object, body: object, url: string) {
     writeText(STORAGE_KEYS.analysis, JSON.stringify(choice));
-    const { server } = renderConnected(<AnalysisSection isActive />, REAL);
+    const { server } = renderConnected(<AnalysisSection isActive />);
     await server.reply({ body }, url);
   }
 

@@ -2,7 +2,7 @@ import { memo } from "react";
 import type { PositionItem } from "@/shared/api/contract";
 import { serverMoment } from "@/shared/lib/format";
 import { useLive } from "@/shared/live/LiveProvider";
-import { digitsOf, isSimulated } from "@/shared/live/state";
+import { digitsOf } from "@/shared/live/state";
 import { positionId } from "@/shared/trading/trades";
 import { usePositionActions } from "../hooks/useSignalActions";
 import { originText, ticketText } from "../lib/signalText";
@@ -17,7 +17,6 @@ export const PositionCard = memo(function PositionCard({
 }: { position: PositionItem } & Selection) {
   const symbol = useLive((state) => state.symbolKey);
   const digits = useLive(digitsOf);
-  const simulated = useLive(isSimulated);
   const { actions, close } = usePositionActions(position, symbol);
   const price = (value: number) => (value ? value.toFixed(digits) : "—");
   return (
@@ -32,7 +31,7 @@ export const PositionCard = memo(function PositionCard({
       odds={<OddsLine odds={position} basis="distances" />}
       buttons={<CloseButton actions={actions} onClose={() => void close()} />}
       details={[
-        ["Ticket", ticketText(position.ticket, simulated)],
+        ["Ticket", ticketText(position.ticket)],
         ["Lotes", position.volume.toFixed(2)],
         ["Abierta", position.time > 0 && serverMoment(position.time)],
         ["Entrada", price(position.entry)],

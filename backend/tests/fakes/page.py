@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from app.assembly import create_services
-from app.core.config import Settings, TradingMode
+from app.core.config import Settings
 from app.domain.broker import Position
 from app.domain.models import ChannelMessage, OddsBasis
 from app.domain.telegram_lifecycle import advantage
@@ -18,7 +18,6 @@ from app.repositories.telegram_client import TelegramStatus
 from app.repositories.telegram_trades import TRADE_CODEC
 from app.services.position_monitor import ExternalPosition
 from tests.characterization import page_cases as cases
-from tests.characterization.generate_page_reference import read_csv
 from tests.characterization.service_cases import Clock, backtest_result
 from tests.fakes.broker import FakeBroker
 
@@ -31,10 +30,9 @@ class FakeSource:
     async def run(self, on_message: Callable[[ChannelMessage], Awaitable[None]]) -> None: ...
 
 
-def make_settings(folder: Path, mode: TradingMode = "operar") -> Settings:
+def make_settings(folder: Path) -> Settings:
     return Settings(
         _env_file=None,  # type: ignore[call-arg]
-        trading_mode=mode,
         data_dir=folder,
         symbol=cases.MAIN,
         extra_symbols=(cases.OTHER,),
@@ -49,14 +47,13 @@ class ServicePage:
         self,
         folder: Path,
         *,
-        mode: TradingMode = "operar",
         market: MarketData | None = None,
         trading: Trading | None = None,
     ) -> None:
         self.broker, self.clock = FakeBroker(), Clock()
-        self._settings = make_settings(folder, mode)
+        self._settings = make_settings(folder)
         self._broker = Broker(market or self.broker, trading or self.broker)
-        self.folder = folder / "simulado" if mode == "simulado" else folder
+        self.folder = folder
         self.restart()
         self.services.agents.set_enabled("telegram", True)
         for book in self.services.books.values():
@@ -110,9 +107,6 @@ class ServicePage:
     async def visible(self) -> list[str]:
         return [trade.id for trade in self.telegram.visible()]
 
-    async def csv(self) -> list[list[str]]:
-        return read_csv(self.folder / "registros" / "historial_telegram.csv")
-
     # ---------- Consultas ----------
 
     def set_signals(self, symbol: str, signals: list[dict[str, Any]]) -> None:
@@ -165,9 +159,9 @@ class ServicePage:
         if report is None:
             return None
         groups = {name: {"days": days, "currency": report.currency} for name, days in report.account.items()}
-        days = [{"date": day.isoformat(), **asdict(totals)} for day, totals in report.summary.operated]
-        operated = {"days": days, "currency": report.summary.currency}
-        return {**groups, "operated": operated, "excel": report.summary.saved}
+        days = [{"date": day.isoformat(), **asdict(totals)} for day, totals in report.operated]
+        operated = {"days": days, "currency": report.operated_currency}
+        return {**groups, "operated": operated}
 
     async def backtest(self, messages: list[dict[str, Any]]) -> Any:
         path = self._settings.data_dir / "registros" / "telegram_mensajes.json"

@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from pydantic import SecretStr
 
-from app.core.config import Settings, TradingMode
+from app.core.config import Settings
 from app.domain.broker import Fill, Quote
 from app.repositories.broker import factory
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
@@ -19,8 +19,7 @@ from app.repositories.broker.mt5_client import Mt5MarketClient, Mt5TradingClient
 from app.repositories.broker.mt5_market import Mt5Config
 from app.repositories.broker.mt5_orders import Mt5Orders
 from app.repositories.broker.mt5_process import Mt5Process
-from app.repositories.broker.simulated import SimulatedTrading
-from tests.fakes.metatrader import SERVER_NOW, FakeMetaTrader, Reply, make_position
+from tests.fakes.metatrader import SERVER_NOW, FakeMetaTrader, Reply
 
 TICKET = 900
 READ = "copy_rates_from_pos"
@@ -29,11 +28,11 @@ READ = "copy_rates_from_pos"
 class Child:
     """Un proceso de MetaTrader con la librería falsa, cuyo estado está en un archivo."""
 
-    def __init__(self, folder: Path, *, trading: bool = True) -> None:
+    def __init__(self, folder: Path) -> None:
         self.state = folder / "estado.pickle"
         self.fake = FakeMetaTrader()
         self.fake.state_file = self.state
-        self.config = Mt5Config(symbol="XAUUSD", symbols=("XAUUSD",), trading=trading, login=12345678)
+        self.config = Mt5Config(symbol="XAUUSD", symbols=("XAUUSD",), login=12345678)
 
     def saved(self) -> FakeMetaTrader:
         fake: FakeMetaTrader = pickle.loads(self.state.read_bytes())
@@ -203,28 +202,15 @@ def test_orders_go_before_background_reads_and_can_be_withdrawn(child: Child, tm
     assert child.saved().calls == [READ, "order_send", READ, READ, READ, "shutdown"]
 
 
-def test_simulated_process_cannot_send_orders_or_log_in(tmp_path: Path) -> None:
-    child = Child(tmp_path, trading=False)
-    child.fake.positions = [make_position(TICKET)]
-
+def test_only_the_listed_operations_can_be_called(child: Child) -> None:
     async def scenario(process: Mt5Process) -> None:
-        trading = Mt5TradingClient(process)
         await Mt5MarketClient(process).connect()
-        with pytest.raises(PermissionError):
-            await open_order(process)
-        with pytest.raises(PermissionError):
-            await trading.open_at_levels("XAUUSD", "long", 0.01, 2640.0, 2670.0, "TG")
-        with pytest.raises(PermissionError):
-            await trading.modify_position(TICKET, 2646.0, 2668.0)
-        with pytest.raises(PermissionError):
-            await trading.close_position(TICKET, "cierre")
         with pytest.raises(PermissionError):
             await process.order(Mt5Orders._send, {}, "", "")
 
     child.run(scenario)
 
-    saved = child.saved()
-    assert (saved.sent, saved.checked, saved.initialized) == ([], [], [{}])
+    assert (child.saved().sent, child.saved().checked) == ([], [])
 
 
 def test_library_that_does_not_load_is_explained(child: Child) -> None:
@@ -246,19 +232,15 @@ def test_process_that_cannot_start_is_a_connection_error(tmp_path: Path) -> None
     asyncio.run(scenario())
 
 
-# ---------- Elección del broker ----------
+# ---------- El broker de la aplicación ----------
 
 
-@pytest.mark.parametrize("mode", ["simulado", "operar"])
-def test_factory_follows_trading_mode(
-    child: Child, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mode: TradingMode
-) -> None:
-    """Abre, modifica y cierra en cada modo. Solo en «operar» llega algo a MetaTrader."""
+def test_the_default_settings_send_orders(child: Child, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Abre, modifica y cierra: todo llega a MetaTrader sin activar nada."""
     child.save()
     monkeypatch.setattr(factory, "Mt5Process", lambda config: Mt5Process(config, child.command))
     monkeypatch.setitem(Settings.model_config, "env_file", None)
     settings = Settings(
-        trading_mode=mode,
         allow_real_account=False,
         symbol="XAUUSD",
         extra_symbols=(),
@@ -271,7 +253,6 @@ def test_factory_follows_trading_mode(
 
     async def scenario() -> Fill:
         market, trading = factory.create_broker(settings)
-        assert isinstance(trading, SimulatedTrading) == (mode == "simulado")
         try:
             await market.connect()
             fill = await trading.open_by_distance("XAUUSD", "long", 0.02, 5.0, 25.0, "bot rsi M15", "app")
@@ -285,6 +266,6 @@ def test_factory_follows_trading_mode(
     fill = asyncio.run(scenario())
 
     saved = child.saved()
-    assert (fill.ticket < 0) == (mode == "simulado")
-    assert len(saved.sent) == (0 if mode == "simulado" else 4)
-    assert saved.initialized[0].get("login") == (None if mode == "simulado" else 12345678)
+    assert fill.ticket > 0
+    assert len(saved.sent) == 4
+    assert saved.initialized[0].get("login") == 12345678

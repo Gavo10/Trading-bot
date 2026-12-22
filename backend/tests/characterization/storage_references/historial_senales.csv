@@ -1,8 +1,0 @@
-﻿id,fecha_senal,temporalidad,patron,direccion,lote,entrada,sl,tp,probabilidad_pct,casos,decision,resultado,precio_salida,resultado_usd,fecha_resultado,ticket_mt5,simbolo
-M15-1750005000-pullback-long,2025-06-15 16:30,M15,Pullback en tendencia,largo,0.02,2650.62,2645.5,2675.9,51.6,64,ejecutada,ganadora,2675.9,25.4,2025-06-15 17:11,105,XAUUSD
-M15-1750005900-pullback-long,2025-06-15 16:45,M15,Pullback en tendencia,largo,0.02,2650.62,2645.5,2675.9,51.6,64,ejecutada,perdedora,2645.5,-5.0,2025-06-15 17:11,106,XAUUSD
-M15-1750006800-pullback-long,2025-06-15 17:00,M15,Pullback en tendencia,largo,0.02,2650.62,2645.5,2675.9,51.6,64,ejecutada,cerrada manualmente,2651.0,0.0,2025-06-15 17:11,107,XAUUSD
-M15-1750007700-fvg-long,2025-06-15 17:15,M15,Order Block H4,largo,0.01,2650.12,2645.0,2675.4,,0,rechazada,ganadora,2655.2,5.08,2025-06-15 17:53,,XAUUSD
-M15-1750008600-fvg-long,2025-06-15 17:30,M15,Order Block H4,largo,0.01,2650.12,2645.0,2675.4,,0,no aceptada a tiempo,perdedora,2655.2,5.08,2025-06-15 17:54,,XAUUSD
-M15-1750009500-fvg-long,2025-06-15 17:45,M15,Order Block H4,largo,0.01,2650.12,2645.0,2675.4,,0,quitada (agente apagado),sin resultado,2655.2,5.08,2025-06-15 17:55,,XAUUSD
-M15-1750010400-fvg-long,2025-06-15 18:00,M15,Order Block H4,largo,0.01,2650.12,2645.0,2675.4,,0,no aceptada a tiempo,ganadora,2655.2,5.08,2025-06-15 17:56,,XAUUSD

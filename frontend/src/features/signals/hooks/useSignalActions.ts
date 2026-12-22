@@ -14,7 +14,8 @@ function useApplyResponse() {
   };
 }
 
-const tradeState =
+/** Cómo está la operación para una acción: si cambia, sus avisos dejan de valer. */
+export const tradeState =
   (item: Pick<SignalItem | TelegramItem, "status" | "ticket" | "close_at">, outcome: string | null) =>
   (action: TradeAction): string =>
     [item.status, item.ticket, outcome, action === "close-at" && item.close_at].join(":");
@@ -24,7 +25,7 @@ export function useSignalActions(signal: SignalItem) {
   const apply = useApplyResponse();
   const { id, symbol } = signal;
 
-  const decide = async (action: Exclude<TradeAction, "close-at">) => {
+  const decide = async (action: Exclude<TradeAction, "close-at" | "levels">) => {
     const path = { signal_id: id, action };
     const send = () => request("POST /api/signals/{signal_id}/{action}", { path, query: { symbol } });
     apply(symbol, await actions.send(action, send));

@@ -154,7 +154,7 @@ def test_the_demo_starts_and_closes(settings: Settings, tmp_path: Path) -> None:
             while True:
                 with contextlib.suppress(OSError):
                     async with connect(f"{own.replace('http', 'ws')}/ws", origin=own) as page:  # type: ignore[arg-type]
-                        assert '"mode":"simulado"' in str(await page.recv())
+                        assert '"type":"history"' in str(await page.recv())
                         break
                 await asyncio.sleep(0.2)
             assert (await client.get("/api/history")).json()["rows"]

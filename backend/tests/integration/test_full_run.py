@@ -13,13 +13,13 @@ from app.domain.broker import Quote
 from app.domain.models import Bar, ChannelMessage, Signal
 from app.repositories.broker.errors import BrokerConnectionError
 from app.repositories.broker.factory import Broker
-from app.repositories.broker.simulated import SimulatedTrading
 from tests.characterization.candles import M15, MARKETS, history, resample
 from tests.characterization.page_cases import MAIN, PULSE, key
 from tests.characterization.service_cases import backtest_result
 from tests.fakes.broker import FakeBroker
 from tests.fakes.market import GOLD
 from tests.fakes.page import FakeSource, ServicePage, make_settings
+from tests.fakes.simulated import SimulatedTrading
 
 LATER = 1040 * 7 * 86400  # las velas se ponen en el futuro: así su día es siempre el último del resultado por día
 SIGNAL_TIME = 1_775_223_000 + LATER  # vela de M15 con un pullback alcista en el historial inventado
@@ -34,9 +34,9 @@ class Run:
         self.restart()
 
     def restart(self) -> None:
-        trading = SimulatedTrading(self.market, self.folder / "simulado" / "simulado.json")
+        trading = SimulatedTrading(self.market, self.folder / "simulado.json")
         clock = self.page.clock if hasattr(self, "page") else None
-        self.page = ServicePage(self.folder, mode="simulado", market=self.market, trading=trading)
+        self.page = ServicePage(self.folder, market=self.market, trading=trading)
         if clock:
             self.page.clock.now = clock.now
         backtests = cast(Any, self.page.services.backtests)
@@ -107,25 +107,8 @@ def test_from_the_signal_to_the_history(tmp_path: Path) -> None:
         assert [row.trade.profit for row in rows] == [trade.pnl, closed.pnl]
         report = await run.page.services.daily.refresh()
         assert report is not None
-        assert report.summary.saved
+        assert sum(totals.profit for _, totals in report.operated) == pytest.approx(closed.pnl)
         assert sum(day.profit for day in report.account["all"]) == pytest.approx(trade.pnl + closed.pnl)
-
-        assert run.market.orders == []  # a MetaTrader no llega ninguna orden
-        assert [path.name for path in tmp_path.iterdir()] == ["simulado"]
-
-    asyncio.run(scenario())
-
-
-def test_operating_data_is_not_touched_in_simulated_mode(tmp_path: Path) -> None:
-    async def scenario() -> None:
-        real = ServicePage(tmp_path)
-        await real.message(1, "GOLD BUY ZONE 2650 - 2646\nSL 2640\nTP1 2655\nTP2 2660")
-        before = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
-        assert before
-        run = Run(tmp_path)
-        assert run.page.telegram.all_trades() == []
-        await run.page.message(2, "GOLD SELL ZONE 2650 - 2654\nSL 2660\nTP1 2645\nTP2 2640")
-        assert {path: path.read_bytes() for path in before} == before
 
     asyncio.run(scenario())
 

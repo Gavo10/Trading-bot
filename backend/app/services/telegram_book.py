@@ -16,7 +16,6 @@ from app.domain.lifecycle import DOUBT_SECONDS
 from app.domain.models import VISIBLE_TRADES, ChannelMessage, OpenAttempt, TelegramTrade
 from app.domain.telegram_channels import order_comment
 from app.domain.telegram_parser import Announcement, InvalidSignal, OtherSymbol, TargetHit, TelegramSignal, parse
-from app.repositories.history_csv import TelegramHistory
 from app.repositories.telegram_trades import TelegramTradeRepository
 from app.services.errors import NotFoundError
 from app.services.signal_service import SignalService
@@ -27,25 +26,19 @@ _IN_DOUBT = "Orden enviada: falta que MetaTrader confirme si entró."
 
 
 class TelegramBook:
-    """`main`: el símbolo que se opera; `simulated`: si las órdenes se simulan."""
+    """`main`: el símbolo que se opera."""
 
     def __init__(
         self,
         *,
         main: SignalService,
-        simulated: bool,
         repository: TelegramTradeRepository,
-        history: TelegramHistory,
         clock: Callable[[], float] = time.time,
     ) -> None:
         self.advantage = 0.0  # la de los canales sobre entrar al azar (`telegram_lifecycle.advantage`)
-        self._main, self._simulated, self._clock = main, simulated, clock
-        self._repository, self._history = repository, history
+        self._main, self._clock = main, clock
+        self._repository = repository
         self._trades = {trade.id: trade for trade in repository.load()}
-        if foreign := [
-            t.id for t in self._trades.values() if self._is_foreign(t) and t.status in ("open", "executing")
-        ]:
-            log.warning("Telegram: hay operaciones del otro modo, que no se gestionan: %s", ", ".join(foreign))
         self._recover_cut_openings()
 
     @property
@@ -56,18 +49,12 @@ class TelegramBook:
     def lot(self) -> float:
         return self._main.lot
 
-    def _is_foreign(self, trade: TelegramTrade) -> bool:
-        """Se abrió, o se intentó, en el otro modo. Los tickets simulados son negativos."""
-        if trade.ticket:
-            return (trade.ticket < 0) != self._simulated
-        return trade.opening is not None and trade.opening.simulated != self._simulated
-
     def _recover_cut_openings(self) -> None:
         """Una señal que sigue en «executing» sin más datos se cortó al enviarla: es una orden en duda. Se busca desde
         la hora del mensaje, que en UTC nunca va por delante de la de un servidor al este de Londres."""
         cut = [t for t in self._trades.values() if t.status == "executing" and t.opening is None]
         for trade in cut:
-            trade.opening = OpenAttempt(int(trade.posted), self._clock(), "telegram", self._simulated)
+            trade.opening = OpenAttempt(int(trade.posted), self._clock(), "telegram")
             trade.note = _IN_DOUBT
             log.warning("Telegram %s: el programa se cerró al enviar su orden. Se busca en MetaTrader", trade.id)
         if cut:
@@ -89,16 +76,12 @@ class TelegramBook:
 
     def visible(self) -> list[TelegramTrade]:
         """Las que muestra la página, de la más reciente a la más antigua."""
-        shown = (
-            t
-            for t in self._trades.values()
-            if t.status in VISIBLE_TRADES and not (t.hidden or t.closing or self._is_foreign(t))
-        )
+        shown = (t for t in self._trades.values() if t.status in VISIBLE_TRADES and not (t.hidden or t.closing))
         return [replace(t) for t in sorted(shown, key=lambda t: t.posted, reverse=True)]
 
     def open_trades(self) -> list[TelegramTrade]:
-        """Las que tienen una posición abierta en este modo."""
-        return [replace(t) for t in self._trades.values() if t.status == "open" and not self._is_foreign(t)]
+        """Las que tienen una posición abierta."""
+        return [replace(t) for t in self._trades.values() if t.status == "open"]
 
     def open_tickets(self) -> dict[int, str]:
         return {t.ticket: t.id for t in self.open_trades() if t.ticket}
@@ -110,7 +93,7 @@ class TelegramBook:
         return [
             LostOpening(t.id, t.side, "telegram", self.order_comment(t), t.opening.since, "telegram")
             for t in self._trades.values()
-            if t.status == "executing" and t.opening is not None and not self._is_foreign(t)
+            if t.status == "executing" and t.opening is not None
         ]
 
     @staticmethod
@@ -183,14 +166,13 @@ class TelegramBook:
         if notices:
             notice = max(notices, key=lambda t: t.msg_id)
             notice.status, notice.reason, notice.decided = "expired", "sus niveles llegaron en otro mensaje", now
-            notice.logged = True  # no lleva fila en el CSV
 
     # ---------- Apertura ----------
 
     def begin_opening(self, trade_id: str, since: int) -> None:
         """Se va a enviar su orden. Queda en duda hasta saber la respuesta, aunque el programa se cierre."""
         trade = self._find(trade_id)
-        trade.opening = OpenAttempt(since, self._clock(), "telegram", self._simulated)
+        trade.opening = OpenAttempt(since, self._clock(), "telegram")
         trade.note = _IN_DOUBT
         self._save()
 
@@ -220,7 +202,6 @@ class TelegramBook:
         trade.status, trade.reason, trade.decided = "skipped", reason, self._clock()
         trade.opening = trade.note = None
         log.info("Telegram %s (%s): no se opera: %s", trade.id, trade.channel, reason)
-        trade.logged = self._history.append(trade)
 
     # ---------- Posición ----------
 
@@ -232,7 +213,6 @@ class TelegramBook:
         if isinstance(status, ClosedStatus):
             lifecycle.close(trade, status, digits, self._clock())
             log.info("Telegram %s cerrada: %s, %s (TP tocados: %s)", trade_id, trade.outcome, trade.pnl, trade.stage)
-            trade.logged = self._history.append(trade)
             self._save()
             return True
         # Sigue abierta: si se ocultó al enviar el cierre, no entró y tiene que volver a verse.
@@ -254,9 +234,10 @@ class TelegramBook:
         log.info("Telegram %s: TP%s tocado, SL en %s", trade_id, stage, trade.cur_sl)
         self._save()
 
-    def set_close_at(self, trade_id: str, tp: int | None) -> None:
-        """TP en el que se cierra entera; None: el último."""
-        self._find(trade_id).close_at = tp
+    def set_close_at(self, trade_id: str, tp: int | None, *, final_tp: float | None = None) -> None:
+        """TP en el que se cierra entera; None: el último, o `final_tp` si lo había movido el usuario."""
+        trade = self._find(trade_id)
+        trade.close_at, trade.final_tp = tp, final_tp if tp is not None else None
         self._save()
 
     def set_note(self, trade_id: str, note: str) -> None:
@@ -271,13 +252,12 @@ class TelegramBook:
     # ---------- Repaso ----------
 
     def sweep(self) -> bool:
-        """Caduca los avisos sin niveles, oculta las omitidas y reintenta el CSV. True si cambió algo."""
-        now, changed = self._clock(), self._write_pending_rows()
+        """Caduca los avisos sin niveles y oculta las omitidas. True si cambió algo."""
+        now, changed = self._clock(), False
         for trade in self._trades.values():
             if trade.status == "waiting" and now - trade.created >= lifecycle.WAIT_SECONDS:
                 trade.status, trade.decided = "expired", now
                 trade.reason = trade.note or "el aviso no trajo niveles a tiempo"
-                trade.logged = self._history.append(trade)
             elif (
                 trade.status == "skipped"
                 and not trade.hidden
@@ -290,15 +270,6 @@ class TelegramBook:
         if changed:
             self._save()
         return changed
-
-    def _write_pending_rows(self) -> bool:
-        """Las filas que no se pudieron escribir. Al arrancar faltan las que quedaron sin escribir al cerrar."""
-        unlogged = [t for t in self._trades.values() if t.status in ("closed", "skipped", "expired") and not t.logged]
-        if not self._history.flush() or not unlogged:
-            return False
-        for trade in unlogged:
-            trade.logged = True
-        return True
 
     def _save(self) -> None:
         """El repositorio recorta las terminadas más antiguas: las que devuelve son las que quedan."""

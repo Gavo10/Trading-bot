@@ -1,4 +1,4 @@
-"""Lo que comparten las órdenes reales y las simuladas: comprobaciones antes de enviar y forma de los resultados."""
+"""Reglas de las órdenes que no dependen de MetaTrader: comprobaciones antes de enviar y forma de los resultados."""
 
 from collections import defaultdict
 from collections.abc import Callable, Iterable

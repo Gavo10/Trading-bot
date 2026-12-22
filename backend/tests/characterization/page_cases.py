@@ -29,7 +29,12 @@ BUY = "GOLD BUY ZONE 2650 - 2646\nSL 2640\nTP1 2655\nTP2 2660\nTP3 2665"
 SELL = "7. GOLD SELL ZONE 2650 - 2654\nSL 2660\nTP1 2645\nTP2 2640"
 NOTICE, INVALID = "XAUUSD BUY NOW 2650", "GOLD BUY ZONE 2650 - 2646\nSL 2660\nTP1 2655\nTP2 2665"
 REJECTED = "MetaTrader rechazó la orden: No money (código 10019)."
-IGNORED_FIELDS = ("opening", "closing", "logged")  # `closing` se queda puesto en el original aunque siga abierta
+IGNORED_FIELDS = (
+    "opening",
+    "closing",
+    "logged",
+    "final_tp",
+)  # `final_tp` es nuevo; `closing` se queda puesto en el original
 COMPLETED_NOTICE = "sus niveles llegaron en otro mensaje"  # el original borra ese aviso
 
 
@@ -53,9 +58,6 @@ class PageDesk(Protocol):
     def record_odds(self, ticket: int, probability: float, basis: Any) -> None: ...
     def stored(self) -> list[dict[str, Any]]: ...
     async def visible(self) -> Any: ...
-    async def csv(self) -> Any:
-        """El histórico de Telegram, sin las fechas, que dependen de la zona horaria."""
-
     async def history(self) -> Any: ...
     async def trade_bars(self, symbol: str, start: int, end: int | None, timeframe: str | None) -> Any: ...
     async def older_bars(self, timeframe: str, before: int, count: int) -> Any: ...
@@ -85,7 +87,6 @@ class PageRecorder(Recorder):
 
     async def finish(self) -> None:
         await self.do("lista", self.desk.visible())
-        await self.do("csv", self.desk.csv())
 
 
 type Play = Callable[[PageRecorder], Awaitable[None]]

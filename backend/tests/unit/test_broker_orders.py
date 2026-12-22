@@ -29,7 +29,7 @@ ORDERS: dict[str, Order] = {
 
 def broker_with(fake: FakeMetaTrader, *, allow_real_account: bool = False) -> Mt5Orders:
     fake.positions = [make_position(TICKET)]
-    config = Mt5Config(symbol="XAUUSD", symbols=("XAUUSD",), trading=True, allow_real_account=allow_real_account)
+    config = Mt5Config(symbol="XAUUSD", symbols=("XAUUSD",), allow_real_account=allow_real_account)
     return Mt5Orders(fake, config)
 
 
@@ -97,9 +97,7 @@ def test_no_account_means_no_order(order: Order) -> None:
 def test_password_is_not_in_repr_errors_or_logs(caplog: pytest.LogCaptureFixture) -> None:
     caplog.set_level("DEBUG")
     fake = FakeMetaTrader()
-    config = Mt5Config(
-        symbol="XAUUSD", symbols=("XAUUSD",), trading=True, login=1, password=SecretStr("inventada"), server="Demo"
-    )
+    config = Mt5Config(symbol="XAUUSD", symbols=("XAUUSD",), login=1, password=SecretStr("inventada"), server="Demo")
     broker = Mt5Orders(fake, config)
     broker.connect()
     fake.can_initialize = False

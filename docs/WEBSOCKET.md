@@ -25,7 +25,6 @@ a todo lo anterior.
 | Campo | Qué es |
 |---|---|
 | `version` | versión de la página que entiende los mensajes: si no es la suya, debe recargarse |
-| `mode` | `simulado` u `operar`. Nuevo: el original no lo tenía |
 | `symbol`, `symbol_key` | el símbolo en el broker (`XAUUSD+`) y en la configuración (`XAUUSD`) |
 | `main_symbol`, `symbols` | el principal y todos, cada uno con `key` y `name` |
 | `digits`, `lot`, `timeframe` | decimales, lotaje (como `GET /api/lot`) y temporalidad |

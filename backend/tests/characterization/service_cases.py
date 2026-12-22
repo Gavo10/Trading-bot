@@ -20,8 +20,8 @@ from tests.fakes.market import START
 
 REFERENCES_DIR = Path(__file__).parent / "services_references"
 REJECTED = "MetaTrader rechazó el cambio: Invalid stops (código 10016)."
-# Los tres primeros no existen en el original. `closing` se queda puesto en él aunque la posición siga abierta.
-IGNORED = ("opening", "partial", "stop_pending", "closing")
+# Los tres primeros y `final_tp` no existen en el original. `closing` se queda puesto en él aunque siga abierta.
+IGNORED = ("opening", "partial", "stop_pending", "closing", "final_tp")
 OPTIONAL = ("planned", "parts", "prob_edge", "prob_open", "prob_target", "prob_live", "close_at_auto")
 LOST_ANSWER = Reply(OrderOutcomeUnknownError("MetaTrader no respondió a tiempo."), executes=True)
 NOW = 1_768_400_000.0

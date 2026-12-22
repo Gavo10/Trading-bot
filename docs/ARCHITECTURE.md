@@ -69,7 +69,7 @@ mezcla de responsabilidades. En JavaScript y CSS no se encontraron funciones, cl
 |---|---|---|
 | `backtest.VERDICTS` | sin referencias | eliminar |
 | `zones.describe` | sin referencias | eliminar |
-| Serie `"all"` que devuelve `DailySummary.update` | se calcula y nadie la lee | eliminar la serie; el Excel se conserva |
+| Serie `"all"` que devuelve `DailySummary.update` | se calcula y nadie la lee | eliminar la serie (y después los Excel: ADR 0005) |
 | `reached` y `targets` de `telegram_parser` | repiten `exits.reached` y `exits.stop_after` | unificar en `domain/exits.py` |
 | `_wilder` (2 copias) y `_ema` (2 copias) | duplicadas | unificar en `domain/indicators.py`, comparando resultados |
 | Segundos por temporalidad (4 copias en Python, 2 en JS) | duplicados | una sola definición por lenguaje |
@@ -120,7 +120,8 @@ Tradebot-with-metatrader/
 │   │   │   ├── telegram_service.py  abre las señales de Telegram y sube su SL
 │   │   │   ├── backtest_service.py  backtest, perfil de los canales y estudio de Fibonacci, en un hilo
 │   │   │   ├── history_service.py   historial de la cuenta
-│   │   │   ├── daily_service.py     resultado por día y Excel
+│   │   │   ├── daily_service.py     resultado por día
+│   │   │   ├── history_recorder.py  guarda el historial en CSV
 │   │   │   ├── chart_service.py     velas anteriores, de una operación y de Fibonacci
 │   │   │   ├── server_clock.py      horas del servidor del broker y UTC
 │   │   │   ├── connection.py        vigila la conexión con MetaTrader y la recupera
@@ -128,9 +129,9 @@ Tradebot-with-metatrader/
 │   │   │   ├── page_state.py        lo que enseña la página y ya está en memoria
 │   │   │   └── alerts.py            avisos de lo que no está a la vista
 │   │   ├── repositories/      disco y sistemas externos
-│   │   │   ├── broker/        datos de mercado y órdenes: MetaTrader o simulado (ver 6)
+│   │   │   ├── broker/        datos de mercado y órdenes: MetaTrader (ver 6)
 │   │   │   ├── signals.py, telegram_trades.py, settings.py, odds.py
-│   │   │   ├── history_csv.py, daily_excel.py, telegram_messages.py
+│   │   │   ├── history_csv.py, telegram_messages.py
 │   │   │   ├── paths.py, files.py, records.py   rutas, escritura atómica y conversión de los JSON
 │   │   │   └── telegram_client.py   mensajes de los canales, con Telethon
 │   │   └── api/               un router por tema
@@ -184,7 +185,8 @@ no los describe.
 | `GET/PUT /api/lot` | lotaje por símbolo |
 | `POST /api/daily/refresh` | resultado por día |
 | `POST /api/signals/{id}/{accept, close, reject, decline, dismiss}` | decisiones sobre una señal |
-| `PUT /api/signals/{id}/close-at`, `PUT /api/telegram/{id}/close-at`, `PUT /api/close-at-all` | TP en el que se cierra todo |
+| `PUT /api/signals/{id}/close-at`, `PUT /api/telegram/{id}/close-at`, `PUT /api/close-at-all` | TP en el que se cierra todo; al quitarlo vuelve el TP que tenía (`final_tp`) |
+| `PUT /api/signals/{id}/levels`, `PUT /api/telegram/{id}/levels`, `PUT /api/positions/{ticket}/levels` | SL y TP arrastrados en la gráfica y confirmados juntos con su botón; un TP nuevo sustituye al «cerrar en TP» |
 | `POST /api/telegram/{id}/close`, `POST /api/positions/{ticket}/close`, `POST /api/close-trades` | cierres |
 | `PUT /api/agents/{name}` | casillas de los agentes |
 | `GET /api/history`, `GET /api/trade-bars`, `GET /api/bars`, `GET /api/fibonacci` | consultas |
@@ -212,7 +214,7 @@ traducen en `api/errors.py`.
 `test_contract_parity.py` compara las respuestas y los mensajes. Solo cambia esto:
 
 - 503 y 504 en vez de 409 o 500 cuando falla la conexión o no se sabe si entró la orden, y 403 a lo que no es la página.
-- Campos nuevos: `mode` en `history` e `in_doubt` en las señales.
+- Campo nuevo: `in_doubt` en las señales.
 - Un dato que no ha cambiado no se vuelve a enviar, y `status` llega una vez, no en cada intento de conectar.
 - Sin `/docs` ni `/redoc`: cargan programas de otra web. Queda `/openapi.json`.
 
@@ -224,10 +226,7 @@ periódicas se paran mientras su sección no se ve.
 
 ## 6. Seguridad de las operaciones
 
-- `TRADING_MODE=simulado` por defecto: los precios son los de MetaTrader y las órdenes se simulan. Operar exige cambiarlo
-  a propósito.
-- En modo simulado el proceso de MetaTrader se crea sin las operaciones de órdenes y no inicia sesión, porque cambiaría
-  la cuenta del terminal que puede estar usando el original.
+- El programa siempre opera: no hay un modo simulado (`docs/adr/0006-siempre-en-modo-operar.md`).
 - Justo antes de cada orden se mira la cuenta abierta en el terminal. Si no es demo, hace falta `ALLOW_REAL_ACCOUNT=true`.
 - Solo `repositories/broker/mt5_orders.py` llama a `order_send`, y ninguna orden se reintenta sola.
 - Puerto 8010 por defecto, para no chocar con el original, que usa el 8000.
@@ -254,8 +253,8 @@ periódicas se paran mientras su sección no se ve.
 ### El broker
 
 `MarketData` (conexión, símbolos, velas y precios) y `Trading` (cuenta, posiciones y órdenes) son dos interfaces, en
-`repositories/broker/interface.py`. La parte de `Trading` que solo lee es `AccountReader`. `factory.create_broker` elige la segunda: `Mt5TradingClient` o `SimulatedTrading`, que
-solo recibe la primera.
+`repositories/broker/interface.py`. La parte de `Trading` que solo lee es `AccountReader`. `factory.create_broker` crea las dos para
+MetaTrader. `tests/fakes/simulated.py` tiene otra `Trading`, que simula las órdenes para las pruebas y la demostración.
 
 ```
 servicios -> Mt5MarketClient / Mt5TradingClient -> Mt5Process (cola, urgentes primero) -> mt5_child -> MetaTrader5
@@ -291,20 +290,6 @@ arrancar sigue en `executing` es una orden en duda: se busca desde la hora del m
 Al cerrar el programa se espera a las páginas abiertas 3 segundos como mucho, se paran los bucles, se espera a las órdenes
 en curso y después se cierra la conexión.
 
-Las operaciones de un modo no se gestionan, cierran ni muestran en el otro: se avisa en el registro al arrancar.
-
-### Datos de cada modo
-
-| Modo | Dónde se escribe |
-|---|---|
-| `operar` | `DATA_DIR`, donde también escribe el importador |
-| `simulado` | `DATA_DIR/simulado/` |
-
-Los mensajes exportados y la sesión de Telegram valen para los dos modos y están en `DATA_DIR`.
-
-Las posiciones simuladas se guardan en `simulado.json`, con tickets negativos para que nunca coincidan con uno real. Lo
-que no se simula está en `simulated.py`.
-
 ### Órdenes desde la interfaz
 
 En `frontend/`, todas las peticiones sobre operaciones pasan por `features/signals/lib/orderDesk.ts`: una en marcha por
@@ -322,7 +307,7 @@ otra web podría enviar órdenes a través de él (`dev-proxy.ts`).
 - **Servicios:** las decisiones de `server.py` y los servicios nuevos pasan por las mismas situaciones con el mismo broker
   falso. Los fallos corregidos se reproducen en el original. Telegram, el historial, las velas sueltas, el backtest y los
   avisos tienen su propia referencia (`page_references/`).
-- **Unitarias:** dominio y servicios con el broker simulado y una fuente de mercado falsa (`tests/fakes`).
+- **Unitarias:** dominio y servicios con un broker que simula las órdenes y una fuente de mercado falsa (`tests/fakes`).
 - **Contrato:** las rutas y `/ws` del original y los nuevos, en las mismas situaciones (`contract_references/`).
   Los tipos de la interfaz se generan desde el backend: `tsc` falla si lee un campo que no existe.
 - **Seguridad:** se recorren todas las rutas con peticiones ajenas. Una ruta nueva queda incluida sola.

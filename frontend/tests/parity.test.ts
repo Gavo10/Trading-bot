@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { barPath } from "@/features/account/lib/dailyChart";
-import { agentInfo } from "@/features/agents/lib/agentInfo";
 import { autoRuleText, telegramStatus } from "@/features/agents/lib/agentStatus";
 import { backtestLines, resultLine } from "@/features/agents/lib/backtestInfo";
 import { type Alert, alertText } from "@/features/alerts/lib/alertText";
@@ -13,7 +12,6 @@ import { formatLot } from "@/shared/trading/lot";
 import { signalSource } from "@/shared/trading/names";
 import { verdictSummary } from "@/shared/trading/verdict";
 import { backtest, patternsAgent, signal, telegramView, zonesAgent } from "./builders";
-import { loadedState } from "./liveState";
 import { BAR_TIMES, PANEL_CALLS, ZONES } from "./references/inputs";
 import references from "./references/panel.json";
 
@@ -77,19 +75,5 @@ describe("misma cifra y mismo texto que la página original", () => {
     const [call] = PANEL_CALLS.telegramProfileLines;
     const view = { ...telegramView(), profile: call?.args[0] } as unknown as Parameters<typeof telegramStatus>[0];
     expect(telegramStatus(view).details.slice(-2)).toEqual(references.telegramProfileLines[0]?.filter(Boolean));
-  });
-});
-
-describe("ventana de cada agente", () => {
-  const text = (mode: "simulado" | "operar") =>
-    (["patterns", "telegram", "zones", "auto"] as const)
-      .flatMap((agent) => agentInfo(agent, loadedState({}, { mode })))
-      .filter((section) => !section.title.startsWith("¿Es rentable?")) // el backtest sí usa el historial de MetaTrader
-      .flatMap((section) => section.lines)
-      .join("\n");
-
-  it("solo nombra MetaTrader al operar", () => {
-    expect(text("operar")).toContain("TP de la posición en MetaTrader");
-    expect(text("simulado")).not.toContain("en MetaTrader");
   });
 });

@@ -8,6 +8,7 @@ from app.api.schemas.trades import (
     CloseFailure,
     CloseTradesRequest,
     CloseTradesResponse,
+    LevelsRequest,
     PositionItem,
     PositionsResponse,
 )
@@ -28,6 +29,15 @@ async def _external(services: Services, book: SignalService) -> list[PositionIte
 async def close_position(ticket: int, book: BookDep, services: ServicesDep) -> PositionsResponse:
     """Cierra a mercado una posición del símbolo abierta fuera del programa. Si ya no está, no hace nada."""
     await services.orders.close_position(book.spec, ticket)
+    return PositionsResponse(positions=await _external(services, book))
+
+
+@router.put("/positions/{ticket}/levels")
+async def move_position_levels(
+    ticket: int, body: LevelsRequest, book: BookDep, services: ServicesDep
+) -> PositionsResponse:
+    """SL o TP arrastrado en la gráfica de una posición del símbolo abierta fuera del programa."""
+    await services.orders.move_position_levels(book.spec, ticket, body.sl, body.tp)
     return PositionsResponse(positions=await _external(services, book))
 
 

@@ -4,7 +4,7 @@
 *.session-journal
 
 # Datos locales (cuenta, señales, registros)
-data/
+/data/
 
 # Python
 .venv/
