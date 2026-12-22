@@ -1,4 +1,4 @@
-import type { ChartTrade } from "@/shared/trading/trades";
+import type { ChartTrade, TradeLevel } from "@/shared/trading/trades";
 import { Layer } from "@/shared/chart/Layer";
 import type { TimeScale } from "@/shared/chart/TimeScale";
 import type { BoxEdge, BoxSpans } from "./boxSpans";
@@ -6,7 +6,7 @@ import { type CanvasTarget, cssColor, withAlpha } from "@/shared/chart/canvas";
 
 const MIN_WIDTH = 8;
 
-interface Placed {
+export interface Placed {
   x1: number;
   x2: number;
   top: number;
@@ -22,12 +22,18 @@ export class TradeLayer extends Layer {
   placed: Placed | null = null;
   /** El borde que se está señalando o arrastrando. */
   hotEdge: BoxEdge | null = null;
+  /** La línea del SL o del TP que se está señalando o arrastrando. */
+  hotLevel: TradeLevel | null = null;
+  /** Dónde se está soltando el SL o el TP, hasta que llega la operación con su nivel nuevo. */
+  preview: Partial<Record<TradeLevel, number>> = {};
   readonly #scale: TimeScale;
   readonly #spans: BoxSpans;
   readonly #colors = {
     profit: withAlpha(cssColor("--up"), 0.16),
     risk: withAlpha(cssColor("--down"), 0.16),
     entry: cssColor("--text-secondary"),
+    tp: cssColor("--up"),
+    sl: cssColor("--down"),
   };
 
   constructor(trade: ChartTrade, scale: TimeScale, spans: BoxSpans) {
@@ -37,9 +43,15 @@ export class TradeLayer extends Layer {
     this.#spans = spans;
   }
 
+  /** La operación con el SL y el TP que se están arrastrando. */
+  get shown(): ChartTrade {
+    return { ...this.trade, ...this.preview };
+  }
+
   protected place(): void {
     this.placed = null;
-    const { series, trade } = this;
+    const { series } = this;
+    const trade = this.shown;
     const span = this.#spans.of(trade);
     const x1 = this.#scale.edge(span.start);
     const x2 = this.#scale.edge(span.end);
@@ -62,7 +74,7 @@ export class TradeLayer extends Layer {
   #draw(target: CanvasTarget): void {
     const { placed } = this;
     if (!placed) return;
-    target.useBitmapCoordinateSpace(({ context, horizontalPixelRatio: h, verticalPixelRatio: v }) => {
+    target.useBitmapCoordinateSpace(({ context, bitmapSize, horizontalPixelRatio: h, verticalPixelRatio: v }) => {
       const left = Math.round(placed.x1 * h);
       const width = Math.max(2, Math.round(placed.x2 * h) - left);
       const fill = (level: number | null, color: string) => {
@@ -84,6 +96,13 @@ export class TradeLayer extends Layer {
         context.fillRect(edge === "start" ? left : left + width - lineWidth, top, lineWidth, height);
       }
       context.globalAlpha = 1;
+      const hot = this.hotLevel && placed[this.hotLevel];
+      if (this.hotLevel && hot !== null && hot !== undefined) {
+        const thickness = Math.max(2, Math.round(2 * v));
+        context.fillStyle = this.#colors[this.hotLevel];
+        // Hasta el eje de precios: también se agarra a la derecha del recuadro.
+        context.fillRect(left, Math.round(hot * v) - Math.floor(thickness / 2), bitmapSize.width - left, thickness);
+      }
     });
   }
 }

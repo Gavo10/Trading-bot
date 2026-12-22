@@ -29,7 +29,12 @@ BUY = "GOLD BUY ZONE 2650 - 2646\nSL 2640\nTP1 2655\nTP2 2660\nTP3 2665"
 SELL = "7. GOLD SELL ZONE 2650 - 2654\nSL 2660\nTP1 2645\nTP2 2640"
 NOTICE, INVALID = "XAUUSD BUY NOW 2650", "GOLD BUY ZONE 2650 - 2646\nSL 2660\nTP1 2655\nTP2 2665"
 REJECTED = "MetaTrader rechazó la orden: No money (código 10019)."
-IGNORED_FIELDS = ("opening", "closing", "logged")  # `closing` se queda puesto en el original aunque siga abierta
+IGNORED_FIELDS = (
+    "opening",
+    "closing",
+    "logged",
+    "final_tp",
+)  # `final_tp` es nuevo; `closing` se queda puesto en el original
 COMPLETED_NOTICE = "sus niveles llegaron en otro mensaje"  # el original borra ese aviso
 
 

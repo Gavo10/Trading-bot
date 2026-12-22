@@ -45,6 +45,16 @@ export interface Contract {
       body: CloseAtRequest;
       response: SignalsResponse;
     };
+    "PUT /api/signals/{signal_id}/levels": {
+      path: {
+        signal_id: string;
+      };
+      query: {
+        symbol?: string | null;
+      };
+      body: LevelsRequest;
+      response: SignalsResponse;
+    };
     "POST /api/signals/{signal_id}/{action}": {
       path: {
         signal_id: string;
@@ -63,6 +73,14 @@ export interface Contract {
       body: CloseAtRequest;
       response: TelegramResponse;
     };
+    "PUT /api/telegram/{trade_id}/levels": {
+      path: {
+        trade_id: string;
+      };
+      query: {};
+      body: LevelsRequest;
+      response: TelegramResponse;
+    };
     "POST /api/telegram/{trade_id}/close": {
       path: {
         trade_id: string;
@@ -77,6 +95,16 @@ export interface Contract {
       query: {
         symbol?: string | null;
       };
+      response: PositionsResponse;
+    };
+    "PUT /api/positions/{ticket}/levels": {
+      path: {
+        ticket: number;
+      };
+      query: {
+        symbol?: string | null;
+      };
+      body: LevelsRequest;
       response: PositionsResponse;
     };
     "POST /api/close-trades": {
@@ -287,6 +315,16 @@ export interface SignalZone {
   start: number;
   bottom: number;
   top: number;
+}
+/**
+ * Precios nuevos del SL y del TP de una posición; null: el que tenga.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "LevelsRequest".
+ */
+export interface LevelsRequest {
+  sl?: number | null;
+  tp?: number | null;
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema

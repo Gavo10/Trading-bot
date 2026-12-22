@@ -23,17 +23,23 @@ interface ListProps {
   reveal: RevealTarget | null;
 }
 
+/**
+ * Por donde pasan las peticiones sobre operaciones, de las tarjetas y de la gráfica. Vive por encima de las dos para
+ * que una orden en duda bloquee lo mismo desde cualquiera.
+ */
+export function OrderDeskProvider({ children }: { children: ReactNode }) {
+  const [desk] = useState(() => new OrderDesk());
+  return <DeskContext value={desk}>{children}</DeskContext>;
+}
+
 /** `autoToggle`: la casilla «Ejecutar solas», que es de los agentes pero va en esta cabecera. */
 export function SignalsPanel({ autoToggle, ...list }: ListProps & { autoToggle: ReactNode }) {
-  const [desk] = useState(() => new OrderDesk());
   const symbol = useLive((state) => state.symbolKey);
   return (
-    <DeskContext value={desk}>
-      <aside className="card signals" aria-labelledby="signals-title">
-        {symbol && <SymbolControls symbol={symbol} autoToggle={autoToggle} />}
-        <SignalsList {...list} />
-      </aside>
-    </DeskContext>
+    <aside className="card signals" aria-labelledby="signals-title">
+      {symbol && <SymbolControls symbol={symbol} autoToggle={autoToggle} />}
+      <SignalsList {...list} />
+    </aside>
   );
 }
 

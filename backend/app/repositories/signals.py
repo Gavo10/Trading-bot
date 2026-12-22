@@ -17,7 +17,7 @@ SIGNAL_CODEC = RecordCodec(
     Signal,
     optional=(
         *("planned", "parts", "prob_edge", "prob_open", "prob_target", "prob_live", "close_at_auto", "closing"),
-        *("opening", "partial", "stop_pending"),
+        *("opening", "partial", "stop_pending", "final_tp"),
     ),
 )
 

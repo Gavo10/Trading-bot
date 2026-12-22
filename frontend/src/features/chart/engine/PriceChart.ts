@@ -12,7 +12,7 @@ import type { Candle, ChartLevels, HistoryMessage, PublicZone, WatchItem } from 
 import { type Store, createStore } from "@/shared/lib/store";
 import { SIDE_ARROW } from "@/shared/trading/names";
 import { timeframeSeconds } from "@/shared/trading/timeframes";
-import type { ChartTrade } from "@/shared/trading/trades";
+import type { ChartTrade, MoveLevel } from "@/shared/trading/trades";
 import { FibonacciLayer } from "@/shared/chart/FibonacciLayer";
 import { PriceLines } from "@/shared/chart/PriceLines";
 import { TimeScale } from "@/shared/chart/TimeScale";
@@ -54,6 +54,7 @@ export class PriceChart {
   readonly #levelLines: PriceLines;
   readonly #stopDrag: () => void;
   #digits = 2;
+  #moveLevel: MoveLevel | null = null;
   #lastBar: Candle | null = null;
   #zones: readonly PublicZone[] = [];
   #hover: Legend | null = null;
@@ -75,7 +76,21 @@ export class PriceChart {
     this.#levelLines = new PriceLines(this.#candles);
     this.#older = new OlderBars(this.#chart, this.#candles, this.#timeline, fetchOlder);
     this.note = this.#older.note;
-    this.#stopDrag = enableBoxDrag(container, this.#chart, this.#scale, this.#spans, this.#tradeLayers);
+    this.#stopDrag = enableBoxDrag(container, {
+      chart: this.#chart,
+      scale: this.#scale,
+      spans: this.#spans,
+      layers: this.#tradeLayers,
+      priceAt: (y) => {
+        const price = this.#candles.coordinateToPrice(y);
+        return price === null ? null : Number(price.toFixed(this.#digits));
+      },
+      onPreview: (id) => {
+        const layer = this.#tradeLayers.get(id);
+        if (layer) this.#tradeLines.get(id)?.replace(tradeLabels(layer.shown));
+      },
+      move: (id, level, price) => this.#moveLevel?.(id, level, price) ?? Promise.resolve(false),
+    });
     this.#chart.subscribeCrosshairMove(this.#onCrosshair);
     this.#chart.timeScale().subscribeSizeChange(() => {
       if (this.#isCenterPending) this.center();
@@ -187,6 +202,11 @@ export class PriceChart {
     const lines = new PriceLines(this.#candles);
     lines.replace(tradeLabels(trade));
     this.#tradeLines.set(trade.id, lines);
+  }
+
+  /** Quién envía el SL o el TP que se suelta en la gráfica. Sin él, las líneas no se pueden arrastrar a ningún sitio. */
+  setLevelMover(move: MoveLevel | null): void {
+    this.#moveLevel = move;
   }
 
   /** Si la operación no se ve entera, desplaza la gráfica hasta ella. */

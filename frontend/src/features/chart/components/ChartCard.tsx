@@ -1,5 +1,6 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useStore } from "@/shared/lib/store";
+import type { MoveLevel } from "@/shared/trading/trades";
 import type { PriceChart } from "../engine/PriceChart";
 import { useChartLayers } from "../hooks/useChartLayers";
 import { useLayerToggles } from "../hooks/useLayerToggles";
@@ -12,8 +13,8 @@ import { WatchPanel } from "./WatchPanel";
 import "@/shared/chart/overlays.css";
 import "./chart.css";
 
-/** `selectedTrade`: la única operación que se dibuja; null, todas. */
-export function ChartCard({ selectedTrade }: { selectedTrade: string | null }) {
+/** `selectedTrade`: la única operación que se dibuja; null, todas. `onMoveLevel`: envía el SL o el TP arrastrado. */
+export function ChartCard({ selectedTrade, onMoveLevel }: { selectedTrade: string | null; onMoveLevel: MoveLevel }) {
   const card = useRef<HTMLElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
@@ -23,6 +24,10 @@ export function ChartCard({ selectedTrade }: { selectedTrade: string | null }) {
   const chart = usePriceChart(container, overlay);
   useChartLayers(chart, toggles, selectedTrade);
   useOverlayPlacement(chart, { card, overlay, status, tools });
+  useEffect(() => {
+    chart?.setLevelMover(onMoveLevel);
+    return () => chart?.setLevelMover(null);
+  }, [chart, onMoveLevel]);
 
   return (
     <section className="card chart-card" aria-label="Gráfica de precio" ref={card}>

@@ -185,7 +185,8 @@ no los describe.
 | `GET/PUT /api/lot` | lotaje por símbolo |
 | `POST /api/daily/refresh` | resultado por día |
 | `POST /api/signals/{id}/{accept, close, reject, decline, dismiss}` | decisiones sobre una señal |
-| `PUT /api/signals/{id}/close-at`, `PUT /api/telegram/{id}/close-at`, `PUT /api/close-at-all` | TP en el que se cierra todo |
+| `PUT /api/signals/{id}/close-at`, `PUT /api/telegram/{id}/close-at`, `PUT /api/close-at-all` | TP en el que se cierra todo; al quitarlo vuelve el TP que tenía (`final_tp`) |
+| `PUT /api/signals/{id}/levels`, `PUT /api/telegram/{id}/levels`, `PUT /api/positions/{ticket}/levels` | SL o TP arrastrado en la gráfica; un TP nuevo sustituye al «cerrar en TP» |
 | `POST /api/telegram/{id}/close`, `POST /api/positions/{ticket}/close`, `POST /api/close-trades` | cierres |
 | `PUT /api/agents/{name}` | casillas de los agentes |
 | `GET /api/history`, `GET /api/trade-bars`, `GET /api/bars`, `GET /api/fibonacci` | consultas |

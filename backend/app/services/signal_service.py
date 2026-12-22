@@ -221,10 +221,14 @@ class SignalService:
         """Aviso de la tarjeta. Se guarda con el siguiente cambio."""
         self._find(signal_id).note = note
 
-    def set_close_at(self, signal_id: str, tp: int | None, *, auto: bool = False) -> None:
-        """TP en el que se cierra entera. `auto`: lo puso el botón del símbolo, no el usuario en la tarjeta."""
+    def set_close_at(
+        self, signal_id: str, tp: int | None, *, final_tp: float | None = None, auto: bool = False
+    ) -> None:
+        """TP en el que se cierra entera. `final_tp`: al que se vuelve al quitarlo. `auto`: lo puso el botón del
+        símbolo, no el usuario en la tarjeta."""
         signal = self._find(signal_id)
         signal.close_at, signal.close_at_auto = tp, auto and tp is not None
+        signal.final_tp = final_tp if tp is not None else None
         self._save()
 
     # ---------- Apertura ----------

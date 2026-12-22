@@ -47,6 +47,7 @@
 .chart { height: calc(100vh - 349px); min-height: 380px; }
 
 .chart.box-edge, .chart.box-edge * { cursor: ew-resize !important; }  /* sobre el borde de un recuadro */
+.chart.box-level, .chart.box-level * { cursor: ns-resize !important; }  /* sobre el SL o el TP de una operación abierta */
 /* OB / FVG, centrar y volver a cargar: abajo a la derecha de la gráfica, junto a los ejes  */
 .chart-tools {
   position: absolute;

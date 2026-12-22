@@ -145,6 +145,13 @@ class CloseAtRequest(ApiModel):
     tp: int | None = None
 
 
+class LevelsRequest(ApiModel):
+    """Precios nuevos del SL y del TP de una posición; null: el que tenga."""
+
+    sl: float | None = None
+    tp: float | None = None
+
+
 class CloseAtAllResponse(ApiModel):
     """`close_at_all`: TP elegido por símbolo; `errors`: las operaciones que no se pudieron cambiar."""
 

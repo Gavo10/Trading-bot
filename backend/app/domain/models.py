@@ -218,6 +218,7 @@ class Signal:
     prob_open: float | None = None
     prob_target: int | None = None
     prob_live: float | None = None
+    final_tp: float | None = None  # TP al que vuelve al quitar `close_at`: el que tenía antes, quizá movido a mano
     close_at_auto: bool = False  # `close_at` lo puso el botón del símbolo, no el usuario en la tarjeta
     closing: bool = False  # cierre enviado, pero aún no está en el historial de MetaTrader
     # Órdenes a medias. Se guardan antes de enviar nada, para que un reinicio no las pierda
@@ -267,6 +268,7 @@ class TelegramTrade:
     prob_target: int | None = None
     prob_live: float | None = None
     close_at: int | None = None
+    final_tp: float | None = None  # TP al que vuelve al quitar `close_at`: el que tenía antes, quizá movido a mano
     closing: bool = False
     hidden: bool = False  # omitida que ya no se muestra
     opening: OpenAttempt | None = None  # se guarda antes de enviar la orden, como en `Signal`

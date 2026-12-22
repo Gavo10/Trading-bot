@@ -2,9 +2,25 @@ import { act, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { account, history, openSignal, position, signal, telegramTrade, telegramView, update } from "./builders";
 import { FakeSocket, button, renderApp } from "./harness";
+import type { MoveLevel } from "@/shared/trading/trades";
 
-// La gráfica dibuja en un canvas, que jsdom no tiene.
-vi.mock("@/features/chart", () => ({ ChartCard: () => null }));
+// La gráfica dibuja en un canvas, que jsdom no tiene. Se guarda cómo envía el SL o el TP arrastrado.
+const chart = vi.hoisted(() => ({ moveLevel: null as MoveLevel | null }));
+vi.mock("@/features/chart", () => ({
+  ChartCard: ({ onMoveLevel }: { onMoveLevel: MoveLevel }) => {
+    chart.moveLevel = onMoveLevel;
+    return null;
+  },
+}));
+
+/** Lo que haría soltar una línea en la gráfica. */
+function drop(id: string, level: "sl" | "tp", price: number): Promise<boolean> {
+  let sent: Promise<boolean> = Promise.resolve(false);
+  act(() => {
+    sent = chart.moveLevel?.(id, level, price) ?? sent;
+  });
+  return sent;
+}
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -122,6 +138,43 @@ describe("cerrar", () => {
     ]);
     await server.reply({ body: { closed: 1, pnl: 0.25, gone: 0, errors: [], signals: [], positions: [] } });
     expect(screen.getByText(/Se cerró 1 operación de XAUUSD/)).toBeDefined();
+  });
+});
+
+describe("SL y TP arrastrados en la gráfica", () => {
+  it.each([
+    ["una señal", { signals: [openSignal()] }, "XAUUSD-1", "/api/signals/XAUUSD-1/levels?symbol=XAUUSD"],
+    ["una de Telegram", { telegram: telegramView([telegramTrade()]) }, "tg-100:3", "/api/telegram/100%3A3/levels"],
+    ["una de fuera", { positions: [position()] }, "pos-601", "/api/positions/601/levels?symbol=XAUUSD"],
+  ])("%s: envía solo el nivel movido y, si se rechaza, lo dice en su tarjeta", async (_, changes, id, url) => {
+    const { server } = renderApp(changes);
+    const sent = drop(id, "tp", 2300.5);
+    expect(server.calls).toEqual([{ method: "PUT", url, body: { sl: null, tp: 2300.5 } }]);
+    await server.reply({ status: 409, body: { detail: "El TP de una venta tiene que quedar por debajo." } });
+    expect(await sent).toBe(false);
+    expect(alertTexts()).toEqual([expect.stringContaining("El TP de una venta tiene que quedar por debajo.")]);
+  });
+
+  it("si no se sabe si entró, no deja mover nada más de esa operación hasta comprobarlo", async () => {
+    const { server, user } = renderApp({ signals: [openSignal()] });
+    const first = drop("XAUUSD-1", "sl", 2270.1);
+    await server.reply({ status: 504, body: { detail: "Sin respuesta." } });
+    expect(await first).toBe(false);
+    expect(await drop("XAUUSD-1", "sl", 2271)).toBe(false);
+    expect(server.calls).toHaveLength(1);
+    await user.click(button("Ya lo comprobé"));
+    const second = drop("XAUUSD-1", "sl", 2271);
+    await server.reply({ body: { signals: [openSignal({ sl: 2271 })] } });
+    expect(await second).toBe(true);
+    expect(server.calls).toHaveLength(2);
+  });
+
+  it("una operación que ya no está, o sin conexión, no envía nada", async () => {
+    const { server } = renderApp({ signals: [openSignal()] });
+    expect(await drop("XAUUSD-9", "tp", 2300)).toBe(false);
+    FakeSocket.last.drop();
+    expect(await drop("XAUUSD-1", "tp", 2300)).toBe(false);
+    expect(server.calls).toHaveLength(0);
   });
 });
 

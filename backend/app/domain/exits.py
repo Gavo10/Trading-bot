@@ -76,6 +76,20 @@ def tighter(side: Side, a: float, b: float) -> float:
     return max(a, b) if side == "long" else min(a, b)
 
 
+def level_problem(side: Side, price: float, sl: float | None, tp: float | None) -> str | None:
+    """Por qué no vale un SL o un TP nuevo con el precio de cierre actual (Bid en una compra, Ask en una venta), o
+    None si valen. El SL tiene que quedar del lado de las pérdidas y el TP del de las ganancias."""
+    is_long = side == "long"
+    trade, below, above = (
+        ("una compra", "por debajo", "por encima") if is_long else ("una venta", "por encima", "por debajo")
+    )
+    if sl is not None and (sl <= 0 or (sl >= price if is_long else sl <= price)):
+        return f"El SL de {trade} tiene que quedar {below} del precio actual ({price:g})."
+    if tp is not None and (tp <= 0 or (tp <= price if is_long else tp >= price)):
+        return f"El TP de {trade} tiene que quedar {above} del precio actual ({price:g})."
+    return None
+
+
 def stop_after(entry: float, sl: float, tps: Sequence[float], stage: int) -> float:
     """SL que corresponde tras tocar `stage` TP: el inicial, la entrada (TP1) o el TP anterior (TP2 en adelante)."""
     if stage <= 0:

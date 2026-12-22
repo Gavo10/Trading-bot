@@ -127,7 +127,7 @@ class OrderService:
         choice = min(book.close_at, len(signal.tps))
         try:
             if choice < len(signal.tps):  # en el último ya está
-                await self._move_target(book.spec, fill.ticket, signal.side, signal.tps, choice)
+                await self._move_target(book.spec, fill.ticket, signal.side, signal.tps, choice, None)
             book.set_close_at(signal_id, choice, auto=True)
         except (NotAllowedError, *BROKER_ERRORS) as error:
             book.set_note(signal_id, f"No se pudo poner su TP en TP{choice}: {error}")
@@ -286,30 +286,34 @@ class OrderService:
 
     async def set_close_at(self, book: TradeBook, signal_id: str, tp: int | None) -> None:
         """Pone el TP de la posición en el número `tp` de su escalera: MetaTrader la cierra entera al llegar, aunque el
-        programa esté apagado. None: en el último. Si el precio ya lo pasó, la cierra a mercado."""
+        programa esté apagado. None: vuelve al TP que tenía antes de elegir uno, que el usuario pudo mover; si no, al
+        último. Si el precio ya lo pasó, la cierra a mercado."""
         what = f"Cerrar {signal_id} en {_target_name(tp)}"
         await self._protected(what, self._set_close_at(book, signal_id, tp))
 
     async def _set_close_at(self, book: TradeBook, signal_id: str, tp: int | None) -> None:
         async with self._lock:
-            ticket = await self._choose_target(book, signal_id, tp)
-            book.set_close_at(signal_id, tp)
+            ticket, final_tp = await self._choose_target(book, signal_id, tp)
+            book.set_close_at(signal_id, tp, final_tp=final_tp)
             if (status := await self._status(ticket)) is not None:
                 book.update_position(signal_id, status)
 
     async def _set_close_at_auto(self, book: SignalService, signal_id: str, tp: int | None) -> None:
         async with self._lock:
-            await self._choose_target(book, signal_id, tp)
-            book.set_close_at(signal_id, tp, auto=True)
+            _, final_tp = await self._choose_target(book, signal_id, tp)
+            book.set_close_at(signal_id, tp, final_tp=final_tp, auto=True)
 
-    async def _choose_target(self, book: TradeBook, trade_id: str, tp: int | None) -> int:
-        """Lleva el TP de la posición al número `tp`. Devuelve su ticket."""
+    async def _choose_target(self, book: TradeBook, trade_id: str, tp: int | None) -> tuple[int, float | None]:
+        """Lleva el TP de la posición al número `tp`. Devuelve su ticket y el TP al que se volverá al quitarlo: el que
+        tenía al elegir el primero."""
         trade = book.get(trade_id)
         if not trade.ticket or trade.outcome is not None or not trade.tps:
             raise NotAllowedError("Solo se puede en operaciones abiertas con TP1, TP2 y TP3.")
         ticket = _open_ticket(book, trade)
-        await self._move_target(book.spec, ticket, trade.side, trade.tps, tp)
-        return ticket
+        before = await self._move_target(book.spec, ticket, trade.side, trade.tps, tp, trade.final_tp)
+        if tp is None:
+            return ticket, None
+        return ticket, trade.final_tp if trade.close_at else before or None
 
     async def close_all_at(self, book: SignalService, tp: int | None) -> list[OrderFailure]:
         """Botón TP1, TP2 o TP3 del símbolo: lo aplica a las abiertas que aún no llegaron a ese TP. Con None, las que
@@ -329,19 +333,74 @@ class OrderService:
         return failures
 
     async def _move_target(
-        self, spec: SymbolSpec, ticket: int, side: Side, tps: Sequence[float], choice: int | None
-    ) -> None:
+        self,
+        spec: SymbolSpec,
+        ticket: int,
+        side: Side,
+        tps: Sequence[float],
+        choice: int | None,
+        back_to: float | None,
+    ) -> float:
+        """Lleva el TP al número `choice` de `tps` o, con None, a `back_to` o al último. Devuelve el TP que tenía."""
         if choice is not None and not 1 <= choice <= min(3, len(tps)):
             raise NotAllowedError("Elige TP1, TP2 o TP3.")
         status = await self._trading.position_status(ticket, urgent=True)
         if not isinstance(status, OpenStatus):
             raise NotAllowedError(_ALREADY_CLOSED)
-        target = tps[choice - 1] if choice else tps[-1]
+        target = tps[choice - 1] if choice else back_to or tps[-1]
         quote = await self._market.quote(spec.name, urgent=True)
-        if choice and quote and exits.reached(side, (target,), 0, quote.bid, quote.ask):
-            await self._close(ticket, f"TP{choice} cierre")
+        if quote and exits.reached(side, (target,), 0, quote.bid, quote.ask):
+            await self._close(ticket, f"TP{choice} cierre" if choice else "TP cierre")
         else:
             await self._modify(spec, ticket, status.sl, target)
+        return status.tp
+
+    # ---------- SL y TP arrastrados en la gráfica ----------
+
+    async def move_levels(self, book: TradeBook, trade_id: str, sl: float | None, tp: float | None) -> None:
+        """Lleva el SL o el TP de una operación del programa a otro precio. None: el que tenga. Un TP movido a mano pasa
+        a ser el último: quita «Cerrar todo en» y es al que se vuelve al quitarlo después."""
+        await self._protected(f"SL/TP de {trade_id}", self._move_levels(book, trade_id, sl, tp))
+
+    async def _move_levels(self, book: TradeBook, trade_id: str, sl: float | None, tp: float | None) -> None:
+        async with self._lock:
+            trade = book.get(trade_id)
+            ticket = _open_ticket(book, trade)
+            await self._set_levels(book.spec, ticket, trade.side, sl, tp)
+            if tp is not None and (trade.close_at or trade.final_tp):
+                book.set_close_at(trade_id, None)
+            if (status := await self._status(ticket)) is not None:
+                book.update_position(trade_id, status)
+
+    async def move_position_levels(self, spec: SymbolSpec, ticket: int, sl: float | None, tp: float | None) -> None:
+        """Lo mismo con una posición del símbolo abierta fuera del programa."""
+        await self._protected(f"SL/TP de #{ticket}", self._move_position_levels(spec, ticket, sl, tp))
+
+    async def _move_position_levels(self, spec: SymbolSpec, ticket: int, sl: float | None, tp: float | None) -> None:
+        async with self._lock:
+            position = next((p for p in await self._positions(spec) if p.ticket == ticket), None)
+            if position is None:
+                raise NotAllowedError(_ALREADY_CLOSED)
+            await self._set_levels(spec, ticket, position.side, sl, tp)
+
+    async def _set_levels(self, spec: SymbolSpec, ticket: int, side: Side, sl: float | None, tp: float | None) -> None:
+        if sl is None and tp is None:
+            raise NotAllowedError("Falta el precio del SL o del TP.")
+        status = await self._trading.position_status(ticket, urgent=True)
+        if not isinstance(status, OpenStatus):
+            raise NotAllowedError(_ALREADY_CLOSED)
+        quote = await self._market.quote(spec.name, urgent=True)
+        if quote is None:
+            raise OrderRejectedError("MetaTrader 5 no responde: no hay precio del símbolo.")
+        new_sl = status.sl if sl is None else round(sl, spec.digits)
+        new_tp = status.tp if tp is None else round(tp, spec.digits)
+        price = quote.bid if side == "long" else quote.ask
+        problem = exits.level_problem(
+            side, price, new_sl if sl is not None else None, new_tp if tp is not None else None
+        )
+        if problem:
+            raise NotAllowedError(problem)
+        await self._modify(spec, ticket, new_sl, new_tp)
 
     # ---------- Escalera y trailing: los decide `exit_manager` ----------
 

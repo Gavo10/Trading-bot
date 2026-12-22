@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { grabAt } from "@/features/chart/engine/boxDrag";
 import { BoxSpans, moveEdge } from "@/features/chart/engine/boxSpans";
 import { Timeline } from "@/shared/chart/timeline";
 import { secondsToClose } from "@/features/chart/lib/countdown";
@@ -25,6 +26,38 @@ describe("operaciones en la gráfica", () => {
     expect(trades).toHaveLength(2);
     expect(trades.every((trade) => trade.start % STEP === 0 && trade.end === trade.start + 1800)).toBe(true);
     expect(trades[0]?.sl).toBeNull();
+  });
+
+  it("solo se mueven el SL y el TP de las abiertas y sin orden en duda", () => {
+    const signals = [openSignal(), openSignal({ id: "duda", in_doubt: true }), openSignal({ id: "fin", outcome: "won" })];
+    const trades = chartTrades({ signals, positions: [position()], telegram: [telegramTrade()] }, STEP);
+    expect(trades.map((trade) => [trade.id, trade.canMove])).toEqual([
+      ["XAUUSD-1", true],
+      ["duda", false],
+      ["fin", false],
+      ["pos-601", true],
+      ["tg-100:3", true],
+    ]);
+  });
+});
+
+describe("agarrar en la gráfica", () => {
+  const placed = { x1: 100, x2: 200, top: 50, bottom: 150, entry: 100, tp: 50, sl: 150 };
+  const box = (canMove = true) => [{ id: "a", placed, canMove }];
+
+  it("los bordes alargan o acortan y las líneas del SL y del TP suben o bajan", () => {
+    expect(grabAt(box(), { x: 103, y: 90 }, 800)).toEqual({ id: "a", edge: "start" });
+    expect(grabAt(box(), { x: 150, y: 53 }, 800)).toEqual({ id: "a", level: "tp" });
+    expect(grabAt(box(), { x: 150, y: 147 }, 800)).toEqual({ id: "a", level: "sl" });
+    expect(grabAt(box(), { x: 199, y: 149 }, 800)).toEqual({ id: "a", edge: "end" });
+    expect(grabAt(box(), { x: 600, y: 52 }, 800)).toEqual({ id: "a", level: "tp" });
+  });
+
+  it("nada lejos de las líneas, sobre el eje de precios ni en las que no se pueden mover", () => {
+    expect(grabAt(box(), { x: 150, y: 100 }, 800)).toBeNull();
+    expect(grabAt(box(), { x: 90, y: 50 }, 800)).toBeNull();
+    expect(grabAt(box(), { x: 150, y: 50 }, 120)).toBeNull();
+    expect(grabAt(box(false), { x: 150, y: 50 }, 800)).toBeNull();
   });
 });
 

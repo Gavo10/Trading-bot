@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { AccountCard, DailyCard } from "@/features/account";
 import { AgentsCard, AutoToggle } from "@/features/agents";
 import { ChartCard } from "@/features/chart";
-import { type RevealTarget, SignalsPanel } from "@/features/signals";
+import { OrderDeskProvider, type RevealTarget, SignalsPanel, useMoveLevel } from "@/features/signals";
 import { useLive } from "@/shared/live/LiveProvider";
 import { isShowingOldData } from "@/shared/live/state";
 
@@ -19,10 +19,18 @@ export function Panel({ isActive, reveal }: { isActive: boolean; reveal: RevealT
         <AgentsCard />
         <DailyCard />
       </div>
-      <div className="layout">
-        <SignalsPanel autoToggle={<AutoToggle />} selected={selected} onSelect={toggleSelected} reveal={reveal} />
-        <ChartCard selectedTrade={selected} />
-      </div>
+      <OrderDeskProvider>
+        <div className="layout">
+          <SignalsPanel autoToggle={<AutoToggle />} selected={selected} onSelect={toggleSelected} reveal={reveal} />
+          <TradesChart selected={selected} />
+        </div>
+      </OrderDeskProvider>
     </div>
   );
+}
+
+/** La gráfica, que mueve el SL y el TP por el mismo sitio que las tarjetas. */
+function TradesChart({ selected }: { selected: string | null }) {
+  const moveLevel = useMoveLevel();
+  return <ChartCard selectedTrade={selected} onMoveLevel={moveLevel} />;
 }

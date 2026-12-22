@@ -21,7 +21,12 @@ from legacy_formats import OBSOLETE_SIGNAL_FIELDS, upgrade_signal
 from tests.characterization import storage_cases as cases
 
 REFERENCES = cases.REFERENCES_DIR
-NEW_FIELDS = {"opening", "partial", "stop_pending"}  # órdenes a medias: el original no las guardaba
+NEW_FIELDS = {
+    "opening",
+    "partial",
+    "stop_pending",
+    "final_tp",
+}  # órdenes a medias y TP movido: el original no los guardaba
 
 
 def text_of(path: Path) -> str:

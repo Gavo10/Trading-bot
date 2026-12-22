@@ -96,6 +96,9 @@ class ServiceDesk:
     async def close_at(self, signal_id: str, tp: int | None) -> None:
         await self.orders.set_close_at(self.book, signal_id, tp)
 
+    async def move_levels(self, signal_id: str, sl: float | None = None, tp: float | None = None) -> None:
+        await self.orders.move_levels(self.book, signal_id, sl, tp)
+
     async def close_at_all(self, tp: int | None) -> Any:
         failures = await self.agents.set_close_at_all(SYMBOL, tp)
         return [f"#{failure.tickets[0]}: {failure.message}" for failure in failures]

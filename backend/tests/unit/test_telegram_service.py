@@ -341,3 +341,21 @@ def test_notice_completed_by_another_message_is_not_listed(tmp_path: Path) -> No
         assert (trade(page, 1).status, [t.id for t in page.telegram.visible()]) == ("expired", [key(2)])
 
     run(scenario())
+
+
+def test_a_moved_target_is_where_close_at_comes_back(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        page = ServicePage(tmp_path)
+        await page.message(1, BUY)
+        page.broker.price(2651.0)
+        page.broker.orders.clear()
+        await page.services.orders.move_levels(page.telegram, key(1), None, 2668.4)
+        await page.telegram_close_at(key(1), 1)
+        assert trade(page).final_tp == 2668.4
+        page.restart()
+        await page.telegram_close_at(key(1), None)
+        sent = [order[3] for order in page.broker.orders]
+        assert sent[0] == sent[-1] == 2668.4
+        assert (trade(page).cur_tp, trade(page).close_at, trade(page).final_tp) == (2668.4, None, None)
+
+    run(scenario())

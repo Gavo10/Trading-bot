@@ -16,7 +16,7 @@ TRADE_CODEC = RecordCodec(
     TelegramTrade,
     optional=(
         *("text", "fixes", "prob_edge", "prob_open", "prob_target", "prob_live"),
-        *("close_at", "closing", "hidden", "opening"),
+        *("close_at", "closing", "hidden", "opening", "final_tp"),
     ),
 )
 

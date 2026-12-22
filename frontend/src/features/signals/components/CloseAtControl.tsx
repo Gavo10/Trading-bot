@@ -32,7 +32,7 @@ export function CloseAtControl({ tps, closeAt, reached, actions, onChange }: Pro
               disabled={!actions.canSend("close-at") || (!isChosen && number <= reached)}
               title={
                 isChosen
-                  ? `Desactivar: la posición vuelve a cerrarse en TP${tps.length}`
+                  ? "Desactivar: la posición vuelve a cerrarse en el TP que tenía"
                   : `Cerrar la posición entera al llegar a TP${number} (${price.toFixed(digits)})`
               }
               onClick={() => onChange(isChosen ? null : number)}

@@ -234,9 +234,10 @@ class TelegramBook:
         log.info("Telegram %s: TP%s tocado, SL en %s", trade_id, stage, trade.cur_sl)
         self._save()
 
-    def set_close_at(self, trade_id: str, tp: int | None) -> None:
-        """TP en el que se cierra entera; None: el último."""
-        self._find(trade_id).close_at = tp
+    def set_close_at(self, trade_id: str, tp: int | None, *, final_tp: float | None = None) -> None:
+        """TP en el que se cierra entera; None: el último, o `final_tp` si lo había movido el usuario."""
+        trade = self._find(trade_id)
+        trade.close_at, trade.final_tp = tp, final_tp if tp is not None else None
         self._save()
 
     def set_note(self, trade_id: str, note: str) -> None:
