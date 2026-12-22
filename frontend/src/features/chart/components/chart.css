@@ -1,0 +1,188 @@
+/* Mostrar u ocultar los OB y FVG de la gráfica. El cuadrito imita su borde (continuo / discontinuo)
+   y se rellena con su color cuando se ven. */
+.zone-toggles { display: flex; gap: 4px; margin-right: 4px; }
+.zone-toggles button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.zone-toggles button::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+.zone-toggles button[data-kind="fvg"]::before { border-style: dashed; }
+.zone-toggles button:hover { border-color: var(--axis); color: var(--text-primary); }
+.zone-toggles button[aria-pressed="true"] { color: var(--text-primary); border-color: var(--axis); }
+.zone-toggles button[aria-pressed="true"][data-kind="ob"]::before { border-color: var(--zone-ob); background: var(--zone-ob); }
+.zone-toggles button[aria-pressed="true"][data-kind="fvg"]::before { border-color: var(--zone-fvg); background: var(--zone-fvg); }
+/* «S/R»: una raya roja (resistencia) sobre una azul (soporte); «Fibo»: tres rayas doradas. Grises si están ocultos. */
+.level-toggles button::before { width: 11px; height: 8px; border-width: 1.5px 0; border-style: solid; border-radius: 0; }
+.level-toggles button[data-level="fib"]::before {
+  height: 9px; border: 0;
+  background: linear-gradient(currentColor 0 0) 0 0 / 100% 1.5px no-repeat,
+              linear-gradient(currentColor 0 0) 0 50% / 100% 1.5px no-repeat,
+              linear-gradient(currentColor 0 0) 0 100% / 100% 1.5px no-repeat;
+}
+.level-toggles button[aria-pressed="true"][data-level="sr"]::before { border-top-color: var(--down); border-bottom-color: var(--up); }
+.level-toggles button[aria-pressed="true"][data-level="fib"]::before { color: var(--fib); }
+/* «Niveles»: una raya discontinua como las líneas de lo que esperan los agentes */
+.watch-toggles button::before { width: 12px; height: 0; border-width: 1.5px 0 0; border-style: dashed; border-radius: 0; }
+.watch-toggles button[aria-pressed="true"]::before { border-color: var(--text-primary); }
+
+.chart-card { position: relative; padding: 12px; }
+.chart { height: calc(100vh - 349px); min-height: 380px; }
+
+.chart.box-edge, .chart.box-edge * { cursor: ew-resize !important; }  /* sobre el borde de un recuadro */
+.chart.box-level, .chart.box-level * { cursor: ns-resize !important; }  /* sobre el SL o el TP de una operación abierta */
+/* OB / FVG, centrar y volver a cargar: abajo a la derecha de la gráfica, junto a los ejes  */
+.chart-tools {
+  position: absolute;
+  right: 92px;
+  bottom: 44px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;            /* si no caben (celular), en dos filas pegadas a la derecha */
+  justify-content: flex-end;
+  gap: 4px;
+}
+.chart-tools .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  background: var(--surface-1);
+}
+/* Leyenda y, debajo, qué esperan los agentes , arriba a la izquierda de la gráfica */
+.chart-overlay {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 140px);
+  pointer-events: none;
+}
+.chart-overlay .legend { position: static; }
+.watch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 460px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  box-shadow: 0 0 0 1px var(--grid);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;  /* el texto completo, al pasar el ratón */
+}
+.watch-head { color: var(--text-secondary); font-size: 11px; }
+.watch-row b { color: var(--text-primary); font-weight: 600; }
+.watch-row.muted, .watch-row.muted b { color: var(--text-secondary); font-weight: 500; }
+.watch-arrow { display: inline-block; width: 14px; }
+.watch-row[data-side="long"] .watch-arrow { color: var(--up); }
+.watch-row[data-side="short"] .watch-arrow { color: var(--down); }
+/* Tendencia de la temporalidad y cuánto falta para que cierre la vela, arriba a la derecha  */
+.chart-status {
+  position: absolute;
+  top: 16px;
+  right: 92px;  
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  box-shadow: 0 0 0 1px var(--grid);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chart-trend { color: var(--text-primary); font-size: 13px; font-weight: 600; cursor: help; }
+.chart-trend-arrow { margin-right: 5px; }
+.chart-trend[data-dir="up"] .chart-trend-arrow { color: var(--up); }
+.chart-trend[data-dir="down"] .chart-trend-arrow { color: var(--down); }
+.chart-trend[data-dir="flat"], .chart-trend[data-dir=""] { color: var(--text-secondary); font-weight: 500; }
+.chart-countdown { cursor: help; }
+.chart-countdown b { color: var(--text-primary); font-weight: 600; }
+/* Order Block / FVG bajo el cursor: el cuadrito lleva el color de la zona */
+.legend-zone::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 2px;
+  background: var(--zone-ob);
+}
+.legend-zone[data-kind="fvg"]::before { background: var(--zone-fvg); }
+
+@media (max-width: 700px) {
+  .chart { height: 70vh; }
+}
+
+/* En un móvil, los botones llevan solo su nombre o su dibujo: si no, no caben */
+@media (max-width: 520px) {
+  .watch-toggles .watch-label { display: none; }
+  .level-toggles button::before { display: none; }
+  .level-toggles button, .zone-toggles button { padding: 0 7px; }
+  .watch-panel { max-width: 240px; }
+}
+/* SL o TP soltado en la gráfica, pendiente de confirmar: abajo en el centro, donde no lo tapan los avisos */
+.level-confirm {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 8px;
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1px var(--axis);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.level-confirm b { color: var(--text-primary); }
+.level-confirm > span + span { padding-left: 8px; border-left: 1px solid var(--grid); }
+.level-confirm .level-from { color: var(--text-secondary); }
+.level-confirm button {
+  padding: 4px 10px;
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.level-confirm button.primary {
+  background: var(--button-active);
+  border-color: var(--button-active);
+  color: var(--button-active-text);
+}
+.level-confirm button:disabled { opacity: 0.5; cursor: default; }

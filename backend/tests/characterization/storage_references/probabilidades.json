@@ -1,0 +1,12 @@
+{
+ "501": {
+  "open": 0.618,
+  "basis": "estrategia",
+  "time": 1750000560
+ },
+ "502": {
+  "open": 0.4,
+  "basis": "telegram",
+  "time": 1750000560
+ }
+}

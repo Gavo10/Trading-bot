@@ -1,0 +1,138 @@
+.learning-view { padding: 16px 24px 24px; }
+@media (max-width: 700px) { .learning-view { padding: 12px; } }
+.learning-card { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 18px; max-width: 1480px; margin: 0 auto; }
+.learning-intro, .lesson-note { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.learning-layout { display: grid; gap: 14px 24px; align-items: start; }
+.lesson-menu { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.lesson-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lesson-group-name { margin: 0 4px 0 0; color: var(--text-secondary); font-size: 12px; }
+@media (max-width: 600px) { .lesson-group-name { flex-basis: 100%; } }  /* el agente encima de sus lecciones */
+@media (min-width: 1280px) {
+  .learning-layout { grid-template-columns: 180px minmax(0, 1fr); }
+  .lesson-menu { flex-direction: column; gap: 20px; position: sticky; top: 16px; }
+  .lesson-group { flex-direction: column; align-items: stretch; }
+  .lesson-group-name { margin: 0 0 2px; }
+}
+.lesson-pick {
+  padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px;
+  background: none; color: var(--text-primary); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.lesson-pick:hover { background: var(--hover); }
+.lesson-pick[aria-pressed="true"] { background: var(--button-active); color: var(--button-active-text); border-color: transparent; }
+.lesson { margin: 0; display: grid; gap: 12px 24px; align-items: start; }
+@media (min-width: 900px) {
+  .lesson { grid-template-columns: minmax(0, 1fr) 300px; }
+  .lesson-caption { grid-column: 2; grid-row: 1 / span 2; }
+}
+.lesson-stage { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lesson-head h3 { margin: 0 0 4px; font-size: 16px; }
+.lesson-more { display: flex; flex-direction: column; gap: 10px; }
+.lesson-svg {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1);
+}
+.lesson-caption h4 { margin: 0 0 6px; font-size: 15px; }
+.lesson-caption p, .lesson-caption li { margin: 0; font-size: 13px; line-height: 1.5; }
+.lesson-caption ul { margin: 8px 0 0; padding-left: 18px; }
+.lesson-caption li + li { margin-top: 4px; }
+.lesson-caption .lesson-after { margin-top: 8px; color: var(--text-secondary); }
+.lesson-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lesson-button {
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px;
+  background: none; color: var(--text-primary); font: inherit; font-size: 13px; cursor: pointer;
+}
+.lesson-button:hover:not(:disabled) { background: var(--hover); }
+.lesson-button:disabled { opacity: 0.4; cursor: default; }
+.lesson-button[aria-pressed="true"] { background: var(--button-active); color: var(--button-active-text); border-color: transparent; }
+.lesson-steps { display: flex; flex-wrap: wrap; gap: 4px; }
+.lesson-steps button {
+  width: 28px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 50%;
+  background: none; color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer;
+}
+.lesson-steps button.seen { color: var(--text-primary); }
+.lesson-steps button[aria-current="step"] { background: var(--button-active); color: var(--button-active-text); border-color: transparent; }
+.lesson-progress { height: 2px; border-radius: 1px; background: var(--grid); overflow: hidden; }
+.lesson-progress span { display: block; height: 100%; background: var(--text-secondary); animation: lesson-progress linear both; }
+@keyframes lesson-progress { from { width: 0; } to { width: 100%; } }
+.lesson-text summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+.lesson-text ol { margin: 8px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.5; }
+.lesson-text ol > li + li { margin-top: 6px; }
+.lesson-text ul { margin: 4px 0; padding-left: 18px; }
+
+/* El dibujo: cada elemento sale en su paso (.on) */
+.lesson-svg .lx { opacity: 0; transition: opacity 0.4s ease, transform 0.4s ease; }
+.lesson-svg .lx.on { opacity: 1; }
+.lesson-svg .cand.lx { transform: translateY(8px); }
+.lesson-svg .cand.lx.on { transform: none; }
+.lesson-svg.instant .lx { transition: none; }
+.lesson-svg .cand.up { fill: var(--up); stroke: var(--up); }
+.lesson-svg .cand.down { fill: var(--down); stroke: var(--down); }
+.lesson-svg .wick { stroke-width: 1.5; }
+.lesson-svg .vol { fill: var(--axis); }
+.lesson-svg .vol.strong { fill: var(--text-secondary); }
+.lesson-svg .avg { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 4 3; }
+.lesson-svg .zone.ob { fill: var(--zone-ob); fill-opacity: 0.16; stroke: var(--zone-ob); stroke-opacity: 0.55; }
+.lesson-svg .zone.fvg { fill: var(--zone-fvg); fill-opacity: 0.16; stroke: var(--zone-fvg); stroke-opacity: 0.5; }
+.lesson-svg .level { stroke: var(--text-secondary); stroke-width: 1.25; stroke-dasharray: 4 3; }
+.lesson-svg .leader { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 2 2; }
+.lesson-svg .ring { fill: none; stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.lesson-svg .dot { fill: var(--text-primary); stroke: var(--surface-1); stroke-width: 2; }
+.lesson-svg .entry { stroke: var(--text-primary); stroke-width: 1.5; }
+.lesson-svg .tp { stroke: var(--up); stroke-width: 1.5; stroke-dasharray: 6 3; }
+.lesson-svg .sl { stroke: var(--down); stroke-width: 2; }
+.lesson-svg .risk { fill: var(--down); fill-opacity: 0.12; }
+.lesson-svg .reward { fill: var(--up); fill-opacity: 0.07; }
+.lesson-svg .prof { fill: var(--grid); }
+.lesson-svg .prof.hvn { fill: var(--text-secondary); }
+.lesson-svg .marker circle { fill: var(--surface-1); stroke: var(--text-primary); stroke-width: 1.5; }
+.lesson-svg .ema { fill: none; stroke-width: 2; stroke-linecap: round; }
+.lesson-svg .ema.fast { stroke: var(--ema-fast); }
+.lesson-svg .ema.slow { stroke: var(--text-secondary); }
+.lesson-svg .rsi { stroke: var(--text-primary); stroke-width: 1.5; stroke-linecap: round; }
+.lesson-svg .below { fill: var(--down); fill-opacity: 0.08; }
+.lesson-svg .window { fill: var(--text-secondary); fill-opacity: 0.1; }
+.lesson-svg .legend-box { fill: var(--surface-1); stroke: var(--border); }
+/* Fibonacci: niveles dorados; los bordes (A y B) más gruesos, la extensión discontinua */
+.lesson-svg .fib { stroke: var(--fib); stroke-width: 1.25; }
+.lesson-svg .fib.edge { stroke-width: 2; }
+.lesson-svg .fib.faint { stroke-opacity: 0.35; }
+.lesson-svg .fib.ext { stroke-dasharray: 6 4; stroke-width: 1.5; }
+.lesson-svg .fib-leg { stroke: var(--fib); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.lesson-svg .fib-pocket { fill: var(--fib); fill-opacity: 0.14; }
+/* «Backtest y probabilidad»: trades, curvas de los remuestreos y del azar, histogramas y casos del historial */
+.lesson-svg .axis-zero { stroke: var(--axis); stroke-width: 1; }
+.lesson-svg .bar.win { fill: var(--up); }
+.lesson-svg .bar.loss { fill: var(--down); }
+.lesson-svg .bar.flat { fill: var(--text-secondary); }
+.lesson-svg .veil { fill: var(--surface-1); fill-opacity: 0.75; }
+.lesson-svg .count { fill: var(--text-primary); }
+.lesson-svg .curve { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-linecap: round; }
+.lesson-svg .path { fill: none; stroke-width: 1.25; stroke-linejoin: round; stroke-linecap: round; }
+.lesson-svg .path.boot { stroke: var(--up); stroke-opacity: 0.4; }
+.lesson-svg .path.rnd { stroke: var(--text-secondary); stroke-opacity: 0.45; }
+.lesson-svg .path.hl { stroke: var(--ema-fast); stroke-width: 2; stroke-opacity: 1; }
+.lesson-svg .hist { fill: var(--axis); }
+.lesson-svg .hist.win { fill: var(--up); fill-opacity: 0.75; }
+.lesson-svg .hist.loss { fill: var(--down); fill-opacity: 0.75; }
+.lesson-svg .hist.beat { fill: var(--text-primary); }
+.lesson-svg .dd { stroke: var(--ema-fast); stroke-width: 2; }
+.lesson-svg .dist.up { stroke: var(--up); stroke-width: 3; }
+.lesson-svg .dist.down { stroke: var(--down); stroke-width: 3; }
+.lesson-svg .panel { fill: none; stroke: var(--border); }
+.lesson-svg .trace { fill: none; stroke: var(--text-primary); stroke-width: 1.5; stroke-linejoin: round; }
+.lesson-svg text { fill: var(--text-secondary); font-size: 13px; font-family: inherit; }
+.lesson-svg text.strong, .lesson-svg .marker text { fill: var(--text-primary); font-weight: 600; }
+.lesson-svg .num { font-size: 28px; font-weight: 700; }
+.lesson-svg text.ok { fill: var(--up); font-weight: 700; }
+.lesson-svg text.ko { fill: var(--down); font-weight: 700; }
+.lesson-svg text.halo { paint-order: stroke; stroke: var(--surface-1); stroke-width: 5px; stroke-linejoin: round; }
+/* El dibujo se encoge en el celular: textos más grandes (en «Order Blocks + FVG», que tiene más etiquetas, algo menos) */
+@media (max-width: 600px) {
+  .lesson-svg text { font-size: 20px; }
+  .lesson-svg[data-lesson="zones"] text { font-size: 17px; }
+  .lesson-svg[data-lesson^="fib"] text { font-size: 18px; }  /* la columna de niveles es estrecha */
+  .lesson-svg .num { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lesson-svg .lx, .lesson-svg .cand.lx { transition: none; transform: none; }
+}

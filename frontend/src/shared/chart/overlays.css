@@ -1,0 +1,30 @@
+/* Lo que va encima de una gráfica: la leyenda, arriba, y los avisos, abajo */
+.legend {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.legend strong { color: var(--text-primary); font-weight: 600; }
+.legend b { color: var(--text-primary); font-weight: 500; }
+.chart-note {
+  position: absolute;
+  left: 20px;
+  bottom: 44px;  /* por encima del eje de tiempo */
+  z-index: 3;
+  max-width: min(520px, calc(100% - 100px));
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--surface-1);
+  box-shadow: 0 0 0 1px var(--grid);
+  color: var(--text-secondary);
+  font-size: 12px;
+  pointer-events: none;
+}

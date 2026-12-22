@@ -1,0 +1,1882 @@
+{
+ "views": [
+  {
+   "summary": "10 operaciones · 5 ganadas · 5 perdidas · +15.10 USD",
+   "note": "Todas las operaciones de la cuenta, incluidas 2 abiertas. Probabilidad media al abrir: 60%; ganaron el 57% (7 cerradas con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": ""
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 17:25",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2350.00",
+     "—",
+     "—",
+     "+1.25 USD",
+     "65%ahora 71% | Al abrir: 65% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.\nAhora: 71% de llegar a TP1 antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2300.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2300.00",
+     "0.00 USD",
+     "58% | Al abrir: 58% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasPullback M15",
+     "SL alcanzado"
+    ],
+    [
+     "12 dic, 18:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2312.50",
+     "2285.00",
+     "13 dic, 18:05",
+     "2312.50",
+     "-12.50 USD",
+     "52% | Al abrir: 52% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónRSI H1",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 13:05",
+     "EURUSD",
+     "▲ Compra",
+     "0.01",
+     "1.08512",
+     "1.08300",
+     "1.09000",
+     "15 dic, 14:05",
+     "1.08744",
+     "+23.20 USD",
+     "64% | Al abrir: 64% de llegar a TP1 antes que al SL, según lo que acertaron las señales de Telegram.",
+     "Telegram · FX KingsFX KINGS - PULSE",
+     "Telegram · FX Kings"
+    ],
+    [
+     "03 dic, 18:05",
+     "EURUSD",
+     "▲ Compra",
+     "0.01",
+     "1.08510",
+     "1.08300",
+     "—",
+     "05 dic, 18:05",
+     "1.08300",
+     "-21.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Telegram · FX KingsFX KINGS - LONDRES",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2320.00",
+     "+20.00 USD",
+     "91% | Al abrir: 91% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Order Blocks + FVGOrder Block H1 → M15",
+     "TP alcanzado"
+    ],
+    [
+     "07 dic, 18:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2310.00",
+     "2280.00",
+     "08 dic, 18:06",
+     "2310.00",
+     "-10.00 USD",
+     "49% | Al abrir: 49% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasFVG H4 → M30",
+     "Stop out (margen)"
+    ],
+    [
+     "10 nov 2025, 18:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "—",
+     "—",
+     "10 nov 2025, 18:55",
+     "2310.00",
+     "+3.40 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Manual · celular",
+     "Manual · MetaTrader escritorio"
+    ],
+    [
+     "15 dic, 13:05",
+     "US30",
+     "▲ Compra",
+     "0.01",
+     "39120.12346",
+     "39000 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "39300 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "15 dic, 14:05",
+     "39140",
+     "+2.00 USD",
+     "40% | Al abrir: 40% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.",
+     "Otro programamagic 77 · otro bot",
+     "Otro programa"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "—",
+     "0.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Manual · web",
+     "—"
+    ],
+    [
+     "15 dic, 13:05",
+     "EURUSD",
+     "▼ Venta",
+     "0.01",
+     "1.08000",
+     "1.08200",
+     "1.07600",
+     "—",
+     "—",
+     "-0.80 USD",
+     "55%ahora 40% | Al abrir: 55% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.\nAhora: 40% de llegar a TP antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "14 dic, 12:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "14 dic, 16:05",
+     "2310.00",
+     "+10.00 USD",
+     "66% | Al abrir: 66% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónPullback M15",
+     "Aplicación (Cerrar)"
+    ]
+   ]
+  },
+  {
+   "summary": "10 operaciones · 5 ganadas · 5 perdidas · +15.10 USD",
+   "note": "Todas las operaciones de la cuenta, incluidas 2 abiertas. Probabilidad media al abrir: 60%; ganaron el 57% (7 cerradas con probabilidad). Horas de Ciudad de México (hora local). El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": ""
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 09:25",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2350.00",
+     "—",
+     "—",
+     "+1.25 USD",
+     "65%ahora 71% | Al abrir: 65% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.\nAhora: 71% de llegar a TP1 antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "15 dic, 05:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2300.00",
+     "2320.00",
+     "15 dic, 06:05",
+     "2300.00",
+     "0.00 USD",
+     "58% | Al abrir: 58% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasPullback M15",
+     "SL alcanzado"
+    ],
+    [
+     "12 dic, 10:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2312.50",
+     "2285.00",
+     "13 dic, 10:05",
+     "2312.50",
+     "-12.50 USD",
+     "52% | Al abrir: 52% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónRSI H1",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 05:05",
+     "EURUSD",
+     "▲ Compra",
+     "0.01",
+     "1.08512",
+     "1.08300",
+     "1.09000",
+     "15 dic, 06:05",
+     "1.08744",
+     "+23.20 USD",
+     "64% | Al abrir: 64% de llegar a TP1 antes que al SL, según lo que acertaron las señales de Telegram.",
+     "Telegram · FX KingsFX KINGS - PULSE",
+     "Telegram · FX Kings"
+    ],
+    [
+     "03 dic, 10:05",
+     "EURUSD",
+     "▲ Compra",
+     "0.01",
+     "1.08510",
+     "1.08300",
+     "—",
+     "05 dic, 10:05",
+     "1.08300",
+     "-21.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Telegram · FX KingsFX KINGS - LONDRES",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 05:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 06:05",
+     "2320.00",
+     "+20.00 USD",
+     "91% | Al abrir: 91% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Order Blocks + FVGOrder Block H1 → M15",
+     "TP alcanzado"
+    ],
+    [
+     "07 dic, 10:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2310.00",
+     "2280.00",
+     "08 dic, 10:06",
+     "2310.00",
+     "-10.00 USD",
+     "49% | Al abrir: 49% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasFVG H4 → M30",
+     "Stop out (margen)"
+    ],
+    [
+     "10 nov 2025, 10:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "—",
+     "—",
+     "10 nov 2025, 10:55",
+     "2310.00",
+     "+3.40 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Manual · celular",
+     "Manual · MetaTrader escritorio"
+    ],
+    [
+     "15 dic, 13:05",
+     "US30",
+     "▲ Compra",
+     "0.01",
+     "39120.12346",
+     "39000 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "39300 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "15 dic, 14:05",
+     "39140",
+     "+2.00 USD",
+     "40% | Al abrir: 40% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.",
+     "Otro programamagic 77 · otro bot",
+     "Otro programa"
+    ],
+    [
+     "15 dic, 05:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 06:05",
+     "—",
+     "0.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Manual · web",
+     "—"
+    ],
+    [
+     "15 dic, 05:05",
+     "EURUSD",
+     "▼ Venta",
+     "0.01",
+     "1.08000",
+     "1.08200",
+     "1.07600",
+     "—",
+     "—",
+     "-0.80 USD",
+     "55%ahora 40% | Al abrir: 55% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.\nAhora: 40% de llegar a TP antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "14 dic, 04:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "14 dic, 08:05",
+     "2310.00",
+     "+10.00 USD",
+     "66% | Al abrir: 66% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónPullback M15",
+     "Aplicación (Cerrar)"
+    ]
+   ]
+  },
+  {
+   "summary": "5 operaciones · 3 ganadas · 2 perdidas · +45.20 USD",
+   "note": "7 operaciones de 12 de las últimas 24 horas, incluidas 2 abiertas. Probabilidad media al abrir: 63%; ganaron el 75% (4 cerradas con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": ""
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 17:25",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2350.00",
+     "—",
+     "—",
+     "+1.25 USD",
+     "65%ahora 71% | Al abrir: 65% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.\nAhora: 71% de llegar a TP1 antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2300.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2300.00",
+     "0.00 USD",
+     "58% | Al abrir: 58% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasPullback M15",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 13:05",
+     "EURUSD",
+     "▲ Compra",
+     "0.01",
+     "1.08512",
+     "1.08300",
+     "1.09000",
+     "15 dic, 14:05",
+     "1.08744",
+     "+23.20 USD",
+     "64% | Al abrir: 64% de llegar a TP1 antes que al SL, según lo que acertaron las señales de Telegram.",
+     "Telegram · FX KingsFX KINGS - PULSE",
+     "Telegram · FX Kings"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2320.00",
+     "+20.00 USD",
+     "91% | Al abrir: 91% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Order Blocks + FVGOrder Block H1 → M15",
+     "TP alcanzado"
+    ],
+    [
+     "15 dic, 13:05",
+     "US30",
+     "▲ Compra",
+     "0.01",
+     "39120.12346",
+     "39000 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "39300 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "15 dic, 14:05",
+     "39140",
+     "+2.00 USD",
+     "40% | Al abrir: 40% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.",
+     "Otro programamagic 77 · otro bot",
+     "Otro programa"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "—",
+     "0.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Manual · web",
+     "—"
+    ],
+    [
+     "15 dic, 13:05",
+     "EURUSD",
+     "▼ Venta",
+     "0.01",
+     "1.08000",
+     "1.08200",
+     "1.07600",
+     "—",
+     "—",
+     "-0.80 USD",
+     "55%ahora 40% | Al abrir: 55% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.\nAhora: 40% de llegar a TP antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ]
+   ]
+  },
+  {
+   "summary": "8 operaciones · 4 ganadas · 4 perdidas · +32.70 USD",
+   "note": "10 operaciones de 12 de los últimos 7 días, incluidas 2 abiertas. Probabilidad media al abrir: 60%; ganaron el 57% (7 cerradas con probabilidad). Horas de Ciudad de México (hora local). El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": ""
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 09:25",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2350.00",
+     "—",
+     "—",
+     "+1.25 USD",
+     "65%ahora 71% | Al abrir: 65% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.\nAhora: 71% de llegar a TP1 antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "15 dic, 05:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2300.00",
+     "2320.00",
+     "15 dic, 06:05",
+     "2300.00",
+     "0.00 USD",
+     "58% | Al abrir: 58% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasPullback M15",
+     "SL alcanzado"
+    ],
+    [
+     "12 dic, 10:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2312.50",
+     "2285.00",
+     "13 dic, 10:05",
+     "2312.50",
+     "-12.50 USD",
+     "52% | Al abrir: 52% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónRSI H1",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 05:05",
+     "EURUSD",
+     "▲ Compra",
+     "0.01",
+     "1.08512",
+     "1.08300",
+     "1.09000",
+     "15 dic, 06:05",
+     "1.08744",
+     "+23.20 USD",
+     "64% | Al abrir: 64% de llegar a TP1 antes que al SL, según lo que acertaron las señales de Telegram.",
+     "Telegram · FX KingsFX KINGS - PULSE",
+     "Telegram · FX Kings"
+    ],
+    [
+     "15 dic, 05:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 06:05",
+     "2320.00",
+     "+20.00 USD",
+     "91% | Al abrir: 91% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Order Blocks + FVGOrder Block H1 → M15",
+     "TP alcanzado"
+    ],
+    [
+     "07 dic, 10:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2310.00",
+     "2280.00",
+     "08 dic, 10:06",
+     "2310.00",
+     "-10.00 USD",
+     "49% | Al abrir: 49% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasFVG H4 → M30",
+     "Stop out (margen)"
+    ],
+    [
+     "15 dic, 13:05",
+     "US30",
+     "▲ Compra",
+     "0.01",
+     "39120.12346",
+     "39000 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "39300 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "15 dic, 14:05",
+     "39140",
+     "+2.00 USD",
+     "40% | Al abrir: 40% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.",
+     "Otro programamagic 77 · otro bot",
+     "Otro programa"
+    ],
+    [
+     "15 dic, 05:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 06:05",
+     "—",
+     "0.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Manual · web",
+     "—"
+    ],
+    [
+     "15 dic, 05:05",
+     "EURUSD",
+     "▼ Venta",
+     "0.01",
+     "1.08000",
+     "1.08200",
+     "1.07600",
+     "—",
+     "—",
+     "-0.80 USD",
+     "55%ahora 40% | Al abrir: 55% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.\nAhora: 40% de llegar a TP antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "14 dic, 04:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "14 dic, 08:05",
+     "2310.00",
+     "+10.00 USD",
+     "66% | Al abrir: 66% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónPullback M15",
+     "Aplicación (Cerrar)"
+    ]
+   ]
+  },
+  {
+   "summary": "3 operaciones · 1 ganada · 2 perdidas · -2.50 USD",
+   "note": "5 operaciones de 12, incluidas 2 abiertas. Probabilidad media al abrir: 59%; ganaron el 33% (3 cerradas con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": "patterns"
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 17:25",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2350.00",
+     "—",
+     "—",
+     "+1.25 USD",
+     "65%ahora 71% | Al abrir: 65% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.\nAhora: 71% de llegar a TP1 antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2300.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2300.00",
+     "0.00 USD",
+     "58% | Al abrir: 58% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasPullback M15",
+     "SL alcanzado"
+    ],
+    [
+     "12 dic, 18:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2312.50",
+     "2285.00",
+     "13 dic, 18:05",
+     "2312.50",
+     "-12.50 USD",
+     "52% | Al abrir: 52% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónRSI H1",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 13:05",
+     "EURUSD",
+     "▼ Venta",
+     "0.01",
+     "1.08000",
+     "1.08200",
+     "1.07600",
+     "—",
+     "—",
+     "-0.80 USD",
+     "55%ahora 40% | Al abrir: 55% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.\nAhora: 40% de llegar a TP antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "14 dic, 12:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "14 dic, 16:05",
+     "2310.00",
+     "+10.00 USD",
+     "66% | Al abrir: 66% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónPullback M15",
+     "Aplicación (Cerrar)"
+    ]
+   ]
+  },
+  {
+   "summary": "2 operaciones · 1 ganada · 1 perdida · +10.00 USD",
+   "note": "2 operaciones de 12. Probabilidad media al abrir: 70%; ganaron el 50% (2 cerradas con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": "zones"
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 13:05",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2320.00",
+     "+20.00 USD",
+     "91% | Al abrir: 91% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Order Blocks + FVGOrder Block H1 → M15",
+     "TP alcanzado"
+    ],
+    [
+     "07 dic, 18:05",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2310.00",
+     "2280.00",
+     "08 dic, 18:06",
+     "2310.00",
+     "-10.00 USD",
+     "49% | Al abrir: 49% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasFVG H4 → M30",
+     "Stop out (margen)"
+    ]
+   ]
+  },
+  {
+   "summary": "2 operaciones · 0 ganadas · 2 perdidas · -10.00 USD",
+   "note": "2 operaciones de 12. Probabilidad media al abrir: 53%; ganaron el 0% (2 cerradas con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": "auto"
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 13:05",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2300.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2300.00",
+     "0.00 USD",
+     "58% | Al abrir: 58% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasPullback M15",
+     "SL alcanzado"
+    ],
+    [
+     "07 dic, 18:05",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2310.00",
+     "2280.00",
+     "08 dic, 18:06",
+     "2310.00",
+     "-10.00 USD",
+     "49% | Al abrir: 49% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasFVG H4 → M30",
+     "Stop out (margen)"
+    ]
+   ]
+  },
+  {
+   "summary": "2 operaciones · 1 ganada · 1 perdida · +2.20 USD",
+   "note": "2 operaciones de 12. Probabilidad media al abrir: 64%; ganaron el 100% (1 cerrada con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": "telegram"
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": "EURUSD"
+   },
+   "rows": [
+    [
+     "15 dic, 13:05",
+     "▲ Compra",
+     "0.01",
+     "1.08512",
+     "1.08300",
+     "1.09000",
+     "15 dic, 14:05",
+     "1.08744",
+     "+23.20 USD",
+     "64% | Al abrir: 64% de llegar a TP1 antes que al SL, según lo que acertaron las señales de Telegram.",
+     "Telegram · FX KingsFX KINGS - PULSE",
+     "Telegram · FX Kings"
+    ],
+    [
+     "03 dic, 18:05",
+     "▲ Compra",
+     "0.01",
+     "1.08510",
+     "1.08300",
+     "—",
+     "05 dic, 18:05",
+     "1.08300",
+     "-21.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Telegram · FX KingsFX KINGS - LONDRES",
+     "SL alcanzado"
+    ]
+   ]
+  },
+  {
+   "summary": "",
+   "note": "2 operaciones de 12, incluidas 2 abiertas. Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": ""
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": "open"
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 17:25",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2350.00",
+     "—",
+     "—",
+     "+1.25 USD",
+     "65%ahora 71% | Al abrir: 65% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.\nAhora: 71% de llegar a TP1 antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "15 dic, 13:05",
+     "EURUSD",
+     "▼ Venta",
+     "0.01",
+     "1.08000",
+     "1.08200",
+     "1.07600",
+     "—",
+     "—",
+     "-0.80 USD",
+     "55%ahora 40% | Al abrir: 55% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.\nAhora: 40% de llegar a TP antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ]
+   ]
+  },
+  {
+   "summary": "2 operaciones · 0 ganadas · 2 perdidas · -12.50 USD",
+   "note": "2 operaciones de 12 de los últimos 7 días. Probabilidad media al abrir: 55%; ganaron el 0% (2 cerradas con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": ""
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": "sl"
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 13:05",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2300.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2300.00",
+     "0.00 USD",
+     "58% | Al abrir: 58% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasPullback M15",
+     "SL alcanzado"
+    ],
+    [
+     "12 dic, 18:05",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2312.50",
+     "2285.00",
+     "13 dic, 18:05",
+     "2312.50",
+     "-12.50 USD",
+     "52% | Al abrir: 52% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónRSI H1",
+     "SL alcanzado"
+    ]
+   ]
+  },
+  {
+   "summary": "1 operación · 1 ganada · 0 perdidas · +2.00 USD",
+   "note": "1 operación de 12. Probabilidad media al abrir: 40%; ganaron el 100% (1 cerrada con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": ""
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": "US30"
+   },
+   "rows": [
+    [
+     "15 dic, 13:05",
+     "▲ Compra",
+     "0.01",
+     "39120.12346",
+     "39000 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "39300 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "15 dic, 14:05",
+     "39140",
+     "+2.00 USD",
+     "40% | Al abrir: 40% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.",
+     "Otro programamagic 77 · otro bot",
+     "Otro programa"
+    ]
+   ]
+  },
+  {
+   "summary": "",
+   "note": "Ninguna operación con estos filtros.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": "mobile"
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": []
+  },
+  {
+   "summary": "10 operaciones · 5 ganadas · 5 perdidas · +15.10 USD",
+   "note": "Todas las operaciones de la cuenta, incluidas 2 abiertas. Probabilidad media al abrir: 60%; ganaron el 57% (7 cerradas con probabilidad). Horas del servidor de Vantage. El resultado incluye comisión y swap. Se actualiza cada 10 s. Haz clic en una operación para verla en la gráfica.",
+   "opened": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación",
+     "auto=Ejecutar solas",
+     "mobile=Manual · celular",
+     "web=Manual · web",
+     "zones=Order Blocks + FVG",
+     "program=Otro programa",
+     "patterns=Pullback · RSI · Ruptura",
+     "telegram=Telegram · FX Kings"
+    ],
+    "value": ""
+   },
+   "closed": {
+    "options": [
+     "=Cualquiera",
+     "app=Aplicación (Cerrar)",
+     "desktop=Manual · MetaTrader escritorio",
+     "program=Otro programa",
+     "open=Sigue abierta",
+     "sl=SL alcanzado",
+     "stopout=Stop out (margen)",
+     "telegram=Telegram · FX Kings",
+     "tp=TP alcanzado"
+    ],
+    "value": ""
+   },
+   "symbol": {
+    "options": [
+     "=Todos",
+     "EURUSD=EURUSD+",
+     "US30=US30",
+     "XAUUSD=XAUUSD+"
+    ],
+    "value": ""
+   },
+   "rows": [
+    [
+     "15 dic, 17:25",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2350.00",
+     "—",
+     "—",
+     "+1.25 USD",
+     "65%ahora 71% | Al abrir: 65% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.\nAhora: 71% de llegar a TP1 antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2300.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2300.00",
+     "0.00 USD",
+     "58% | Al abrir: 58% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasPullback M15",
+     "SL alcanzado"
+    ],
+    [
+     "12 dic, 18:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2312.50",
+     "2285.00",
+     "13 dic, 18:05",
+     "2312.50",
+     "-12.50 USD",
+     "52% | Al abrir: 52% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónRSI H1",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 13:05",
+     "EURUSD",
+     "▲ Compra",
+     "0.01",
+     "1.08512",
+     "1.08300",
+     "1.09000",
+     "15 dic, 14:05",
+     "1.08744",
+     "+23.20 USD",
+     "64% | Al abrir: 64% de llegar a TP1 antes que al SL, según lo que acertaron las señales de Telegram.",
+     "Telegram · FX KingsFX KINGS - PULSE",
+     "Telegram · FX Kings"
+    ],
+    [
+     "03 dic, 18:05",
+     "EURUSD",
+     "▲ Compra",
+     "0.01",
+     "1.08510",
+     "1.08300",
+     "—",
+     "05 dic, 18:05",
+     "1.08300",
+     "-21.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Telegram · FX KingsFX KINGS - LONDRES",
+     "SL alcanzado"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "2320.00",
+     "+20.00 USD",
+     "91% | Al abrir: 91% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Order Blocks + FVGOrder Block H1 → M15",
+     "TP alcanzado"
+    ],
+    [
+     "07 dic, 18:05",
+     "XAUUSD",
+     "▼ Venta",
+     "0.01",
+     "2300.00",
+     "2310.00",
+     "2280.00",
+     "08 dic, 18:06",
+     "2310.00",
+     "-10.00 USD",
+     "49% | Al abrir: 49% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "Ejecutar solasFVG H4 → M30",
+     "Stop out (margen)"
+    ],
+    [
+     "10 nov 2025, 18:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "—",
+     "—",
+     "10 nov 2025, 18:55",
+     "2310.00",
+     "+3.40 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Manual · celular",
+     "Manual · MetaTrader escritorio"
+    ],
+    [
+     "15 dic, 13:05",
+     "US30",
+     "▲ Compra",
+     "0.01",
+     "39120.12346",
+     "39000 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "39300 | SL/TP con los que se abrió (MetaTrader no da los del cierre)",
+     "15 dic, 14:05",
+     "39140",
+     "+2.00 USD",
+     "40% | Al abrir: 40% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.",
+     "Otro programamagic 77 · otro bot",
+     "Otro programa"
+    ],
+    [
+     "15 dic, 13:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "15 dic, 14:05",
+     "—",
+     "0.00 USD",
+     "— | Sin probabilidad: se abrió sin SL o TP, o antes de que se apuntara",
+     "Manual · web",
+     "—"
+    ],
+    [
+     "15 dic, 13:05",
+     "EURUSD",
+     "▼ Venta",
+     "0.01",
+     "1.08000",
+     "1.08200",
+     "1.07600",
+     "—",
+     "—",
+     "-0.80 USD",
+     "55%ahora 40% | Al abrir: 55% de llegar a TP1 antes que al SL, solo por la distancia al SL y al TP.\nAhora: 40% de llegar a TP antes que al SL.",
+     "AplicaciónPullback M15",
+     "Abierta"
+    ],
+    [
+     "14 dic, 12:05",
+     "XAUUSD",
+     "▲ Compra",
+     "0.01",
+     "2300.00",
+     "2290.00",
+     "2320.00",
+     "14 dic, 16:05",
+     "2310.00",
+     "+10.00 USD",
+     "66% | Al abrir: 66% de llegar a TP1 antes que al SL, según lo que acertó su estrategia en el historial.",
+     "AplicaciónPullback M15",
+     "Aplicación (Cerrar)"
+    ]
+   ]
+  }
+ ],
+ "trades": [
+  {
+   "title": "▲ Compra · XAUUSD+",
+   "result": "+1.25 USD | Resultado en vivo: sigue abierta",
+   "subtitle": "#101 · 0.01 lotes · Aplicación · Pullback M15",
+   "note": "Temporalidad según lo que duró · hora del servidor",
+   "status": "",
+   "timeframe": "M15",
+   "levels": [
+    [
+     "Entrada",
+     "2300.0015 dic, 17:25"
+    ],
+    [
+     "Cierre",
+     "Sigue abiertaahora 2303.00"
+    ],
+    [
+     "Stop loss",
+     "2290.00 (−10.00)"
+    ],
+    [
+     "Take profit (TP3)",
+     "2350.00 (+50.00)TP1 2310.00 · TP2 2320.00"
+    ],
+    [
+     "Riesgo : beneficio",
+     "1 : 5.00"
+    ],
+    [
+     "Duración",
+     "40 minhasta ahora"
+    ],
+    [
+     "Prob. al abrir",
+     "65%de llegar a TP1 antes que al SL"
+    ]
+   ],
+   "label": "Compra de XAUUSD+: entrada 2300.00 (15 dic, 17:25), sigue abierta; SL 2290.00; TP 2350.00. El detalle está debajo de la gráfica."
+  },
+  {
+   "title": "▲ Compra · XAUUSD+",
+   "result": "0.00 USD | Resultado con comisión y swap",
+   "subtitle": "#102 · 0.01 lotes · Ejecutar solas · Pullback M15",
+   "note": "Temporalidad según lo que duró · hora de Ciudad de México",
+   "status": "",
+   "timeframe": "M15",
+   "levels": [
+    [
+     "Entrada",
+     "2300.0015 dic, 05:05"
+    ],
+    [
+     "Cierre",
+     "2300.0015 dic, 06:05 · SL alcanzado"
+    ],
+    [
+     "Stop loss",
+     "2290.00 (−10.00)movido a 2300.00"
+    ],
+    [
+     "Take profit (TP2)",
+     "2320.00 (+20.00)TP1 2310.00 · TP3 2350.00"
+    ],
+    [
+     "Riesgo : beneficio",
+     "1 : 2.00"
+    ],
+    [
+     "Duración",
+     "1 h 0 min"
+    ],
+    [
+     "Prob. al abrir",
+     "58%de llegar a TP1 antes que al SL"
+    ]
+   ],
+   "label": "Compra de XAUUSD+: entrada 2300.00 (15 dic, 05:05), cierre 2300.00 (15 dic, 06:05, SL alcanzado); SL 2290.00; TP 2320.00. El detalle está debajo de la gráfica."
+  },
+  {
+   "title": "▼ Venta · XAUUSD+",
+   "result": "-12.50 USD | Resultado con comisión y swap",
+   "subtitle": "#103 · 0.01 lotes · Aplicación · RSI H1",
+   "note": "Temporalidad elegida · hora del servidor",
+   "status": "",
+   "timeframe": "H1",
+   "levels": [
+    [
+     "Entrada",
+     "2300.0012 dic, 18:05"
+    ],
+    [
+     "Cierre",
+     "2312.5013 dic, 18:05 · SL alcanzado"
+    ],
+    [
+     "Stop loss",
+     "2310.00 (−10.00)movido a 2312.50"
+    ],
+    [
+     "Take profit",
+     "2280.00 (+20.00)movido a 2285.00"
+    ],
+    [
+     "Riesgo : beneficio",
+     "1 : 2.00"
+    ],
+    [
+     "Duración",
+     "1 d 0 h"
+    ],
+    [
+     "Prob. al abrir",
+     "52%de llegar a TP1 antes que al SL"
+    ]
+   ],
+   "label": "Venta de XAUUSD+: entrada 2300.00 (12 dic, 18:05), cierre 2312.50 (13 dic, 18:05, SL alcanzado); SL 2310.00; TP 2280.00. El detalle está debajo de la gráfica."
+  },
+  {
+   "title": "▲ Compra · EURUSD+",
+   "result": "-21.00 USD | Resultado con comisión y swap",
+   "subtitle": "#105 · 0.01 lotes · Telegram · FX Kings · FX KINGS - LONDRES",
+   "note": "MetaTrader ya no tiene velas de M30 de esa fecha: se ve en H4.",
+   "status": "",
+   "timeframe": "H4",
+   "levels": [
+    [
+     "Entrada",
+     "1.0851003 dic, 18:05"
+    ],
+    [
+     "Cierre",
+     "1.0830005 dic, 18:05 · SL alcanzado"
+    ],
+    [
+     "Stop loss",
+     "1.08300 (−0.00210)"
+    ],
+    [
+     "Take profit",
+     "Sin TP"
+    ],
+    [
+     "Duración",
+     "2 d 0 h"
+    ]
+   ],
+   "label": "Compra de EURUSD+: entrada 1.08510 (03 dic, 18:05), cierre 1.08300 (05 dic, 18:05, SL alcanzado); SL 1.08300; TP ninguno. El detalle está debajo de la gráfica."
+  },
+  {
+   "title": "▼ Venta · XAUUSD+",
+   "result": "-10.00 USD | Resultado con comisión y swap",
+   "subtitle": "#107 · 0.01 lotes · Ejecutar solas · FVG H4 → M30",
+   "note": "MetaTrader no tiene velas desde la apertura: sube «Máx. barras» en Herramientas › Opciones › Gráficos.",
+   "status": "",
+   "timeframe": "M15",
+   "levels": [
+    [
+     "Entrada",
+     "2300.0007 dic, 10:05"
+    ],
+    [
+     "Cierre",
+     "2310.0008 dic, 10:06 · Stop out (margen)"
+    ],
+    [
+     "Stop loss",
+     "2310.00 (−10.00)"
+    ],
+    [
+     "Take profit",
+     "2280.00 (+20.00)"
+    ],
+    [
+     "Riesgo : beneficio",
+     "1 : 2.00"
+    ],
+    [
+     "Duración",
+     "1 d 0 h"
+    ],
+    [
+     "Prob. al abrir",
+     "49%de llegar a TP1 antes que al SL"
+    ]
+   ],
+   "label": "Venta de XAUUSD+: entrada 2300.00 (07 dic, 10:05), cierre 2310.00 (08 dic, 10:06, Stop out (margen)); SL 2310.00; TP 2280.00. El detalle está debajo de la gráfica."
+  },
+  {
+   "title": "▲ Compra · XAUUSD+",
+   "result": "+3.40 USD | Resultado con comisión y swap",
+   "subtitle": "#108 · 0.01 lotes · Manual · celular",
+   "note": "Temporalidad según lo que duró · hora de Ciudad de México",
+   "status": "MetaTrader no tiene velas de esa fecha en ninguna temporalidad (sube «Máx. barras» en Herramientas › Opciones › Gráficos).",
+   "timeframe": "",
+   "levels": [
+    [
+     "Entrada",
+     "2300.0010 nov 2025, 10:05"
+    ],
+    [
+     "Cierre",
+     "2310.0010 nov 2025, 10:55 · Manual · MetaTrader escritorio"
+    ],
+    [
+     "Stop loss",
+     "Sin SL"
+    ],
+    [
+     "Take profit",
+     "Sin TP"
+    ],
+    [
+     "Duración",
+     "50 min"
+    ]
+   ],
+   "label": "Compra de XAUUSD+: entrada 2300.00 (10 nov 2025, 10:05), cierre 2310.00 (10 nov 2025, 10:55, Manual · MetaTrader escritorio); SL ninguno; TP ninguno. El detalle está debajo de la gráfica."
+  },
+  {
+   "title": "▲ Compra · US30",
+   "result": "+2.00 USD | Resultado con comisión y swap",
+   "subtitle": "#109 · 0.01 lotes · Otro programa",
+   "note": "Temporalidad según lo que duró · hora del servidor",
+   "status": "",
+   "timeframe": "M15",
+   "levels": [
+    [
+     "Entrada",
+     "39120.1234615 dic, 13:05"
+    ],
+    [
+     "Cierre",
+     "3914015 dic, 14:05 · Otro programa"
+    ],
+    [
+     "Stop loss",
+     "39000 (−120.12346)"
+    ],
+    [
+     "Take profit",
+     "39300 (+179.87654)"
+    ],
+    [
+     "Riesgo : beneficio",
+     "1 : 1.50"
+    ],
+    [
+     "Duración",
+     "1 h 0 min"
+    ],
+    [
+     "Prob. al abrir",
+     "40%de llegar a TP1 antes que al SL"
+    ]
+   ],
+   "label": "Compra de US30: entrada 39120.12346 (15 dic, 13:05), cierre 39140 (15 dic, 14:05, Otro programa); SL 39000; TP 39300. El detalle está debajo de la gráfica."
+  },
+  {
+   "title": "▲ Compra · XAUUSD+",
+   "result": "0.00 USD | Resultado con comisión y swap",
+   "subtitle": "#110 · 0.01 lotes · Manual · web",
+   "note": "Temporalidad según lo que duró · hora del servidor",
+   "status": "",
+   "timeframe": "M15",
+   "levels": [
+    [
+     "Entrada",
+     "2300.0015 dic, 13:05"
+    ],
+    [
+     "Cierre",
+     "—15 dic, 14:05 · —"
+    ],
+    [
+     "Stop loss",
+     "2290.00 (−10.00)"
+    ],
+    [
+     "Take profit",
+     "2320.00 (+20.00)"
+    ],
+    [
+     "Riesgo : beneficio",
+     "1 : 2.00"
+    ],
+    [
+     "Duración",
+     "1 h 0 min"
+    ]
+   ],
+   "label": "Compra de XAUUSD+: entrada 2300.00 (15 dic, 13:05), cierre — (15 dic, 14:05, ); SL 2290.00; TP 2320.00. El detalle está debajo de la gráfica."
+  }
+ ]
+}

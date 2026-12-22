@@ -1,0 +1,26 @@
+{
+"us_dst":{
+"enero 2026":[1767571200,false],
+"marzo 2026, un segundo antes":[1772927999,false],
+"marzo 2026, cambio":[1772928000,true],
+"julio 2026":[1783000000,true],
+"noviembre 2026, un segundo antes":[1793491199,true],
+"noviembre 2026, cambio":[1793491200,false],
+"marzo 2027, un segundo antes":[1804982399,false],
+"marzo 2027, cambio":[1804982400,true]
+},
+"utc_offsets":{
+"todo | medido None":[2,2,3,3,3,2,2,3],
+"todo | medido 0":[0,0,0,0,0,0,0,0],
+"todo | medido 2":[2,2,2,2,2,2,2,2],
+"todo | medido 3":[2,2,3,3,3,2,2,3],
+"hasta el verano | medido None":[2,2,3,3],
+"hasta el verano | medido 0":[0,0,0,0],
+"hasta el verano | medido 2":[2,2,2,2],
+"hasta el verano | medido 3":[2,2,3,3],
+"sin horas | medido None":[],
+"sin horas | medido 0":[],
+"sin horas | medido 2":[],
+"sin horas | medido 3":[]
+}
+}

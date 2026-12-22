@@ -1,0 +1,10 @@
+{
+  "patterns": true,
+  "telegram": false,
+  "zones": true,
+  "auto": false,
+  "close_at_all": {
+    "XAUUSD": 1,
+    "BTCUSD": 3
+  }
+}

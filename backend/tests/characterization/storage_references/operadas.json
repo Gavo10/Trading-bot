@@ -1,0 +1,58 @@
+[
+ {
+  "date": "2025-06-10",
+  "profit": 0.0,
+  "trades": 0,
+  "won": 0,
+  "lost": 0,
+  "no_result": 0
+ },
+ {
+  "date": "2025-06-11",
+  "profit": 0.0,
+  "trades": 0,
+  "won": 0,
+  "lost": 0,
+  "no_result": 0
+ },
+ {
+  "date": "2025-06-12",
+  "profit": 0.0,
+  "trades": 0,
+  "won": 0,
+  "lost": 0,
+  "no_result": 0
+ },
+ {
+  "date": "2025-06-13",
+  "profit": 0.0,
+  "trades": 0,
+  "won": 0,
+  "lost": 0,
+  "no_result": 0
+ },
+ {
+  "date": "2025-06-14",
+  "profit": 0.0,
+  "trades": 0,
+  "won": 0,
+  "lost": 0,
+  "no_result": 0
+ },
+ {
+  "date": "2025-06-15",
+  "profit": -4.85,
+  "trades": 2,
+  "won": 1,
+  "lost": 1,
+  "no_result": 0
+ },
+ {
+  "date": "2025-06-16",
+  "profit": -0.5,
+  "trades": 3,
+  "won": 1,
+  "lost": 1,
+  "no_result": 1
+ }
+]

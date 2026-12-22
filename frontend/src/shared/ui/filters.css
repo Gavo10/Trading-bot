@@ -1,0 +1,16 @@
+/* Filtros en fila, encima de lo que filtran */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: var(--text-secondary); font-size: 12px; }
+.filters label { display: inline-flex; align-items: center; gap: 6px; }
+.filters select {
+  max-width: 220px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Los datos que se ven son de antes: falló la última petición */
+.old-rows { opacity: 0.45; }

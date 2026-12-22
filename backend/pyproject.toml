@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tradebot-backend"
+version = "1.0.0"
+description = "Backend del bot de trading con MetaTrader 5"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "MetaTrader5>=5.0.5; sys_platform == 'win32'",
+    "numpy>=2.0",
+    "pydantic-settings>=2.6",
+    "telethon>=1.40,<2",
+    "uvicorn>=0.30",
+    "websockets>=13",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    # La 1.18 es la última que funciona entera en Python puro (ver README, «Control inteligente de aplicaciones»).
+    "mypy>=1.18,<1.19",
+    "pytest>=8.3",
+    "ruff>=0.14",
+    "openpyxl>=3.1",  # lo usa el código original al generar las referencias
+    "vulture>=2.14",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "../scripts"]
+addopts = "-ra --strict-markers --strict-config"
+xfail_strict = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = [".", "../scripts"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C901", "N", "RUF", "PT"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # signos como × o – son correctos en textos en español
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app", "tests", "../scripts"]
+
+[[tool.mypy.overrides]]
+module = "telethon.*"  # no trae tipos
+ignore_missing_imports = true
+
+[tool.vulture]
+paths = ["app", "tests", "../scripts"]
+# Solo declaran campos de los datos que se envían, y vulture no los ve usarse.
+exclude = ["*/domain/results.py", "*/api/schemas/*"]
+min_confidence = 60
+# Nombres que usan FastAPI, Pydantic y pytest, no nuestro código.
+ignore_decorators = ["@router.*", "@field_validator", "@pytest.fixture*"]
+ignore_names = [
+    "model_config", "settings_cls", "settings_customise_sources", "cls", "status", "tags", "pytestmark", "test_*",
+    "planned", "closed_at",  # datos que se guardan con cada señal, como en el original: no los lee nadie
+    "_latest_time", "backtest_at", "markets", "tg_backtest",  # los lee el código original al generar las referencias
+    "raiseExceptions", "TIMEFRAME_*",  # los leen logging y getattr
+    "editado",  # clave de un diccionario: solo se conserva
+    "broker_connected",  # clave de un diccionario que lee `api/stream.py`
+    "won", "no_result",  # los lee `attributes` en `api/views.py`
+    "should_exit",  # lo lee uvicorn
+    "config_checked",  # lo lee starlette
+]

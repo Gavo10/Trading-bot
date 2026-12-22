@@ -4,12 +4,13 @@
 *.session-journal
 
 # Datos locales (cuenta, señales, registros)
-data/
+/data/
 
 # Python
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/

@@ -69,7 +69,7 @@ mezcla de responsabilidades. En JavaScript y CSS no se encontraron funciones, cl
 |---|---|---|
 | `backtest.VERDICTS` | sin referencias | eliminar |
 | `zones.describe` | sin referencias | eliminar |
-| Serie `"all"` que devuelve `DailySummary.update` | se calcula y nadie la lee | eliminar la serie; el Excel se conserva |
+| Serie `"all"` que devuelve `DailySummary.update` | se calcula y nadie la lee | eliminar la serie (y después los Excel: ADR 0005) |
 | `reached` y `targets` de `telegram_parser` | repiten `exits.reached` y `exits.stop_after` | unificar en `domain/exits.py` |
 | `_wilder` (2 copias) y `_ema` (2 copias) | duplicadas | unificar en `domain/indicators.py`, comparando resultados |
 | Segundos por temporalidad (4 copias en Python, 2 en JS) | duplicados | una sola definición por lenguaje |
@@ -83,40 +83,71 @@ mezcla de responsabilidades. En JavaScript y CSS no se encontraron funciones, cl
 Tradebot-with-metatrader/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py            arranque y montaje
-│   │   ├── core/              configuración, registro, dependencias, seguridad
+│   │   ├── main.py            arranque de la aplicación web
+│   │   ├── assembly.py        crea los servicios, los pone en marcha y los cierra en orden
+│   │   ├── core/              configuración, registro y control de origen (`security.py`)
 │   │   ├── domain/            reglas puras: sin FastAPI, sin disco y sin MetaTrader
-│   │   │   ├── models.py      Signal, TelegramTrade, Bar, SymbolSpec, Fill...
+│   │   │   ├── models.py      Signal, TelegramTrade, Bar, Zone...
+│   │   │   ├── broker.py      SymbolSpec, Quote, Fill, Position, AccountTrade...
 │   │   │   ├── indicators.py  EMA, RSI, ATR, ADX
 │   │   │   ├── patterns.py    Pullback, RSI, Ruptura
 │   │   │   ├── zones.py       Order Blocks y FVG
 │   │   │   ├── levels.py      soportes, resistencias, Fibonacci
 │   │   │   ├── exits.py       SL, TP1-TP3, parciales, trailing
+│   │   │   ├── lots.py        lotajes que admite el broker
+│   │   │   ├── scanning.py    todo lo que se saca de las velas al cerrar una
+│   │   │   ├── lifecycle.py   vida de una señal: caducidad, resultado y ejecución
 │   │   │   ├── odds.py        probabilidad de éxito
 │   │   │   ├── backtest.py    simulación y Monte Carlo
-│   │   │   └── telegram_parser.py
+│   │   │   ├── watch.py       qué falta para cada señal y tendencia
+│   │   │   ├── broker_time.py hora del servidor del broker
+│   │   │   ├── telegram_parser.py, telegram_channels.py   mensajes y nombres de los canales
+│   │   │   ├── telegram_lifecycle.py   vida de una operación de Telegram
+│   │   │   ├── telegram_profile.py  estilo y acierto de los canales
+│   │   │   ├── attribution.py qué estrategia o canal abrió una operación del historial
+│   │   │   └── results.py     forma de los datos que salen del dominio
 │   │   ├── services/          casos de uso
 │   │   │   ├── market_scanner.py    busca señales al cerrar cada vela
 │   │   │   ├── signal_service.py    ciclo de vida de una señal
 │   │   │   ├── order_service.py     abrir, cerrar, parciales (único que envía órdenes)
 │   │   │   ├── exit_manager.py      escalera y trailing
+│   │   │   ├── position_monitor.py  posiciones de las señales y las abiertas fuera del programa
 │   │   │   ├── agent_service.py     casillas y reglas de los agentes
-│   │   │   ├── telegram_service.py
-│   │   │   ├── backtest_service.py
-│   │   │   ├── history_service.py   historial, resultados diarios y Excel
-│   │   │   └── live_feed.py         una lectura de MetaTrader para todas las pestañas
+│   │   │   ├── trading_cycle.py     bucle de fondo: repasa cada símbolo cada 2 segundos
+│   │   │   ├── errors.py            lo que no existe y lo que no se puede hacer
+│   │   │   ├── trade_book.py        lo que `order_service` necesita de un libro de operaciones
+│   │   │   ├── telegram_book.py     operaciones de Telegram: mensajes, niveles y cierre
+│   │   │   ├── telegram_service.py  abre las señales de Telegram y sube su SL
+│   │   │   ├── backtest_service.py  backtest, perfil de los canales y estudio de Fibonacci, en un hilo
+│   │   │   ├── history_service.py   historial de la cuenta
+│   │   │   ├── daily_service.py     resultado por día
+│   │   │   ├── history_recorder.py  guarda el historial en CSV
+│   │   │   ├── chart_service.py     velas anteriores, de una operación y de Fibonacci
+│   │   │   ├── server_clock.py      horas del servidor del broker y UTC
+│   │   │   ├── connection.py        vigila la conexión con MetaTrader y la recupera
+│   │   │   ├── live_feed.py         una lectura de MetaTrader para todas las pestañas
+│   │   │   ├── page_state.py        lo que enseña la página y ya está en memoria
+│   │   │   └── alerts.py            avisos de lo que no está a la vista
 │   │   ├── repositories/      disco y sistemas externos
-│   │   │   ├── broker/        interfaz Broker, MT5 en proceso aparte, broker falso
+│   │   │   ├── broker/        datos de mercado y órdenes: MetaTrader (ver 6)
 │   │   │   ├── signals.py, telegram_trades.py, settings.py, odds.py
-│   │   │   ├── history_csv.py, daily_excel.py
-│   │   │   └── telegram_client.py
-│   │   └── api/               routers, esquemas Pydantic y WebSocket
-│   ├── tests/                 unit, characterization, integration
+│   │   │   ├── history_csv.py, telegram_messages.py
+│   │   │   ├── paths.py, files.py, records.py   rutas, escritura atómica y conversión de los JSON
+│   │   │   └── telegram_client.py   mensajes de los canales, con Telethon
+│   │   └── api/               un router por tema
+│   │       ├── schemas/       modelos de entrada y salida, y de los mensajes de `/ws`
+│   │       ├── views.py       de los datos de los servicios a esos modelos
+│   │       ├── errors.py      de los errores a códigos HTTP
+│   │       ├── dependencies.py  servicios y símbolo de cada petición
+│   │       ├── stream.py      `/ws`
+│   │       └── page.py        la interfaz compilada, en `/`
+│   ├── tests/                 unit, characterization, integration; `demo.py`: la aplicación sin MetaTrader
 │   └── pyproject.toml
 ├── frontend/
 │   └── src/
 │       ├── features/          chart, signals, agents, account, history, analysis, learning, alerts
-│       └── shared/            cliente API, WebSocket, formato, componentes comunes
+│       ├── shared/            cliente API, WebSocket, formato, componentes comunes
+│       └── app/               la página: cabecera, secciones y avisos de conexión
 ├── scripts/                   importar datos, iniciar sesión en Telegram
 ├── data/                      datos locales, fuera de git
 └── docs/
@@ -125,7 +156,8 @@ Tradebot-with-metatrader/
 ### Reglas de dependencia
 
 - `api` usa `services`. `services` usa `domain` y las interfaces de `repositories`. `domain` no importa nada de las otras capas.
-- Solo `order_service` puede enviar órdenes. Es el único lugar que hay que auditar para saber qué mueve dinero.
+- Solo `order_service` puede enviar órdenes. Es el único lugar que hay que auditar para saber qué mueve dinero. Los demás
+  servicios reciben `AccountReader`, que solo lee, y una prueba lo comprueba.
 - Los parámetros de trading no cambian con la reestructuración.
 
 ### Patrones, solo donde resuelven un problema
@@ -136,39 +168,152 @@ Tradebot-with-metatrader/
 | Repository | señales, ajustes, historial | separar reglas y archivos |
 | Observer | `live_feed` | leer una vez y repartir a todas las pestañas |
 
+`LiveFeed.subscribe` da un buzón a cada página. `LiveFeed` lee una vez por vuelta y deja en cada buzón solo lo que ha
+cambiado; lo nuevo sustituye a lo que la página aún no ha recogido, así que una lenta no frena a las demás ni acumula
+datos. Sin páginas abiertas no lee nada.
+
 Las estrategias no llevan jerarquía de clases: siguen siendo funciones.
 
 ## 5. Contrato entre backend y frontend
 
 Se conservan las rutas actuales para poder comparar ambas versiones. Los esquemas pasan a Pydantic y los tipos de
-TypeScript se generan desde OpenAPI. Los mensajes del WebSocket se documentan aparte, porque OpenAPI no los describe.
+TypeScript se generan desde OpenAPI (`/openapi.json`). Los mensajes del WebSocket están en `WEBSOCKET.md`, porque OpenAPI
+no los describe.
 
 | Ruta | Uso |
 |---|---|
 | `GET/PUT /api/lot` | lotaje por símbolo |
 | `POST /api/daily/refresh` | resultado por día |
 | `POST /api/signals/{id}/{accept, close, reject, decline, dismiss}` | decisiones sobre una señal |
-| `PUT /api/signals/{id}/close-at`, `PUT /api/telegram/{id}/close-at`, `PUT /api/close-at-all` | TP en el que se cierra todo |
+| `PUT /api/signals/{id}/close-at`, `PUT /api/telegram/{id}/close-at`, `PUT /api/close-at-all` | TP en el que se cierra todo; al quitarlo vuelve el TP que tenía (`final_tp`) |
+| `PUT /api/signals/{id}/levels`, `PUT /api/telegram/{id}/levels`, `PUT /api/positions/{ticket}/levels` | SL y TP arrastrados en la gráfica y confirmados juntos con su botón; un TP nuevo sustituye al «cerrar en TP» |
 | `POST /api/telegram/{id}/close`, `POST /api/positions/{ticket}/close`, `POST /api/close-trades` | cierres |
 | `PUT /api/agents/{name}` | casillas de los agentes |
 | `GET /api/history`, `GET /api/trade-bars`, `GET /api/bars`, `GET /api/fibonacci` | consultas |
 | `WS /ws` | mensajes `history`, `update` y `status` |
+| `GET /api/health` | estado y modo |
+
+### Errores
+
+Siempre `{"detail": "mensaje para el usuario"}`, salvo los de validación de FastAPI (422), donde `detail` es una lista. Se
+traducen en `api/errors.py`.
+
+| Código | Cuándo |
+|---|---|
+| 400 | petición con datos que no valen: temporalidad o símbolo no válidos |
+| 403 | no viene de la propia página |
+| 404 | no existe la señal, la operación, el símbolo o el agente |
+| 409 | no se puede hacer ahora, o la orden no se envió o se rechazó (también si MetaTrader no da el precio o las posiciones) |
+| 422 | lotaje fuera de los límites, o un campo que falta o no es del tipo |
+| 503 | no hay conexión con MetaTrader, o aún no hay datos: no se envió nada y se puede repetir |
+| 504 | se envió la orden y no se sabe si entró: no repetirla sin comprobarlo |
+| 500 | error inesperado. El detalle queda en el registro |
+
+### Diferencias con el original
+
+`test_contract_parity.py` compara las respuestas y los mensajes. Solo cambia esto:
+
+- 503 y 504 en vez de 409 o 500 cuando falla la conexión o no se sabe si entró la orden, y 403 a lo que no es la página.
+- Campo nuevo: `in_doubt` en las señales.
+- Un dato que no ha cambiado no se vuelve a enviar, y `status` llega una vez, no en cada intento de conectar.
+- Sin `/docs` ni `/redoc`: cargan programas de otra web. Queda `/openapi.json`.
+
+### La interfaz
+
+`api/page.py` sirve `frontend/dist`. Si no está compilada, el programa arranca igual y dice cómo hacerlo. Al cambiar de
+sección, la anterior se oculta sin desmontarse: el Panel conserva qué órdenes no se pueden repetir. Las peticiones
+periódicas se paran mientras su sección no se ve.
 
 ## 6. Seguridad de las operaciones
 
-- `TRADING_MODE=simulado` por defecto: usa el broker falso para las órdenes. Operar exige cambiarlo a propósito.
-- Además, en una cuenta real hace falta `ALLOW_REAL_ACCOUNT=true`.
+- El programa siempre opera: no hay un modo simulado (`docs/adr/0006-siempre-en-modo-operar.md`).
+- Justo antes de cada orden se mira la cuenta abierta en el terminal. Si no es demo, hace falta `ALLOW_REAL_ACCOUNT=true`.
+- Solo `repositories/broker/mt5_orders.py` llama a `order_send`, y ninguna orden se reintenta sola.
 - Puerto 8010 por defecto, para no chocar con el original, que usa el 8000.
 - El original y el nuevo no deben operar a la vez la misma cuenta: los dos gestionarían las mismas señales.
-- El servidor rechaza peticiones y WebSockets cuyo `Origin` o `Host` no sea el propio.
+- Solo se atiende a la propia página (ver abajo).
+- El puerto se reserva antes de conectar con MetaTrader: un segundo programa no llega a arrancar.
+
+### Control de origen
+
+`core/security.py` revisa cada petición HTTP y cada WebSocket antes de que lleguen a una ruta. Si no cumple, 403.
+
+| Cabecera | Regla |
+|---|---|
+| `Host` | Una sola, y propia: `127.0.0.1`, `localhost`, `[::1]`, `HOST` o `ALLOWED_HOSTS`, con el puerto del programa. Impide el DNS rebinding |
+| `Origin`, si viene | Una sola, e igual a `http://<Host>`. No valen `null`, otro puerto del equipo, `https` ni otro nombre del mismo equipo |
+| Sin `Origin` | Solo `GET` y `HEAD`, y con `Sec-Fetch-Site` ausente, `same-origin` o `none`. `POST`, `PUT` y WebSocket se rechazan: un navegador siempre lo envía |
+
+- `HOST=0.0.0.0` no añade ninguna dirección: hay que ponerla en `ALLOWED_HOSTS`. Al arrancar se avisa de que no hay
+  contraseña.
+- Un enlace a la página desde otra web también da 403: hay que escribir la dirección o usar un favorito.
+- No hay CORS. `Content-Security-Policy` solo admite programas propios; con `X-Frame-Options`, impide abrir la página dentro de otra web.
+- No protege de otros programas del equipo, que pueden enviar las cabeceras que quieran.
+
+### El broker
+
+`MarketData` (conexión, símbolos, velas y precios) y `Trading` (cuenta, posiciones y órdenes) son dos interfaces, en
+`repositories/broker/interface.py`. La parte de `Trading` que solo lee es `AccountReader`. `factory.create_broker` crea las dos para
+MetaTrader. `tests/fakes/simulated.py` tiene otra `Trading`, que simula las órdenes para las pruebas y la demostración.
+
+```
+servicios -> Mt5MarketClient / Mt5TradingClient -> Mt5Process (cola, urgentes primero) -> mt5_child -> MetaTrader5
+```
+
+Una orden puede acabar con uno de estos errores:
+
+| Error | Significado | Qué hacer |
+|---|---|---|
+| `BrokerConnectionError` | No hay conexión y no se envió nada | Se puede volver a intentar |
+| `OrderRejectedError` | No se envió o MetaTrader la rechazó | Mostrar el mensaje |
+| `OrderOutcomeUnknownError` | Se envió y no se sabe si entró, entera o en parte | Comprobarlo antes de repetirla: una apertura con `find_fill`; un cierre o un cambio de SL/TP con `position_status` |
+
+Es dudosa una orden si el proceso muere o falla después de recibirla, si `order_send` no devuelve nada (salvo los errores
+que aseguran que no salió) o si responde 10010, 10011, 10012, 10023, 10028, 10031 o un código sin documentar.
+
+### Órdenes en duda
+
+Antes de abrir o de cerrar una parte se guarda en la señal lo que se va a hacer (`opening`, `partial`). Así, perder la
+respuesta, cerrar la página o reiniciar el programa dejan el mismo rastro, y la orden no se repite sola.
+
+| Orden | Cómo se aclara | Si no se aclara |
+|---|---|---|
+| Abrir | Cada vuelta se busca con `find_fill`, por símbolo, lado, quién la abrió y hora, sin contar los tickets conocidos. Mientras tanto nadie puede aceptar, rechazar ni quitar esa señal, y no se abre otra del mismo origen en el símbolo | A los 5 minutos se deja de buscar y no se envía otra. La señal queda a la vista con un aviso hasta que el usuario la declina. Si la orden entrara después, saldría como posición de fuera |
+| Abrir una de Telegram | Igual. Mientras tanto, otra señal de Telegram no se abre: queda omitida con el motivo | A los 5 minutos queda omitida con el aviso de comprobarlo en MetaTrader |
+| Cerrar una parte | Si la posición tiene menos lotes que antes, entró. El SL se mueve sin esperar | A los 5 minutos con los mismos lotes, se da por no hecho y se vuelve a intentar |
+| Cerrar entera | Vale si la posición ya está cerrada | Se avisa. Si se cierra más tarde, se registra sola |
+| Cambiar SL o TP | Vale si la posición ya tiene esos niveles | Se avisa, o se repite el mismo valor |
+
+Un mensaje de Telegram abre como mucho una orden, aunque llegue dos veces o lo editen. Una operación de Telegram que al
+arrancar sigue en `executing` es una orden en duda: se busca desde la hora del mensaje y no se repite.
+
+Al cerrar el programa se espera a las páginas abiertas 3 segundos como mucho, se paran los bucles, se espera a las órdenes
+en curso y después se cierra la conexión.
+
+### Órdenes desde la interfaz
+
+En `frontend/`, todas las peticiones sobre operaciones pasan por `features/signals/lib/orderDesk.ts`: una en marcha por
+operación, ninguna se reintenta sola y, tras un 504, un 500 o quedarse sin respuesta, no se puede repetir sin comprobarlo.
+
+El servidor de desarrollo de Vite solo cambia el `Origin` de las peticiones de su propia página. Si lo cambiara siempre,
+otra web podría enviar órdenes a través de él (`dev-proxy.ts`).
 
 ## 7. Pruebas
 
 - **Caracterización:** mismas velas de entrada en el código original y en el nuevo, y mismo resultado. Velas sintéticas,
   sin datos de la cuenta en el repositorio.
-- **Unitarias:** dominio y servicios con el broker falso.
-- **Integración:** rutas y WebSocket con pytest y httpx.
-- **Frontend:** Vitest y Testing Library.
+- **Broker:** el adaptador nuevo y el `mt5_client.py` original reciben la misma librería MetaTrader5 falsa y deben enviarle
+  las mismas peticiones. El proceso aparte se prueba de verdad, con esa librería.
+- **Servicios:** las decisiones de `server.py` y los servicios nuevos pasan por las mismas situaciones con el mismo broker
+  falso. Los fallos corregidos se reproducen en el original. Telegram, el historial, las velas sueltas, el backtest y los
+  avisos tienen su propia referencia (`page_references/`).
+- **Unitarias:** dominio y servicios con un broker que simula las órdenes y una fuente de mercado falsa (`tests/fakes`).
+- **Contrato:** las rutas y `/ws` del original y los nuevos, en las mismas situaciones (`contract_references/`).
+  Los tipos de la interfaz se generan desde el backend: `tsc` falla si lee un campo que no existe.
+- **Seguridad:** se recorren todas las rutas con peticiones ajenas. Una ruta nueva queda incluida sola.
+- **Integración:** órdenes por HTTP, `/ws`, arranque y cierre, con el broker falso.
+- **Frontend:** Vitest y Testing Library. Las pruebas `parity*` comparan textos y cálculos con los de
+  la interfaz original (`tests/references/`).
 - Cada fase termina con pytest, ruff y mypy en verde; en el frontend, también `tsc` y lint.
 
 Lo que no cubren las pruebas automáticas: el comportamiento real del broker. Se comprueba en una cuenta demo en la fase 9.
