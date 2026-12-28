@@ -379,7 +379,8 @@ def run_ict(m1: Sequence[Bar], point: float, contract: float, lot: float, offset
     rng = np.random.default_rng(SEED)
     prices, value = PriceSeries.from_bars(m1, point), contract * lot
     trades: list[Trade] = []
-    for i, setups in sorted(ict.entries(m1, point, offset).items()):
+    found = ict.entries(m1, point, offset)
+    for i, setups in sorted(found.items()):
         setup = setups[0]
         result = exits.simulate(
             prices, i + 1, exits.Ladder(setup.side, setup.entry, setup.sl, setup.tps), ict.SHARES, MAX_BARS["M1"]
@@ -396,7 +397,7 @@ def run_ict(m1: Sequence[Bar], point: float, contract: float, lot: float, offset
                 )
             )
     pnl = np.array([t.pnl for t in trades], dtype=float)
-    risks = [abs(s[0].entry - s[0].sl) for s in ict.entries(m1, point, offset).values()] if trades else []
+    risks = [abs(setups[0].entry - setups[0].sl) for setups in found.values()]
     random_totals = _ict_random(prices, m1, offset, trades, float(np.median(risks)) if risks else 0.0, value, rng)
     return {
         **montecarlo(pnl, random_totals, rng),

@@ -79,3 +79,12 @@ La comparación con el azar entra en la misma franja, en la misma dirección y c
 Es la mejor de todas las versiones probadas: gana en todas las pruebas y en las dos mitades, sin ajustar nada. Pero
 ninguna llega a «rentable» (hace falta el 95 % de remuestreos con ganancia y que el azar iguale como mucho en el 5 %).
 La más cerca es la entrada en M5 a mercado (94 % y 9,2 %). Con lotaje 0,01.
+
+## Decisión: agente «ICT del oro» con la forma 2 (28/12/2026)
+
+Gavo pidió añadir la forma 2 a los agentes aunque esté sin confirmar. Está en `backend/app/domain/ict.py` y se busca al
+cerrar cada vela de M1 del oro. Como el bot no deja órdenes pendientes, entra a mercado al cierre de la vela de M1 que
+toca la apertura del order block (en lugar de una orden límite en ella). Con esa entrada, el backtest del propio bot
+(`backtest.run_ict`) da +44,96 $ en 36 trades en 104 días, 91 % de remuestreos con ganancia, azar igual o mejor en el
+0,6 % y las dos mitades positivas: «sin confirmar», que el filtro «no perdedora» deja operar. Su salida no usa la
+escalera del bot: TP a 2R y break even en 1R, sin parciales ni trailing. Empieza apagado.

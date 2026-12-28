@@ -5,137 +5,133 @@ import { type Bar, RIGHT, at } from "../lib/scene";
 type IctBar = readonly [...Bar, step: number];
 
 /**
- * ICT (Inner Circle Trader): barrida de liquidez, cambio de estructura y vuelta al FVG, con las reglas exactas con las
- * que se probó en el backtest. No es un agente: el backtest no la dio por rentable.
+ * ICT del oro, como lo opera su agente: los pasos del video de Alex Ruiz con la entrada en el order block (la «forma 2»
+ * del video). Las reglas exactas están en `backend/app/domain/ict.py`.
  */
 export function ictLesson(): Lesson {
-  const ATR = 2;
   const BARS: readonly IctBar[] = [
-    [72, 72.6, 69.8, 70.2, 1], [70.2, 70.8, 67.6, 68, 1], [68, 68.4, 64.6, 65, 1], [65, 65.6, 63, 63.6, 1],
-    [63.6, 66.4, 63.4, 66, 1], [66, 67.4, 65.2, 66.8, 1], [66.8, 67.2, 65, 65.4, 1], [65.4, 66, 64.2, 64.6, 1],
-    [64.6, 65.2, 63.6, 64, 1], [64, 64.6, 63.3, 63.8, 1],
-    [63.8, 64, 62, 63.6, 2],                                     // 10: barre el mínimo de la 3
-    [63.6, 65.8, 63.4, 65.6, 3], [65.8, 69.4, 65.4, 69, 3],      // 12: desplazamiento y MSS
-    [69, 70.4, 68.4, 69.8, 5], [69.8, 70, 67.2, 67.6, 5], [67.6, 67.9, 65, 65.4, 5],  // 15: toca el FVG, bajista
-    [65.4, 67.4, 64.6, 67, 5],                                   // 16: toca y cierra alcista: entrada
+    [71, 72.5, 70.4, 72, 1], [72, 76, 71.6, 75.4, 1], [75.4, 75.8, 72.8, 73.2, 1], [73.2, 73.6, 69.4, 69.8, 1],
+    [69.8, 70.2, 66, 66.6, 1], [66.6, 69.6, 66.4, 69.2, 1], [69.2, 71.4, 68.8, 71, 1], [71, 71.6, 69.6, 70, 1],
+    [70, 70.4, 68.2, 68.6, 3], [68.6, 70, 68, 69.6, 3], [69.6, 71.4, 69.4, 71, 3], [71, 71.2, 68.4, 68.6, 3],
+    [68.6, 69, 65.2, 65.6, 3],                                    // 12: rompe el mínimo de M15; última vela bajista
+    [65.6, 66.4, 64.4, 66.2, 4], [66.2, 67.6, 66, 67.4, 4], [67.4, 71, 67.2, 70.8, 4],
+    [70.8, 72.6, 70.6, 72.4, 4],                                  // 16: cierra sobre el máximo de la 10: cambio de estructura
+    [72.4, 72.8, 71.2, 71.6, 6], [71.6, 71.8, 68.4, 69, 6],       // 18: vuelve al order block: entrada
   ];
-  const LIQUIDITY = { i: 3, price: 63 };  // el mínimo de las 20 velas anteriores
-  const SWEEP = 10;
-  const LEG = { from: 5, to: 9, price: 67.4 };  // máximo de las 5 velas que bajaron a barrer
-  const MSS = 12;
-  const FVG = { bottom: at(BARS, SWEEP)[1], top: at(BARS, MSS)[2] };  // máximo de la 10 y mínimo de la 12
-  const TOUCH = 15;
-  const ENTRY_BAR = 16;
+  const SESSION = 8;  // primera vela de las 20:00
+  const M15 = { high: { i: 1, price: 76 }, low: { i: 4, price: 66 } };
+  const BREAK = 12;
+  const EXTREME = 13;
+  const SWING = { i: 10, price: at(BARS, 10)[1] };  // último máximo de M1 antes del extremo
+  const MSS = 16;
+  const BLOCK = 12;  // la última vela bajista antes del extremo
+  const BLOCK_OPEN = at(BARS, BLOCK)[0];
+  const ENTRY_BAR = 18;
   const ENTRY = at(BARS, ENTRY_BAR)[3];
-  const SL = at(BARS, SWEEP)[2] - 0.2 * ATR;
+  const SL = at(BARS, EXTREME)[2];
   const RISK = ENTRY - SL;
-  const TPS = [ENTRY + RISK, ENTRY + 2 * RISK, ENTRY + 5 * RISK] as const;
+  const BREAK_EVEN = ENTRY + RISK;
+  const TP = ENTRY + 2 * RISK;
   return {
-    id: "ict", group: "ICT", name: "ICT", title: "ICT: barrida, cambio de estructura y FVG",
-    intro: "Una compra de ejemplo con el modelo de ICT, paso a paso, con las reglas exactas con las que se probó en el"
-      + " backtest. En ventas es lo mismo al revés: barre un máximo, rompe a la baja y entra en el FVG bajista.",
-    note: "Velas inventadas para explicar, no datos reales. ICT es una forma de leer el mercado con muchas variantes;"
-      + " esta es una versión concreta que se puede probar con números. No es un agente del bot porque el backtest no"
-      + " la dio por rentable (último paso).",
-    stagger: { 1: 120, 5: 300 },
+    id: "ict", group: "ICT", name: "ICT", title: "ICT del oro: ruptura, cambio de estructura y order block",
+    intro: "Una compra de ejemplo con los pasos del video de Alex Ruiz «La Mejor Estrategia De Trading Con ICT En El Oro»,"
+      + " entrando en el order block, tal como la opera el agente «ICT del oro». En ventas es lo mismo al revés: rompe el"
+      + " máximo, cambia la estructura a la baja y entra en el order block alcista.",
+    note: "Velas inventadas para explicar, no datos reales. Por claridad, antes de las 20:00 son velas de M15 y en la"
+      + " sesión, de M1. ICT parte de que las instituciones manipulan el precio para tomar liquidez; esta es una versión"
+      + " concreta que se puede probar con números.",
+    stagger: { 1: 120, 3: 200, 4: 200 },
     steps: [
-      { title: "Dónde está la liquidez",
-        text: "ICT parte de que el precio busca liquidez: las órdenes pendientes y los stops que se acumulan bajo los"
-          + " mínimos y sobre los máximos que todo el mundo ve. Aquí, el mínimo de las 20 velas anteriores: bajo él están"
-          + " los stops de los que compraron." },
-      { title: "Barrida de liquidez",
-        text: "Una vela pasa por debajo de ese mínimo, salta esos stops y vuelve a subir. Para ICT es la señal de que el"
-          + " movimiento de bajada era para recoger liquidez, no una tendencia que sigue." },
-      { title: "Cambio de estructura (MSS) con desplazamiento",
-        text: "En las 6 velas siguientes, una cierra por encima del máximo del tramo que bajó a barrer (las 5 velas antes"
-          + " de la barrida). Tiene que ser un impulso fuerte, un desplazamiento: si vuelve a perforar la barrida antes,"
-          + " la idea no vale." },
-      { title: "El FVG del desplazamiento",
-        text: "El impulso es tan rápido que deja un hueco: el mínimo de la vela del cambio de estructura queda por encima"
-          + " del máximo de la de dos velas antes. Ese Fair Value Gap es donde ICT espera que vuelva el precio antes de"
-          + " seguir subiendo." },
-      { title: "Vuelta al FVG y entrada",
-        text: "En las 8 velas siguientes el precio vuelve al FVG. La primera vela que lo toca y cierra alcista, sin cerrar"
-          + " por debajo del hueco, es la entrada, al cierre de esa vela. Una vela que toca pero cierra bajista no vale"
-          + " todavía. Si el precio cierra por debajo del FVG o vuelve bajo la barrida, se descarta." },
-      { title: "SL y TPs",
-        text: "SL justo por debajo de la barrida (0.2 ATR más abajo): si el precio vuelve ahí, la idea de ICT está mal."
-          + " Esa distancia es el riesgo, 1R; si es menor de 0.5 ATR o mayor de 4 ATR no se entra. TP1, TP2 y TP3 a 1R,"
-          + " 2R y 5R, en la misma proporción que las demás señales del bot." },
-      { title: "Kill zones",
-        text: "ICT recomienda operar solo en las horas de más actividad: la apertura de Londres (7 a 10 UTC) y la de Nueva"
-          + " York (12 a 15 UTC). En el backtest se probó con y sin este filtro." },
+      { title: "Solo oro, de 20:00 a 22:00 de Nueva York",
+        text: "Se opera un solo instrumento, el oro, una sola vez al día y solo en esas dos horas. Si en ellas no se da la"
+          + " entrada, ese día no se opera. El agente lo hace solo: pasa la hora del servidor a la de Nueva York, con su"
+          + " horario de verano." },
+      { title: "El máximo y el mínimo de M15 de antes",
+        text: "Antes de que empiece la sesión se marcan el último máximo y el último mínimo del gráfico de M15: una vela"
+          + " con las 2 de cada lado más bajas (o más altas). Fuera de ellos están los stops de los demás: la liquidez." },
+      { title: "La ruptura: se toma la liquidez",
+        text: "Ya en la sesión y en M1, una vela rompe uno de los dos. ICT lo lee como una manipulación, una falsa ruptura"
+          + " para tomar esos stops, y busca entrar en la dirección contraria: si rompe el mínimo, compra; si rompe el"
+          + " máximo, vende. Solo cuenta la primera ruptura de la sesión." },
+      { title: "Cambio de estructura en M1",
+        text: "Hasta que una vela no cierra por encima del último máximo de M1 anterior al extremo de la ruptura, no hay"
+          + " cambio de estructura y no se hace nada. Cuando cierra por encima, el precio ha cambiado de dirección." },
+      { title: "El order block",
+        text: "El order block es la última vela bajista antes del extremo de la ruptura: donde ICT supone que entraron"
+          + " las órdenes grandes. Se marca su apertura, que tiene que quedar por debajo del cierre del cambio de"
+          + " estructura." },
+      { title: "Entrada al volver al order block",
+        text: "Es la «forma 2» del video: se espera a que el precio vuelva a la apertura del order block, antes de las"
+          + " 22:00. El video deja una orden límite ahí; el bot no deja órdenes pendientes, así que entra a mercado al"
+          + " cierre de la vela de M1 que lo toca. Si antes el precio vuelve al extremo de la ruptura, no hay operación." },
+      { title: "SL, TP a 2R y break even en 1R",
+        text: "SL en el extremo de la ruptura: si el precio vuelve ahí, la idea estaba mal. Esa distancia es el riesgo, 1R."
+          + " TP a 2R y, al llegar a 1R, el SL pasa a la entrada (break even). Nada más: sin parciales ni trailing, como"
+          + " en el video. Por eso la señal tiene dos TP: TP1 solo mueve el SL y TP2 lo cierra todo." },
       { title: "¿Es rentable? Lo que dio el backtest",
-        text: "Backtest con Monte Carlo con las velas reales de MetaTrader (unos 16 meses de oro y EURUSD y 11 de BTCUSD),"
-          + " con el spread de cada vela y la misma gestión que el bot (lotaje 0,01):",
+        text: "Backtest con Monte Carlo con las velas reales de MetaTrader, con el spread de cada vela y lotaje 0,01:",
         list: [
-          "XAUUSD: M15 −90,64 $ en 81 trades (no rentable); M30 +77,96 $ en 31, sin confirmar (solo gana en el 59 % de los"
-            + " remuestreos y perdió en la segunda mitad); H1 −441,30 $ en 13.",
-          "BTCUSD: M15 +49,43 $ en 52 y M30 +52,36 $ en 30, sin confirmar (ganan en el 70 % y el 76 % de los remuestreos;"
-            + " hace falta el 95 %, y entrando al azar se gana igual o más en el 17 % y el 27 % de los casos); H1 −42,59 $ en 13.",
-          "En temporalidades bajas tampoco: XAUUSD M5 +299,18 $ en 223 trades, sin confirmar (77 % de los remuestreos y"
-            + " perdió en la segunda mitad); BTCUSD M5 −82,29 $; XAUUSD M1 −65,55 $ en 81 (solo hay 104 días de M1).",
-          "EURUSD: casi ningún trade: el spread pasa del 10 % del ATR.",
-          "Solo en kill zones: menos trades y casi siempre peor (oro M15: −108,92 $ en 28). La excepción es XAUUSD M1:"
-            + " +72,70 $ en 29 trades, ganó en las dos mitades, pero en solo 104 días y sin llegar a los 30 trades.",
-          "Con el SL a 2 ATR del bot en vez de bajo la barrida, la barrida casi nunca quedaba dentro: menos de 20 trades.",
-          "La versión del video de Alex Ruiz (oro, de 20 a 22 hora de Nueva York, ruptura del máximo o mínimo de M15,"
-            + " cambio de estructura en M1, TP 2R y break even en 1R) es la mejor: gana en todas las pruebas y en las dos"
-            + " mitades, pero sin confirmar. Con entrada en M5 a mercado: +593,01 $ en 190 trades, gana en el 94 % de los"
-            + " remuestreos y el azar iguala en el 9 %.",
+          "Como la opera el agente (entrada en el order block, en M1): +44,96 $ en 36 trades en 104 días (el terminal"
+            + " solo da unos 104 días de M1). Gana en las dos mitades y el azar la iguala solo en el 0,6 % de los casos,"
+            + " pero gana en el 91 % de los remuestreos y hace falta el 95 %: «sin confirmar».",
+          "La «forma 1» del video (a mercado al cierre del cambio de estructura): +37,66 $ en 68 trades, gana en el 61 %"
+            + " de los remuestreos. Con la entrada en M5 en vez de M1: +593,01 $ en 190 trades (94 %) y +84,43 $ en 70"
+            + " con el order block (82 %).",
+          "Otras versiones de ICT (barrida, cambio de estructura y FVG en M15, M30 y H1, con y sin kill zones, en oro,"
+            + " EURUSD y BTCUSD) salieron peor: la mayoría pierde y ninguna llega a rentable.",
         ],
-        after: "Ninguna combinación es «rentable»: por eso no se añadió a los agentes. Lo más prometedor es BTCUSD en M15 y"
-          + " M30 y XAUUSD M1 en kill zones: ganaron en las dos mitades, pero con muy pocos datos para saber si es real o"
-          + " suerte." },
+        after: "Es la versión de ICT que mejor salió y no pierde dinero, así que el filtro del bot («no perdedora») la deja"
+          + " operar: es el agente «ICT del oro» de Agentes activos, apagado hasta que lo marques. El backtest se repite"
+          + " cada 3 horas con el historial nuevo, y se ve en la ventana del agente." },
     ],
     draw: (scene) => {
-      const PRICE = { min: 60, max: 81 };  // TP3 (5R) queda más arriba: se marca en el borde con una flecha
+      const PRICE = { min: 60, max: 82 };
       const PLOT = { top: 12, bottom: 380 };
       const c = scene.chart(BARS.map(([open, high, low, close]) => [open, high, low, close]), PRICE, PLOT.top, PLOT.bottom);
       const { x, y, stepX } = c;
 
-      // Zona y recorrido primero (quedan detrás de las velas).
-      c.box(x(SWEEP) - stepX / 2, RIGHT, FVG.top, FVG.bottom, "zone fvg", "4-", 0);
-      c.box(x(ENTRY_BAR), RIGHT, ENTRY, SL, "risk", "6-", 0);
-      c.box(x(ENTRY_BAR), RIGHT, PRICE.max, ENTRY, "reward", "6-", 0);
+      // Zonas primero (quedan detrás de las velas).
+      c.window(SESSION, ENTRY_BAR, "Sesión: 20:00 a 22:00 de Nueva York (M1)", "1-", 0);
+      c.box(x(BLOCK) - stepX / 2, RIGHT, BLOCK_OPEN, at(BARS, BLOCK)[3], "zone ob", "5-", 0);
+      c.box(x(ENTRY_BAR), RIGHT, ENTRY, SL, "risk", "7-", 0);
+      c.box(x(ENTRY_BAR), RIGHT, TP, ENTRY, "reward", "7-", 0);
 
       const firstOfStep: Record<number, number> = {};
       BARS.forEach(([, , , , s], i) => c.candle(i, `${s}-`, i - (firstOfStep[s] ??= i)));
 
-      // 1 · Liquidez bajo el mínimo de las 20 velas
-      c.hline(x(LIQUIDITY.i) - stepX / 2, x(SWEEP) + stepX / 2, LIQUIDITY.price, "level", "1-", 10);
-      scene.label(x(LIQUIDITY.i), y(LIQUIDITY.price) + 18, "Mínimo de las 20 velas: stops debajo", "1-2", 10);
+      // 2 · Máximo y mínimo de M15
+      c.hline(x(M15.high.i) - stepX / 2, RIGHT, M15.high.price, "level", "2-", 0);
+      c.hline(x(M15.low.i) - stepX / 2, RIGHT, M15.low.price, "level", "2-", 1);
+      scene.label(x(M15.high.i), y(M15.high.price) - 6, "Máximo de M15", "2-", 0);
+      scene.label(x(M15.low.i), y(M15.low.price) + 16, "Mínimo de M15", "2-", 1);
 
-      // 2 · Barrida
-      c.ring(SWEEP, "2-3", 0);
-      scene.label(x(SWEEP), PLOT.bottom + 13, "Barrida", "2-", 0, "middle", "strong");
+      // 3 · Ruptura del mínimo
+      c.ring(BREAK, "3", 5);
+      scene.label(x(BREAK), PLOT.bottom + 13, "Ruptura", "3-", 5, "middle", "strong");
 
-      // 3 · Tramo que bajó a barrer y su máximo; la vela que cierra por encima
-      c.window(LEG.from, LEG.to, "5 velas", "3", 0);
-      c.hline(x(LEG.from) - stepX / 2, x(MSS) + stepX / 2, LEG.price, "level", "3-4", 0);
-      scene.label(x(LEG.from), y(LEG.price) - 6, "Máximo del tramo", "3", 0);
-      c.ring(MSS, "3-4", 2);
-      scene.label(x(MSS) + 8, y(70.6), "MSS", "3-", 2, "start", "strong");
+      // 4 · Último máximo de M1 y la vela que cierra por encima
+      c.hline(x(SWING.i) - stepX / 2, x(MSS) + stepX / 2, SWING.price, "level", "4-", 0);
+      c.ring(MSS, "4", 3);
+      scene.label(x(MSS), y(at(BARS, MSS)[1]) - 10, "Cambio de estructura", "4-", 3, "middle", "strong");
 
-      // 4 · FVG entre la vela de la barrida y la del MSS
-      c.ring(SWEEP, "4", 0);
-      scene.label(x(MSS) + 12, y((FVG.top + FVG.bottom) / 2) + 4, "FVG", "4-", 1, "start", "strong");
+      // 5 · Order block
+      c.ring(BLOCK, "5", 0);
+      scene.label(x(MSS) + 12, y(BLOCK_OPEN) + 20, "Order block", "5-", 1, "start", "strong");
 
-      // 5 · Toque bajista (aún no) y toque alcista: entrada
-      scene.label(x(TOUCH), PLOT.bottom + 13, "Aún no", "5", 3, "middle");
-      c.ring(ENTRY_BAR, "5", 4);
-      c.dot(x(ENTRY_BAR), y(ENTRY), "5-", 4);
-      scene.label(x(ENTRY_BAR) + 12, y(ENTRY) + 4, "Entrada", "5", 4, "start", "strong");
+      // 6 · Vuelta al order block: entrada
+      c.ring(ENTRY_BAR, "6", 1);
+      c.dot(x(ENTRY_BAR), y(ENTRY), "6-", 1);
 
-      // 6 · Entrada, SL y TPs
-      c.hline(x(ENTRY_BAR), RIGHT, ENTRY, "entry", "6-", 0);
-      c.hline(x(ENTRY_BAR), RIGHT, SL, "sl", "6-", 1);
-      const tpY = (price: number) => (price > PRICE.max ? PLOT.top + 2 : y(price));
-      TPS.forEach((tp, k) => scene.add("line", { x1: x(ENTRY_BAR), x2: RIGHT, y1: tpY(tp), y2: tpY(tp), className: "tp" }, "6-", 2 + k));
+      // 7 · Entrada, SL, break even y TP
+      c.hline(x(ENTRY_BAR), RIGHT, ENTRY, "entry", "6-", 1);
+      c.hline(x(ENTRY_BAR), RIGHT, SL, "sl", "7-", 1);
+      c.hline(x(ENTRY_BAR), RIGHT, BREAK_EVEN, "tp", "7-", 2);
+      c.hline(x(ENTRY_BAR), RIGHT, TP, "tp", "7-", 3);
       const side = RIGHT + 6;
-      scene.label(side, y(ENTRY) + 4, "Entrada", "6-", 0, "start", "strong");
-      scene.label(side, y(SL) + 4, "SL · −1R", "6-", 1);
-      ["TP1 · 1R", "TP2 · 2R", "TP3 · 5R ↑"].forEach((text, k) => scene.label(side, tpY(at(TPS, k)) + 4, text, "6-", 2 + k));
+      scene.label(side, y(ENTRY) + 4, "Entrada", "6-", 1, "start", "strong");
+      scene.label(side, y(SL) + 4, "SL · −1R", "7-", 1);
+      scene.label(side, y(BREAK_EVEN) + 4, "TP1 · 1R: break even", "7-", 2);
+      scene.label(side, y(TP) + 4, "TP2 · 2R", "7-", 3);
     },
   };
 }
