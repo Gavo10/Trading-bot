@@ -6,7 +6,7 @@ import { OrderNotices } from "./OrderNotices";
 
 const TARGETS = [1, 2, 3] as const;
 
-/** Todas las operaciones del bot del símbolo se cierran enteras en un TP: las abiertas y las que se abran. */
+/** Todas las operaciones del símbolo, también las de Telegram, se cierran enteras en un TP: las abiertas y las que se abran. */
 export function CloseAtAll({ symbol }: { symbol: string }) {
   const { store } = useConnection();
   const choices = useLive((state) => state.closeAtAll);
@@ -39,9 +39,9 @@ export function CloseAtAll({ symbol }: { symbol: string }) {
                 disabled={choices === null || !actions.canSend("close-at")}
                 title={
                   isChosen
-                    ? `Elegido: las operaciones del bot de ${symbol} se cierran enteras en TP${number}. Clic para ` +
+                    ? `Elegido: las operaciones de ${symbol}, también las de Telegram, se cierran enteras en TP${number}. Clic para ` +
                       "apagarlo (vuelven a cerrarse en el último TP)"
-                    : `Cerrar enteras en TP${number} todas las operaciones del bot de ${symbol} (no las de Telegram): ` +
+                    : `Cerrar enteras en TP${number} todas las operaciones de ${symbol}, también las de Telegram: ` +
                       "las abiertas y las que se abran"
                 }
                 onClick={() => void choose(isChosen ? null : number)}

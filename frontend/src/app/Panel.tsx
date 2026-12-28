@@ -17,9 +17,9 @@ export function Panel({ isActive, reveal }: { isActive: boolean; reveal: RevealT
     <div className={isOld ? "old-data" : undefined} hidden={!isActive}>
       <div className="summary">
         <AccountCard />
+        <ManualOrderCard />
         <AgentsCard />
         <DailyCard />
-        <ManualOrderCard />
       </div>
       <OrderDeskProvider>
         <div className="layout">

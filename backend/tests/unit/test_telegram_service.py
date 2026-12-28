@@ -359,3 +359,26 @@ def test_a_moved_target_is_where_close_at_comes_back(tmp_path: Path) -> None:
         assert (trade(page).cur_tp, trade(page).close_at, trade(page).final_tp) == (2668.4, None, None)
 
     run(scenario())
+
+
+def test_the_symbol_tp_button_also_moves_telegram_trades(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        page = ServicePage(tmp_path)
+        await page.message(1, BUY)
+        page.broker.price(2651.0)
+        page.broker.orders.clear()
+        await page.services.agents.set_close_at_all("XAUUSD", 1)
+        assert [order[:4] for order in page.broker.orders] == [("modify", 101, 2640.0, 2655.0)]
+        assert (trade(page).close_at, trade(page).close_at_auto, trade(page).final_tp) == (1, True, 2665.0)
+
+        page.restart()  # el botón sigue puesto: también vale para las que se abran
+        await page.message(2, SELL)
+        assert page.broker.orders[-1][:4] == ("modify", 102, 2660.0, 2645.0)
+        assert trade(page, 2).close_at == 1
+
+        page.broker.orders.clear()
+        await page.services.agents.set_close_at_all("XAUUSD", None)
+        assert sorted(order[3] for order in page.broker.orders) == [2640.0, 2665.0]  # cada una vuelve a su último TP
+        assert (trade(page).close_at, trade(page, 2).close_at) == (None, None)
+
+    run(scenario())
