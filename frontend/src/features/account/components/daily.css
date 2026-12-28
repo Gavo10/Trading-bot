@@ -62,8 +62,7 @@
 .day-cell.loss .day-amount { color: var(--down); }
 
 /* Líneas: el acumulado del mes */
-.daily-line, .daily-empty { flex: 1; min-height: 0; }
-.daily-empty { display: grid; place-items: center; color: var(--text-secondary); font-size: 12px; }
+.daily-line { flex: 1; min-height: 0; }
 .daily-line svg { display: block; overflow: visible; }
 .daily-line .baseline { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 3; }
 .daily-line .curve { fill: none; stroke-width: 2; }

@@ -39,7 +39,7 @@ _BOT_OPENERS: dict[int, BotOpener] = {magic: opener for opener, magic in MAGICS.
 class Mt5Account(Mt5Market):
     OPERATIONS = (
         *Mt5Market.OPERATIONS,
-        *("account", "positions", "position_status", "trade_history", "daily_results", "find_fill"),
+        *("account", "positions", "position_status", "trade_history", "daily_results", "daily_between", "find_fill"),
     )
 
     def __init__(self, mt5: Any, config: Mt5Config) -> None:

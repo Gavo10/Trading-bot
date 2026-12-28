@@ -1,14 +1,15 @@
 /* La altura la ponen las otras cajas: esta se estira hasta ella sin empujarla */
-.manual-order { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 10px; min-width: 0; height: 0; min-height: 100%; overflow: hidden; }
-.manual-order form { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 0; }
-.manual-price { margin-left: auto; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.manual-order { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 8px; min-width: 0; height: 0; min-height: 100%; overflow: hidden; }
+.manual-order .card-head { flex-wrap: wrap; row-gap: 0; }
+.manual-order form { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; min-height: 0; }
+.manual-price { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .manual-side { display: grid; grid-template-columns: 1fr 1fr; }
-.manual-side button { padding: 5px 0; font-weight: 600; }
+.manual-side button { padding: 3px 0; font-weight: 600; font-size: 12px; }
 .manual-side .buy[aria-pressed="true"] { background: var(--up); color: #fff; }
 .manual-side .sell[aria-pressed="true"] { background: var(--down); color: #fff; }
 
-.manual-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.manual-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .manual-field {
   display: flex;
   align-items: center;
@@ -24,21 +25,21 @@
 .manual-field input {
   flex: 1;
   min-width: 0;
-  padding: 6px 0;
+  padding: 3px 0;
   border: 0;
   background: transparent;
   color: var(--text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-align: right;
   outline: none;
 }
 
-.manual-actions { display: flex; gap: 8px; }
+.manual-actions { display: flex; gap: 4px; }
 .manual-send, .manual-cancel {
-  padding: 7px 12px;
+  padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   font: inherit;
@@ -54,3 +55,4 @@
 
 .manual-hint { margin: 0; font-size: 11px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .manual-hint.warn { color: var(--down); }
+.manual-hint { white-space: normal; line-height: 1.25; }

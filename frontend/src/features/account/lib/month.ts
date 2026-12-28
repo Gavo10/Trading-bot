@@ -17,6 +17,13 @@ export function shiftMonth({ year, month }: Month, offset: number): Month {
 
 const monthName = new Intl.DateTimeFormat("es", { month: "long", year: "numeric", timeZone: "UTC" });
 
+/** Todos los días del mes, sin operaciones: lo que se ve mientras llegan las cifras. */
+export function emptyDays({ year, month }: Month): { date: string; profit: number; trades: number }[] {
+  const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const prefix = `${year}-${String(month).padStart(2, "0")}`;
+  return Array.from({ length: count }, (_, k) => ({ date: `${prefix}-${String(k + 1).padStart(2, "0")}`, profit: 0, trades: 0 }));
+}
+
 /** «diciembre de 2026» */
 export const monthTitle = ({ year, month }: Month): string => monthName.format(new Date(Date.UTC(year, month - 1, 1)));
 

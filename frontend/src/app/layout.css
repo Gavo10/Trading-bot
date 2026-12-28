@@ -80,7 +80,7 @@
 /* Resumen: capital y lotaje, agentes, resultado por día y abrir una operación */
 .summary {
   display: grid;
-  grid-template-columns: 250px 470px minmax(0, 1fr) 300px;  /* agentes: dos columnas de ~210 px («Pullback · RSI · Ruptura») */
+  grid-template-columns: 250px 470px minmax(0, 1fr) 170px;  /* agentes: dos columnas de ~210 px («Pullback · RSI · Ruptura») */
   gap: 16px;
   padding: 16px 24px 0;
 }
@@ -96,7 +96,7 @@
 /* Sin conexión: lo que se ve es de antes */
 .old-data .kpi-value, .old-data .daily-calendar, .old-data .daily-line, .old-data .signals-list, .old-data .chart { opacity: 0.45; }
 
-@media (max-width: 1500px) {
+@media (max-width: 1360px) {
   .summary { grid-template-columns: 250px 470px minmax(0, 1fr); }
   .manual-order { grid-column: 1 / 3; height: auto; }
 }

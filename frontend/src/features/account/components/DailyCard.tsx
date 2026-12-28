@@ -5,7 +5,7 @@ import { useLive } from "@/shared/live/LiveProvider";
 import { RefreshButton } from "@/shared/ui/RefreshButton";
 import { useMonthDaily } from "../hooks/useMonthDaily";
 import { DAILY_VIEWS, type DailyView, VIEW_LABELS, VIEW_SOURCES } from "../lib/dailyViews";
-import { type Month, monthOf, monthTitle, sameMonth, shiftMonth } from "../lib/month";
+import { type Month, emptyDays, monthOf, monthTitle, sameMonth, shiftMonth } from "../lib/month";
 import { DailyCalendar } from "./DailyCalendar";
 import { DailyLine } from "./DailyLine";
 import "./daily.css";
@@ -34,18 +34,17 @@ export function DailyCard() {
   const month = picked ?? current;
   const isCurrent = sameMonth(month, current);
   const [view, setView] = useState(() => saved(STORAGE_KEYS.dailyView, DAILY_VIEWS, "all"));
-  const [mode, setMode] = useState(() => saved(STORAGE_KEYS.dailyMode, MODES, "calendar"));
+  const [mode, setMode] = useState<Mode>("calendar");  // siempre empieza en el calendario
   const { daily, error, isLoading, reload } = useMonthDaily(month, isCurrent);
   const group = daily?.[view];
+  // El calendario se ve desde el principio; las cifras llegan después
+  const days = group?.days ?? emptyDays(month);
+  const currency = group?.currency ?? "";
   const total = group?.days.reduce((sum, day) => sum + day.profit, 0) ?? 0;
 
   const go = (offset: number) => {
     const next = shiftMonth(month, offset);
     setPicked(sameMonth(next, current) ? null : next);
-  };
-  const chooseMode = (next: Mode) => {
-    writeText(STORAGE_KEYS.dailyMode, next);
-    setMode(next);
   };
   const chooseView = (next: DailyView) => {
     writeText(STORAGE_KEYS.dailyView, next);
@@ -56,7 +55,7 @@ export function DailyCard() {
     <section className="card daily-card" aria-labelledby="daily-title">
       <div className="card-head">
         <h2 id="daily-title">Resultados</h2>
-        <Segmented label="Cómo verlo" options={MODES} labels={MODE_LABELS} value={mode} onChange={chooseMode} />
+        <Segmented label="Cómo verlo" options={MODES} labels={MODE_LABELS} value={mode} onChange={setMode} />
         <RefreshButton label="Actualizar resultados" isLoading={isLoading} onClick={reload} />
       </div>
       <div className="month-bar">
@@ -76,14 +75,10 @@ export function DailyCard() {
         </select>
         <span className={`week-total ${signClass(total)}`}>{group && `${signedAmount(total)} ${group.currency}`}</span>
       </div>
-      {group ? (
-        mode === "calendar" ? (
-          <DailyCalendar month={month} days={group.days} currency={group.currency} today={today} />
-        ) : (
-          <DailyLine days={group.days} currency={group.currency} today={today} />
-        )
+      {mode === "calendar" ? (
+        <DailyCalendar month={month} days={days} currency={currency} today={today} />
       ) : (
-        <div className="daily-empty">{error ? "Sin datos" : "Cargando…"}</div>
+        <DailyLine days={days} currency={currency} today={today} />
       )}
       {error !== null && (
         <p className="kpi-sub warn" role="status">
