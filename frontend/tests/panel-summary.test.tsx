@@ -81,31 +81,28 @@ describe("abrir una operación a mano", () => {
     const { server, user } = renderApp();
     const card = screen.getByRole("region", { name: "Abrir operación" });
     await user.click(within(card).getByRole("button", { name: "Abrir compra" }));
-    expect(within(card).getByText(/Compra de 0.01 XAUUSD · SL a 40 pips y TP a 1:1,5/)).toBeDefined();
     await user.click(within(card).getByRole("button", { name: "Confirmar" }));
     expect(server.calls).toEqual([
       { method: "POST", url: "/api/positions/open?symbol=XAUUSD", body: { side: "long", lot: 0.01, sl: null, tp: null } },
     ]);
   });
 
-  it("pide confirmar y envía una sola orden con lo escrito", async () => {
+  it("pide confirmar y envía una sola orden con lo escrito, sin avisos en la caja", async () => {
     const { server, user } = renderApp();
     const card = screen.getByRole("region", { name: "Abrir operación" });
     const field = (name: string) => within(card).getByRole<HTMLInputElement>("spinbutton", { name });
-    expect(within(card).getByText(/0.01 lotes · vacío: SL a 40 pips y TP a 1:1,5/)).toBeDefined();  // lotaje de «Capital»
     await user.click(within(card).getByRole("button", { name: "Venta" }));
     await user.type(field("SL"), "2290");
     await user.type(field("TP"), "2260");
     await user.click(within(card).getByRole("button", { name: "Abrir venta" }));
     expect(server.calls).toEqual([]);
-    expect(within(card).getByText(/Venta de 0.01 XAUUSD · SL 2290 · TP 2260/)).toBeDefined();
 
     await user.click(within(card).getByRole("button", { name: "Confirmar" }));
     expect(server.calls).toEqual([
       { method: "POST", url: "/api/positions/open?symbol=XAUUSD", body: { side: "short", lot: 0.01, sl: 2290, tp: 2260 } },
     ]);
     await server.reply({ body: { ticket: 77, positions: [] } });
-    expect(within(card).queryByText(/Abierta/)).toBeNull();
     expect(field("SL").value).toBe("");
+    expect(card.querySelector("p")).toBeNull();
   });
 });

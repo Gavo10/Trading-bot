@@ -1,20 +1,16 @@
 import { useLive } from "@/shared/live/LiveProvider";
-import { digitsOf, isRealAccount } from "@/shared/live/state";
+import { digitsOf } from "@/shared/live/state";
 import { useManualOrder } from "../hooks/useManualOrder";
-import { AUTO_LEVELS, draftSummary } from "../lib/manualOrder";
 import "./manual-order.css";
 
 /** Abre a mercado una operación del símbolo que se mira, con el lotaje de «Capital», su SL y su TP. Pide confirmar. */
 export function ManualOrderCard() {
   const order = useManualOrder();
   const digits = useLive(digitsOf);
-  const isReal = useLive(isRealAccount);
   const { draft, problem } = order;
   const isLong = draft.side === "long";
-  const summary = `${draftSummary(draft, order.symbol ?? "")}${isReal ? " · cuenta REAL" : ""}`;
-  const idle = `${draft.lot || "—"} lotes · vacío: ${AUTO_LEVELS}`;
-  const hint = order.result?.text ?? (order.isConfirming ? summary : (problem ?? idle));
-  const isWarning = order.result?.kind === "error" || (order.isConfirming && isReal);
+  // Sin avisos en la caja: el motivo de un botón apagado o de un fallo queda al pasar el ratón por el botón
+  const reason = order.result?.text ?? problem ?? undefined;
 
   return (
     <section className="card manual-order" aria-labelledby="manual-title">
@@ -44,7 +40,7 @@ export function ManualOrderCard() {
         <div className="manual-actions">
           {order.isConfirming ? (
             <>
-              <button type="submit" className="manual-send confirm" disabled={!order.canSend}>
+              <button type="submit" className="manual-send confirm" title={reason} disabled={!order.canSend}>
                 {order.isSending ? "Enviando…" : "Confirmar"}
               </button>
               <button type="button" className="manual-cancel" disabled={order.isSending} onClick={order.cancel}>
@@ -52,15 +48,12 @@ export function ManualOrderCard() {
               </button>
             </>
           ) : (
-            <button type="submit" className={`manual-send ${isLong ? "buy" : "sell"}`} disabled={!order.canSend || problem !== null}>
+            <button type="submit" className={`manual-send ${isLong ? "buy" : "sell"}`} title={reason} disabled={!order.canSend || problem !== null}>
               {isLong ? "Abrir compra" : "Abrir venta"}
             </button>
           )}
         </div>
       </form>
-      <p className={isWarning ? "manual-hint warn" : "manual-hint"} role="status">
-        {hint}
-      </p>
     </section>
   );
 }
