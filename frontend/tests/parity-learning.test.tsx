@@ -15,6 +15,8 @@ const REWORDED: readonly (readonly [string, string])[] = [
   [" (trade_odds.py)", ""],
   ["son los que calculan signals.py y trade_odds.py con", "son los que calcula el propio bot con"],
 ];
+/** Lecciones que el original no tenía. */
+const NEW_LESSONS = ["ICT"];
 const reworded = (text: string) => REWORDED.reduce((changed, [before, after]) => changed.replace(before, after), text);
 
 const find = (selector: string) => document.querySelector(selector);
@@ -25,12 +27,15 @@ beforeEach(() => {
 });
 
 describe("Aprendizaje como el de la página original", () => {
-  it("las mismas lecciones, en el mismo orden y grupo", () => {
+  it("las mismas lecciones, en el mismo orden y grupo, más las nuevas", () => {
     render(<LearningSection isActive />);
     const menu = all(".lesson-group").flatMap((group) =>
       [...group.querySelectorAll("button")].map((pick) => [textOf(group.querySelector("p")), textOf(pick)]),
     );
-    expect(menu).toEqual(learning.map(({ group, name }) => [group, name]));
+    expect(menu.filter(([group]) => !NEW_LESSONS.includes(group ?? ""))).toEqual(
+      learning.map(({ group, name }) => [group, name]),
+    );
+    expect(menu).toContainEqual(["ICT", "ICT"]);
   });
 
   it.each(learning.map((lesson) => [lesson.name, lesson] as const))("%s", (_, expected) => {
