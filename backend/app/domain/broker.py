@@ -5,7 +5,7 @@ from typing import Literal
 
 from app.domain.models import AgentName, Side
 
-BotOpener = Literal["app", "telegram", "zones", "auto"]  # aceptada en la página o abierta por un agente
+BotOpener = Literal["app", "telegram", "zones", "ict", "auto"]  # aceptada en la página o abierta por un agente
 TradeActor = BotOpener | Literal["desktop", "mobile", "web", "program"]  # «program»: el programa de otro
 CloseReason = TradeActor | Literal["tp", "sl", "stopout"]
 PositionOrigin = Literal["desktop", "mobile", "web", "expert", "other"]

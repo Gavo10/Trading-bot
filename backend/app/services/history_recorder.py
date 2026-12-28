@@ -25,6 +25,7 @@ _MANUAL = {
 _OPENED_BY = {
     "telegram": "Telegram · FX Kings",
     "zones": "Order Blocks + FVG",
+    "ict": "ICT del oro",
     "auto": "Ejecutar solas",
     "app": "Aplicación",
     **_MANUAL,

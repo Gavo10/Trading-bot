@@ -1,10 +1,11 @@
 import type { SignalItem } from "../api/contract";
 
-export type AgentName = "patterns" | "telegram" | "zones" | "auto";
+export type AgentName = "patterns" | "telegram" | "zones" | "ict" | "auto";
 export const AGENT_NAMES: Readonly<Record<AgentName, string>> = {
   patterns: "Pullback · RSI · Ruptura",
   telegram: "Telegram · FX Kings",
   zones: "Order Blocks + FVG",
+  ict: "ICT del oro",
   auto: "Ejecutar solas",
 };
 export const agentLabel = (agent: string | null): string | null =>
@@ -17,7 +18,12 @@ export const ZONE_SETUPS: readonly string[] = ["ob", "fvg"];
 export const SIDE_ARROW = { long: "▲", short: "▼" } as const;
 export const ZONE_LABELS = { ob: "OB", fvg: "FVG" } as const;
 
-const STRATEGY_NAMES: Readonly<Record<string, string>> = { pullback: "Pullback", rsi: "RSI", breakout: "Ruptura" };
+const STRATEGY_NAMES: Readonly<Record<string, string>> = {
+  pullback: "Pullback",
+  rsi: "RSI",
+  breakout: "Ruptura",
+  ict: "ICT",
+};
 const CONFIRM_SHORT: Readonly<Record<string, string>> = {
   "envolvente alcista": "envolvente",
   "envolvente bajista": "envolvente",

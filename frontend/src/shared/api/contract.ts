@@ -22,6 +22,14 @@ export interface Contract {
       body: LotRequest;
       response: LotResponse;
     };
+    "GET /api/daily/month": {
+      path: {};
+      query: {
+        year: number;
+        month: number;
+      };
+      response: DailyResponse;
+    };
     "POST /api/daily/refresh": {
       path: {};
       query: {};
@@ -87,6 +95,14 @@ export interface Contract {
       };
       query: {};
       response: TelegramResponse;
+    };
+    "POST /api/positions/open": {
+      path: {};
+      query: {
+        symbol?: string | null;
+      };
+      body: ManualOrderRequest;
+      response: ManualOrderResponse;
     };
     "POST /api/positions/{ticket}/close": {
       path: {
@@ -429,11 +445,27 @@ export interface StyleTrait {
   random: number;
 }
 /**
+ * Operación abierta a mano en la página: compra o venta, lotaje, SL y TP en precio. Sin SL ni TP: a 40 pips y
+ * 1:1,5; con uno solo, el otro guarda esa proporción.
+ *
  * This interface was referenced by `Contract`'s JSON-Schema
- * via the `definition` "PositionsResponse".
+ * via the `definition` "ManualOrderRequest".
  */
-export interface PositionsResponse {
+export interface ManualOrderRequest {
+  side: "long" | "short";
+  lot: number;
+  sl?: number | null;
+  tp?: number | null;
+}
+/**
+ * `ticket`: el de la posición nueva, que sale entre las abiertas fuera del bot.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "ManualOrderResponse".
+ */
+export interface ManualOrderResponse {
   positions: PositionItem[];
+  ticket: number;
 }
 /**
  * Posición que no abrió el programa. `sl` y `tp` son 0 si no tiene.
@@ -452,6 +484,13 @@ export interface PositionItem {
   time: number;
   origin: "desktop" | "mobile" | "web" | "expert" | "other";
   prob_live: number | null;
+}
+/**
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "PositionsResponse".
+ */
+export interface PositionsResponse {
+  positions: PositionItem[];
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -497,6 +536,7 @@ export interface AgentRequest {
 export interface AgentsResponse {
   telegram: TelegramView;
   zones_agent: ZonesAgent;
+  ict_agent: IctAgent;
   auto_agent: AutoAgent;
   patterns_agent: PatternsAgent;
 }
@@ -531,6 +571,21 @@ export interface ExitParameters {
   tp_count: number;
   trail_atr: number;
   trail_from: number;
+}
+/**
+ * `session`: horas de Nueva York en las que busca entradas; `symbols`: los de oro, los únicos que opera.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "IctAgent".
+ */
+export interface IctAgent {
+  enabled: boolean;
+  gate: ("rentable" | "no_perdedora") | null;
+  symbols: string[];
+  timeframe: string;
+  session: number[];
+  target_r: number;
+  break_even_r: number;
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -595,9 +650,9 @@ export interface HistoryItem {
   close_time: number | null;
   exit: number | null;
   profit: number;
-  opened_by: ("app" | "telegram" | "zones" | "auto") | ("desktop" | "mobile" | "web" | "program");
+  opened_by: ("app" | "telegram" | "zones" | "ict" | "auto") | ("desktop" | "mobile" | "web" | "program");
   closed_by:
-    | ("app" | "telegram" | "zones" | "auto")
+    | ("app" | "telegram" | "zones" | "ict" | "auto")
     | ("desktop" | "mobile" | "web" | "program")
     | ("tp" | "sl" | "stopout")
     | null;
@@ -814,6 +869,7 @@ export interface UpdateMessage {
   patterns_agent?: PatternsAgent | null;
   backtest?: BacktestView | null;
   zones_agent?: ZonesAgent | null;
+  ict_agent?: IctAgent | null;
   zones?: ZonesView | null;
   watch?: WatchView | null;
   levels?: LevelsView | null;
@@ -926,7 +982,7 @@ export interface WatchView {
  */
 export interface WatchItem {
   agent: string;
-  setup: "pullback" | "rsi" | "breakout" | "ob" | "fvg";
+  setup: "pullback" | "rsi" | "breakout" | "ob" | "fvg" | "ict";
   name: string;
   tf: string;
   side: "long" | "short";

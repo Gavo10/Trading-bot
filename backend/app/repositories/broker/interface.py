@@ -5,6 +5,7 @@ Cualquier método puede lanzar BrokerConnectionError. `urgent` adelanta una lect
 usuario; las órdenes siempre lo son."""
 
 from collections.abc import Collection
+from datetime import date
 from typing import Protocol
 
 from app.domain.broker import (
@@ -71,6 +72,9 @@ class AccountReader(Protocol):
     async def trade_history(self) -> list[AccountTrade] | None:
         """Todas las operaciones de la cuenta: primero las abiertas y después las cerradas más recientes."""
 
+    async def daily_between(self, symbol: str, first: date, last: date) -> DailyResults | None:
+        """Como `daily_results`, de `first` a `last` (días del servidor), ambos incluidos."""
+
     async def daily_results(self, symbol: str, days: int) -> DailyResults | None:
         """Resultado de los últimos `days` días, incluido hoy. `symbol` solo sirve para saber qué día es en el
         servidor. Los grupos cuentan quién abrió la posición, no quién la cerró."""
@@ -117,9 +121,10 @@ class Trading(AccountReader, Protocol):
         tp: float,
         comment: str,
         skip_if_reached: float | None = None,
+        opener: BotOpener = "telegram",
     ) -> Fill:
-        """Abre a mercado una señal de Telegram, con SL y TP fijos. La rechaza si el precio ya pasó alguno de ellos o
-        `skip_if_reached` (su TP1)."""
+        """Abre a mercado con SL y TP fijos: una señal de Telegram o una operación abierta a mano en la página
+        (`opener`). La rechaza si el precio ya pasó alguno de ellos o `skip_if_reached` (el TP1 de la señal)."""
 
     async def modify_position(self, ticket: int, sl: float, tp: float) -> bool:
         """False si la posición ya no está abierta."""

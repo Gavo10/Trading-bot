@@ -1,0 +1,57 @@
+/* La altura la ponen las otras cajas: esta se estira hasta ella sin empujarla */
+.manual-order { display: flex; flex-direction: column; gap: 6px; padding: 12px 12px 8px; min-width: 0; height: 0; min-height: 100%; overflow: hidden; }
+.manual-order .card-head { flex-wrap: wrap; row-gap: 0; }
+.manual-order form { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; min-height: 0; }
+
+.segmented.manual-side { display: flex; width: 100%; }
+.segmented.manual-side button { flex: 1 1 0; min-width: 0; }
+.segmented.manual-side button { padding: 3px 0; font-weight: 600; font-size: 12px; }
+.manual-side .buy[aria-pressed="true"] { background: var(--up); color: #fff; }
+.manual-side .sell[aria-pressed="true"] { background: var(--down); color: #fff; }
+
+.manual-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.manual-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--page);
+}
+.manual-field:focus-within { outline: 2px solid var(--up); outline-offset: 1px; }
+.manual-field span { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+.manual-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+
+.manual-actions { display: flex; gap: 4px; }
+.manual-send, .manual-cancel {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.manual-send { flex: 1; color: #fff; }
+.manual-send.buy { background: var(--up); border-color: var(--up); }
+.manual-send.sell { background: var(--down); border-color: var(--down); }
+.manual-send.confirm { background: var(--button-active); border-color: var(--button-active); color: var(--button-active-text); }
+.manual-send:disabled { opacity: 0.35; cursor: default; }
+.manual-cancel { background: transparent; color: var(--text-primary); }
+
+.manual-order form > *, .manual-order .card-head { flex-shrink: 0; }  /* con poco alto, nada se encoge */
+

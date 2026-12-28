@@ -17,7 +17,7 @@ from collections.abc import Coroutine, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from app.domain import exits, lifecycle
+from app.domain import exits, lifecycle, lots, manual
 from app.domain.broker import ClosedStatus, Fill, OpenStatus, Position, PositionStatus, SymbolSpec
 from app.domain.models import AgentName, Side, Signal, TelegramTrade
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
@@ -133,6 +133,45 @@ class OrderService:
             book.set_note(signal_id, f"No se pudo poner su TP en TP{choice}: {error}")
             log.warning("TP%s: no se pudo en %s: %s", choice, signal_id, error)
 
+    async def open_manual(self, spec: SymbolSpec, side: Side, lot: float, sl: float | None, tp: float | None) -> Fill:
+        """Abre a mercado una operación pedida a mano en la página. Sin SL ni TP los pone a 40 pips y 1:1,5 del precio
+        de entrada; con uno solo, el otro guarda esa proporción. Queda como abierta por la aplicación y se gestiona
+        como las de fuera del programa: sin escalera ni trailing."""
+        return await self._protected(f"Abrir a mano {spec.name}", self._open_manual(spec, side, lot, sl, tp))
+
+    async def _open_manual(self, spec: SymbolSpec, side: Side, lot: float, sl: float | None, tp: float | None) -> Fill:
+        try:
+            volume = lots.normalize(lot, spec)
+        except ValueError as error:
+            raise NotAllowedError(str(error)) from error
+        kind = "Compra" if side == "long" else "Venta"
+        comment = f"{kind} a mano"
+        async with self._lock:
+            if sl is None and tp is None:
+                distances = manual.default_distances(spec)
+                fill = await self._trading.open_by_distance(spec.name, side, volume, *distances, comment, "app")
+            else:
+                stop, target = await self._manual_levels(spec, side, sl, tp)
+                fill = await self._trading.open_at_levels(spec.name, side, volume, stop, target, comment, opener="app")
+        log.info("%s a mano de %s %s: ticket %s", kind, volume, spec.name, fill.ticket)
+        return fill
+
+    async def _manual_levels(
+        self, spec: SymbolSpec, side: Side, sl: float | None, tp: float | None
+    ) -> tuple[float, float]:
+        """El SL y el TP escritos; si falta uno, el que guarda 1:1,5 con el otro desde el precio de ahora."""
+        if sl is not None and tp is not None:
+            return sl, tp
+        quote = await self._market.quote(spec.name, urgent=True)
+        if quote is None:
+            raise OrderRejectedError("MetaTrader 5 no responde: no hay precio del símbolo.")
+        price = quote.ask if side == "long" else quote.bid
+        if sl is not None:
+            return sl, round(manual.target_for(side, price, sl), spec.digits)
+        if tp is None:
+            raise NotAllowedError("Falta el SL o el TP.")
+        return round(manual.stop_for(side, price, tp), spec.digits), tp
+
     async def open_telegram(self, book: TelegramBook, trade_id: str) -> None:
         """Abre una señal de Telegram en «executing», con sus niveles, si el precio no pasó ya su TP1. Si no entra, la
         omite con el motivo."""
@@ -153,6 +192,7 @@ class OrderService:
                     book.skip(trade_id, str(error) if isinstance(error, _NOT_SENT) else f"error inesperado: {error!r}")
                 raise
             self._register_telegram_fill(book, trade_id, fill)
+            await self._apply_general_close_at(book, trade_id)
 
     async def _send_telegram(self, book: TelegramBook, trade: TelegramTrade) -> Fill:
         if book.lost_openings():
@@ -172,6 +212,19 @@ class OrderService:
             book.order_comment(trade),
             skip_if_reached=trade.tps[0],
         )
+
+    async def _apply_general_close_at(self, book: TelegramBook, trade_id: str) -> None:
+        """Si el botón TP1, TP2 o TP3 del símbolo está puesto, lo aplica también a la recién abierta."""
+        trade = book.get(trade_id)
+        if not book.close_at or not trade.tps or not trade.ticket:
+            return
+        choice = min(book.close_at, len(trade.tps))
+        try:
+            before = await self._move_target(book.spec, trade.ticket, trade.side, trade.tps, choice, None)
+            book.set_close_at(trade_id, choice, final_tp=before or None, auto=True)
+        except (NotAllowedError, *BROKER_ERRORS) as error:
+            book.set_note(trade_id, f"No se pudo poner su TP en TP{choice}: {error}")
+            log.warning("TP%s: no se pudo en %s: %s", choice, trade_id, error)
 
     def _register_telegram_fill(self, book: TelegramBook, trade_id: str, fill: Fill) -> None:
         book.mark_executed(trade_id, fill)
@@ -298,7 +351,7 @@ class OrderService:
             if (status := await self._status(ticket)) is not None:
                 book.update_position(signal_id, status)
 
-    async def _set_close_at_auto(self, book: SignalService, signal_id: str, tp: int | None) -> None:
+    async def _set_close_at_auto(self, book: TradeBook, signal_id: str, tp: int | None) -> None:
         async with self._lock:
             _, final_tp = await self._choose_target(book, signal_id, tp)
             book.set_close_at(signal_id, tp, final_tp=final_tp, auto=True)
@@ -316,20 +369,24 @@ class OrderService:
         return ticket, trade.final_tp if trade.close_at else before or None
 
     async def close_all_at(self, book: SignalService, tp: int | None) -> list[OrderFailure]:
-        """Botón TP1, TP2 o TP3 del símbolo: lo aplica a las abiertas que aún no llegaron a ese TP. Con None, las que
-        puso el botón vuelven al último."""
+        """Botón TP1, TP2 o TP3 del símbolo: lo aplica a las abiertas que aún no llegaron a ese TP, también a las de
+        Telegram del símbolo. Con None, las que puso el botón vuelven a su TP de antes."""
+        trades: list[tuple[TradeBook, Signal | TelegramTrade]] = [(book, s) for s in book.open_signals()]
+        for other in self._books:
+            if isinstance(other, TelegramBook) and other.spec.name == book.spec.name:
+                trades += [(other, trade) for trade in other.open_trades()]
         failures = []
-        for signal in book.open_signals():
-            if not signal.tps or signal.closing:
+        for owner, trade in trades:
+            if not trade.tps or trade.closing:
                 continue
-            choice = None if tp is None else min(tp, len(signal.tps))
-            if not signal.close_at_auto if choice is None else signal.stage >= choice or signal.close_at == choice:
+            choice = None if tp is None else min(tp, len(trade.tps))
+            if not trade.close_at_auto if choice is None else trade.stage >= choice or trade.close_at == choice:
                 continue
             try:
-                what = f"Cerrar {signal.id} en {_target_name(choice)}"
-                await self._protected(what, self._set_close_at_auto(book, signal.id, choice))
+                what = f"Cerrar {trade.id} en {_target_name(choice)}"
+                await self._protected(what, self._set_close_at_auto(owner, trade.id, choice))
             except (NotAllowedError, *BROKER_ERRORS) as error:
-                failures.append(OrderFailure([signal.ticket or 0], str(error)))
+                failures.append(OrderFailure([trade.ticket or 0], str(error)))
         return failures
 
     async def _move_target(

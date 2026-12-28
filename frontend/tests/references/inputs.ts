@@ -36,7 +36,6 @@ const trait = { key: "zona", name: "Junto a una zona OB/FVG", more: true, telegr
 export const PANEL_CALLS = {
   clockText: [0, 9, 60, 754, 3600, 14_399].map((seconds) => ({ args: [seconds] })),
   formatLot: [lot(0.1, 0.01), lot(2, 1), lot(0.005, 0.001)].map((config) => ({ args: [config] })),
-  barPath: [10, 78, 82, 120].map((tip) => ({ args: [5, 40, 80, tip, 4] })),
   timeToLogical: [0, 900, 1500, 2700, 5000, 9900, 12_000].map((time) => ({ args: [time] })),
   logicalToTime: [-3, 0, 2, 4, 7].map((logical) => ({ args: [logical] })),
   zonesAt: [

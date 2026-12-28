@@ -17,10 +17,17 @@ from tests.fakes.page import ServicePage, make_settings
 from tests.fakes.web import PageSocket, browser, serving
 
 DIFFERENCES: dict[str, list[str]] = {
-    # El original repite estos dos aunque no cambien.
-    "datos en vivo": ["$[6].messages[0].telegram: falta", "$[8].messages[0].signals: falta"],
+    # El original repite los dos «falta» aunque no cambien. El resto: el botón TP del símbolo también mueve las de
+    # Telegram (el original no), así que envía una orden más y la de Telegram queda en TP2.
+    "datos en vivo": [
+        "$[6].messages[0].telegram: falta",
+        "$[7].orders: sobra",
+        "$[8].messages[0].signals: falta",
+        "$[8].messages[0].telegram: sobra",
+        "$[13].messages[1].telegram.items[0].close_at: 2 en vez de None",
+    ],
 }
-NEW_FIELDS = ("in_doubt",)
+NEW_FIELDS = ("in_doubt", "ict_agent")  # el agente de ICT no existe en el original
 
 
 @pytest.fixture(scope="module")

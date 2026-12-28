@@ -3,6 +3,7 @@
 import asyncio
 from collections.abc import Callable, Collection
 from dataclasses import dataclass, replace
+from datetime import date
 from typing import cast
 
 from app.domain.broker import (
@@ -60,6 +61,7 @@ class FakeBroker(FakeMarket):
         self.gate: asyncio.Event | None = None
         self.history: list[AccountTrade] = []
         self.daily: DailyResults | None = None
+        self.months: list[tuple[date, date]] = []  # meses pedidos para el calendario
         self.other_quotes: dict[str, Quote] = {}  # de los símbolos que no son el oro
         self.history_ready = True
         self._next_ticket, self._step = first_ticket, step
@@ -137,6 +139,10 @@ class FakeBroker(FakeMarket):
         return self.history if self.responds else None
 
     async def daily_results(self, symbol: str, days: int) -> DailyResults | None:
+        return self.daily if self.responds else None
+
+    async def daily_between(self, symbol: str, first: date, last: date) -> DailyResults | None:
+        self.months.append((first, last))
         return self.daily if self.responds else None
 
     async def positions(self, symbol: str, *, urgent: bool = False) -> list[Position] | None:
@@ -219,18 +225,29 @@ class FakeBroker(FakeMarket):
         tp: float,
         comment: str,
         skip_if_reached: float | None = None,
+        opener: BotOpener = "telegram",
     ) -> Fill:
         def execute() -> Fill:
             ticket = self._next_ticket
             self._next_ticket += self._step
             entry = self.now.ask if side == "long" else self.now.bid
             position = Position(ticket, side, lot, entry, sl, tp, 0.0, self.now.time, "expert")
-            self.add(Deal(position, symbol, "telegram", comment))
+            self.add(Deal(position, symbol, opener, comment))
             return Fill(ticket, entry, sl, tp, lot, self.now.time)
 
         self._check_connection()
         fixed_levels(side, sl, tp, skip_if_reached)(self.now.ask if side == "long" else self.now.bid)
-        order = ("open_at", symbol, side, lot, sl, tp, comment, skip_if_reached)
+        order = (
+            "open_at",
+            symbol,
+            side,
+            lot,
+            sl,
+            tp,
+            comment,
+            skip_if_reached,
+            *(() if opener == "telegram" else (opener,)),
+        )
         return await self._send(order, execute)
 
     async def modify_position(self, ticket: int, sl: float, tp: float) -> bool:

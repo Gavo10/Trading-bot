@@ -7,11 +7,11 @@ import { statusTitle } from "../lib/agentStatus";
 import { AgentInfoDialog } from "./AgentInfoDialog";
 import "./agents.css";
 
-const AGENTS: readonly AgentName[] = ["patterns", "telegram", "zones"];
+const AGENTS: readonly AgentName[] = ["patterns", "telegram", "zones", "ict"];
 
 export function AgentsCard() {
   return (
-    <section className="card kpi" aria-labelledby="agents-title">
+    <section className="card kpi agents-card" aria-labelledby="agents-title">
       <h2 className="kpi-label" id="agents-title">
         Agentes activos
       </h2>

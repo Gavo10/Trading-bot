@@ -6,6 +6,7 @@ import type {
   Contract,
   DailyResponse,
   HistoryMessage,
+  IctAgent,
   LevelsView,
   LotResponse,
   PatternsAgent,
@@ -44,6 +45,7 @@ interface CommonData {
   patternsAgent: PatternsAgent | null;
   autoAgent: AutoAgent | null;
   zonesAgent: ZonesAgent | null;
+  ictAgent: IctAgent | null;
   backtest: BacktestView | null;
   closeAtAll: Readonly<Record<string, number>> | null;
 }
@@ -74,6 +76,7 @@ const EMPTY_COMMON: CommonData = {
   patternsAgent: null,
   autoAgent: null,
   zonesAgent: null,
+  ictAgent: null,
   backtest: null,
   closeAtAll: null,
 };
@@ -158,6 +161,7 @@ function applyUpdate(state: LiveState, message: UpdateMessage, now: number): Liv
     patternsAgent: message.patterns_agent ?? state.patternsAgent,
     autoAgent: message.auto_agent ?? state.autoAgent,
     zonesAgent: message.zones_agent ?? state.zonesAgent,
+    ictAgent: message.ict_agent ?? state.ictAgent,
     backtest: message.backtest ?? state.backtest,
     closeAtAll: message.close_at_all ?? state.closeAtAll,
     watch: ofSymbol(message.watch, state.watch),

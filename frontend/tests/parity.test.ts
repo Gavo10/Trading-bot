@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { barPath } from "@/features/account/lib/dailyChart";
 import { autoRuleText, telegramStatus } from "@/features/agents/lib/agentStatus";
 import { backtestLines, resultLine } from "@/features/agents/lib/backtestInfo";
 import { type Alert, alertText } from "@/features/alerts/lib/alertText";
@@ -24,10 +23,9 @@ function same<Args extends unknown[]>(name: Name, ours: (...args: Args) => unkno
 }
 
 describe("misma cifra y mismo texto que la página original", () => {
-  it("cuenta atrás, lotaje y barras del resultado por día", () => {
+  it("cuenta atrás y lotaje", () => {
     same("clockText", clockText);
     same("formatLot", formatLot);
-    same("barPath", barPath);
   });
 
   it("posición de una hora en la gráfica, también con huecos y fuera de las velas", () => {

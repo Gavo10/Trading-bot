@@ -26,6 +26,7 @@ NEW_FIELDS = {
     "partial",
     "stop_pending",
     "final_tp",
+    "close_at_auto",
 }  # órdenes a medias y TP movido: el original no los guardaba
 
 
@@ -60,7 +61,10 @@ def test_telegram_file_is_the_same(tmp_path: Path) -> None:
 
     TelegramTradeRepository(path).save(TelegramTradeRepository(REFERENCES / "telegram_senales.json").load())
 
-    optional = ("text", "fixes", "prob_edge", "prob_open", "prob_target", "prob_live", "close_at", "closing", "hidden")
+    optional = (
+        *("text", "fixes", "prob_edge", "prob_open", "prob_target", "prob_live"),
+        *("close_at", "close_at_auto", "closing", "hidden"),
+    )
     assert text_of(path) == without_empty_options("telegram_senales.json", optional, ensure_ascii=False)
 
 
@@ -102,9 +106,12 @@ def test_settings_files_are_the_same(tmp_path: Path) -> None:
     agents = AgentRepository(REFERENCES / "agentes.json").load(cases.SYMBOLS)
     AgentRepository(tmp_path / "agentes.json").save(agents)
 
-    assert agents == AgentSettings(enabled=cases.AGENTS, close_at_all=cases.CLOSE_AT_ALL)  # type: ignore[arg-type]
-    for name in ("ajustes.json", "agentes.json"):
-        assert text_of(tmp_path / name) == text_of(REFERENCES / name)
+    enabled = cases.AGENTS | {"ict": False}  # el agente de ICT no existe en el original: apagado
+    assert agents == AgentSettings(enabled=enabled, close_at_all=cases.CLOSE_AT_ALL)  # type: ignore[arg-type]
+    assert text_of(tmp_path / "ajustes.json") == text_of(REFERENCES / "ajustes.json")
+    saved = json.loads(text_of(tmp_path / "agentes.json"))
+    assert saved.pop("ict") is False
+    assert saved == json.loads(text_of(REFERENCES / "agentes.json"))
 
 
 def test_odds_file_is_the_same(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -17,6 +17,10 @@ const find = (selector: string) => document.querySelector<HTMLElement>(selector)
 const texts = (selector: string, parent: ParentNode = document) => [...parent.querySelectorAll(selector)].map(textOf);
 const select = (label: string | RegExp) => optionsOf(screen.queryByLabelText<HTMLSelectElement>(label));
 
+/** El agente de ICT del oro no existía en la página original. */
+const withoutNewAgents = (options: ReturnType<typeof optionsOf>) =>
+  options && { ...options, options: options.options.filter((option) => !option.startsWith("ict=")) };
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: NOW * 1000 });
   return () => vi.useRealTimers();
@@ -37,7 +41,7 @@ describe("Historial como el de la página original", () => {
       expect({
         summary: textOf(find(".history-summary")),
         note: textOf(find(".history-card > [role=status]")),
-        opened: select("Abierta por"),
+        opened: withoutNewAgents(select("Abierta por")),
         closed: select("Cerrada por"),
         symbol: select("Instrumento"),
         rows: tableRows(find(".history-table tbody")),

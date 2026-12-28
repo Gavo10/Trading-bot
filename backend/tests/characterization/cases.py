@@ -621,18 +621,23 @@ def telegram_profile(m: Modules) -> dict[str, Any]:
 
 # Los que docs/ARCHITECTURE.md (apartado 3) manda eliminar no forman parte de la referencia.
 REMOVED_PARAMETERS = {("backtest", "VERDICTS")}
+NEW_SETUPS = {"ict"}  # ICT del oro no existe en el original
 
 
 def parameters(m: Modules) -> dict[str, Any]:
     """Constantes públicas de cada módulo: los parámetros de trading no cambian con la reestructuración."""
     return {
         name: {
-            key: value
+            key: _without_new_setups(value)
             for key, value in sorted(vars(getattr(m, name)).items())
             if key.isupper() and not key.startswith("_") and (name, key) not in REMOVED_PARAMETERS
         }
         for name in ("signals", "zones", "levels", "exits", "trade_odds", "backtest")
     }
+
+
+def _without_new_setups(value: Any) -> Any:
+    return {k: v for k, v in value.items() if k not in NEW_SETUPS} if isinstance(value, dict) else value
 
 
 CASES: dict[str, Callable[[Modules], dict[str, Any]]] = {

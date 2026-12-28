@@ -42,9 +42,16 @@ interface Reply {
 /** Las peticiones que hizo la página y cómo responderlas; cada una espera hasta que la prueba responde. */
 export class FakeServer {
   readonly calls: { method: string; url: string; body: unknown }[] = [];
+  /** Los meses que pidió el calendario: se responden solos con `month`, sin pasar por `calls`. */
+  readonly months: string[] = [];
+  month: unknown = { all: { currency: "USD", days: [] }, mobile: { currency: "USD", days: [] }, telegram: { currency: "USD", days: [] }, operated: { currency: "USD", days: [] } };
   readonly #waiting: { url: string; resolve: (response: Response) => void; reject: (error: Error) => void }[] = [];
 
   fetch = (url: string, init: RequestInit = {}): Promise<Response> => {
+    if (url.startsWith("/api/daily/month")) {
+      this.months.push(url);
+      return Promise.resolve(new Response(JSON.stringify(this.month), { status: 200 }));
+    }
     const body: unknown = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
     this.calls.push({ method: init.method ?? "GET", url, body });
     return new Promise((resolve, reject) => this.#waiting.push({ url, resolve, reject }));
