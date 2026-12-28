@@ -59,3 +59,23 @@ remuestreos, superar al azar en el 95 % y ganar en las dos mitades.
 
 Lo único a vigilar es BTCUSD en M15 y M30 y XAUUSD M1 en kill zones: ganaron en las dos mitades, pero con pocos datos. Repetir la prueba cuando haya
 más historial antes de convertirla en agente.
+
+## La versión del video de Alex Ruiz («La Mejor Estrategia De Trading Con ICT En El Oro»)
+
+Pasos del video, tal como se programaron: solo oro y un trade al día, entre las 20 y las 22 hora de Nueva York; antes,
+el último máximo y mínimo de swing en M15 (2 velas a cada lado); cuando el precio rompe uno, en la temporalidad baja
+se espera un cierre más allá del swing anterior al extremo de la ruptura (cambio de estructura) con un order block (la
+última vela contraria antes del extremo). Forma 1: a mercado al cierre del cambio de estructura. Forma 2: límite en la
+apertura del order block, antes de las 22. SL más allá del extremo de la ruptura, TP a 2R y break even en 1R, nada más.
+La comparación con el azar entra en la misma franja, en la misma dirección y con el mismo riesgo.
+
+| Entrada | Periodo | Forma | Trades | Total | Remuestreos con ganancia | Azar igual o mejor | Mitades |
+|---|---|---|---|---|---|---|---|
+| M1 (como el video) | 15/09–28/12/2026 | 1, a mercado | 68 | +37,66 $ | 61 % | 32 % | +23,68 / +13,98 |
+| M1 (como el video) | 15/09–28/12/2026 | 2, order block | 39 | +44,48 $ | 91 % | 5,3 % | +23,09 / +21,39 |
+| M5 (aproximación) | 30/07/2025–28/12/2026 | 1, a mercado | 190 | +593,01 $ | 94 % | 9,2 % | +276,10 / +316,91 |
+| M5 (aproximación) | 30/07/2025–28/12/2026 | 2, order block | 70 | +84,43 $ | 82 % | 13,8 % | +50,87 / +33,56 |
+
+Es la mejor de todas las versiones probadas: gana en todas las pruebas y en las dos mitades, sin ajustar nada. Pero
+ninguna llega a «rentable» (hace falta el 95 % de remuestreos con ganancia y que el azar iguale como mucho en el 5 %).
+La más cerca es la entrada en M5 a mercado (94 % y 9,2 %). Con lotaje 0,01.

@@ -79,6 +79,10 @@ export function ictLesson(): Lesson {
           "Solo en kill zones: menos trades y casi siempre peor (oro M15: −108,92 $ en 28). La excepción es XAUUSD M1:"
             + " +72,70 $ en 29 trades, ganó en las dos mitades, pero en solo 104 días y sin llegar a los 30 trades.",
           "Con el SL a 2 ATR del bot en vez de bajo la barrida, la barrida casi nunca quedaba dentro: menos de 20 trades.",
+          "La versión del video de Alex Ruiz (oro, de 20 a 22 hora de Nueva York, ruptura del máximo o mínimo de M15,"
+            + " cambio de estructura en M1, TP 2R y break even en 1R) es la mejor: gana en todas las pruebas y en las dos"
+            + " mitades, pero sin confirmar. Con entrada en M5 a mercado: +593,01 $ en 190 trades, gana en el 94 % de los"
+            + " remuestreos y el azar iguala en el 9 %.",
         ],
         after: "Ninguna combinación es «rentable»: por eso no se añadió a los agentes. Lo más prometedor es BTCUSD en M15 y"
           + " M30 y XAUUSD M1 en kill zones: ganaron en las dos mitades, pero con muy pocos datos para saber si es real o"
