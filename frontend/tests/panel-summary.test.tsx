@@ -105,7 +105,7 @@ describe("abrir una operación a mano", () => {
       { method: "POST", url: "/api/positions/open?symbol=XAUUSD", body: { side: "short", lot: 0.01, sl: 2290, tp: 2260 } },
     ]);
     await server.reply({ body: { ticket: 77, positions: [] } });
-    expect(within(card).getByText("Abierta · ticket 77")).toBeDefined();
+    expect(within(card).queryByText(/Abierta/)).toBeNull();
     expect(field("SL").value).toBe("");
   });
 });

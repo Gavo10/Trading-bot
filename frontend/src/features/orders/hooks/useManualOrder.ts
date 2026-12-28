@@ -4,7 +4,7 @@ import { useConnection, useLive } from "@/shared/live/LiveProvider";
 import { applyResponse, canSendOrders } from "@/shared/live/state";
 import { type ManualDraft, draftProblem, levelOf } from "../lib/manualOrder";
 
-type Result = { text: string; kind: "done" | "error" } | null;
+type Result = { text: string; kind: "error" } | null;
 
 /** Lo escrito para abrir una operación a mano, con el lotaje guardado del símbolo. Se envía en dos pasos: «Abrir…» y
  * luego «Confirmar». */
@@ -34,7 +34,7 @@ export function useManualOrder() {
       const response = await request("POST /api/positions/open", { path: {}, query: { symbol }, body });
       store.set(applyResponse(store.get(), symbol, response));
       setDraft({ ...draft, sl: "", tp: "" });
-      setResult({ text: `Abierta · ticket ${response.ticket}`, kind: "done" });
+      setResult(null);  // la operación nueva ya sale en «Posibles trades» y en la gráfica
     } catch (failure) {
       if (!(failure instanceof ApiError)) throw failure;
       setResult({ text: `No se abrió: ${failure.message}`, kind: "error" });
