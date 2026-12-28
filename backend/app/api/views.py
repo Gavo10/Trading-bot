@@ -4,12 +4,12 @@ from collections.abc import Iterable, Mapping
 from dataclasses import fields
 from typing import Any
 
-from app.api.schemas.agents import AutoAgent, BacktestView, PatternsAgent, ZonesAgent
+from app.api.schemas.agents import AutoAgent, BacktestView, IctAgent, PatternsAgent, ZonesAgent
 from app.api.schemas.charts import Candle
 from app.api.schemas.daily import DailyGroup, DailyResponse, Day, OperatedDay, OperatedGroup
 from app.api.schemas.history import HistoryItem
 from app.api.schemas.trades import LotResponse, PositionItem, SignalItem, TelegramAgent, TelegramItem, TelegramView
-from app.domain import backtest, exits, patterns, zones
+from app.domain import backtest, exits, ict, patterns, zones
 from app.domain.models import Bar, Signal, TelegramTrade
 from app.services.agent_service import AgentRules
 from app.services.backtest_service import BacktestState
@@ -95,6 +95,18 @@ def zones_agent(state: ZonesState, enabled: bool, rules: AgentRules) -> ZonesAge
         count=sum(state.active.values()),
         counts=dict(state.active),
         min_checks=zones.MIN_CHECKS,
+    )
+
+
+def ict_agent(symbols: Iterable[str], enabled: bool, rules: AgentRules) -> IctAgent:
+    return IctAgent(
+        enabled=enabled,
+        gate=rules.gate,
+        symbols=[symbol for symbol in symbols if ict.applies(symbol)],
+        timeframe=ict.TIMEFRAME,
+        session=list(ict.SESSION_HOURS),
+        target_r=ict.TARGET_R,
+        break_even_r=ict.BREAK_EVEN_R,
     )
 
 

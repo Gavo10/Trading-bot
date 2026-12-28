@@ -42,9 +42,22 @@ class ZonesAgent(ApiModel):
     min_checks: int
 
 
+class IctAgent(ApiModel):
+    """`session`: horas de Nueva York en las que busca entradas; `symbols`: los de oro, los únicos que opera."""
+
+    enabled: bool
+    gate: Gate | None
+    symbols: list[str]
+    timeframe: str
+    session: list[int]
+    target_r: float
+    break_even_r: float
+
+
 class AgentsResponse(ApiModel):
     telegram: TelegramView
     zones_agent: ZonesAgent
+    ict_agent: IctAgent
     auto_agent: AutoAgent
     patterns_agent: PatternsAgent
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 Side = Literal["long", "short"]
-SetupKind = Literal["pullback", "rsi", "breakout", "ob", "fvg"]
+SetupKind = Literal["pullback", "rsi", "breakout", "ob", "fvg", "ict"]
 ZoneKind = Literal["ob", "fvg"]
 
 SIDES: tuple[Side, ...] = ("long", "short")
@@ -122,12 +122,12 @@ SignalStatus = Literal["pending", "missed", "accepted", "rejected", "declined", 
 SignalOutcome = Literal["won", "lost", "no_result", "closed"]
 TelegramStatus = Literal["waiting", "executing", "open", "closed", "skipped", "expired"]
 TelegramOutcome = Literal["won", "lost", "closed"]
-AgentName = Literal["patterns", "telegram", "zones", "auto"]
+AgentName = Literal["patterns", "telegram", "zones", "ict", "auto"]
 OddsBasis = Literal["estrategia", "telegram", "distancias"]
 
 VISIBLE_SIGNALS: tuple[SignalStatus, ...] = ("pending", "missed", "accepted")
 VISIBLE_TRADES: tuple[TelegramStatus, ...] = ("waiting", "executing", "open", "skipped")
-AGENT_NAMES: tuple[AgentName, ...] = ("patterns", "telegram", "zones", "auto")
+AGENT_NAMES: tuple[AgentName, ...] = ("patterns", "telegram", "zones", "ict", "auto")
 AGENTS_ON_BY_DEFAULT: tuple[AgentName, ...] = ("patterns",)  # decide qué señales salen; no abre operaciones
 
 

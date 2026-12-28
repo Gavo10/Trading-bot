@@ -497,6 +497,7 @@ export interface AgentRequest {
 export interface AgentsResponse {
   telegram: TelegramView;
   zones_agent: ZonesAgent;
+  ict_agent: IctAgent;
   auto_agent: AutoAgent;
   patterns_agent: PatternsAgent;
 }
@@ -531,6 +532,21 @@ export interface ExitParameters {
   tp_count: number;
   trail_atr: number;
   trail_from: number;
+}
+/**
+ * `session`: horas de Nueva York en las que busca entradas; `symbols`: los de oro, los únicos que opera.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "IctAgent".
+ */
+export interface IctAgent {
+  enabled: boolean;
+  gate: ("rentable" | "no_perdedora") | null;
+  symbols: string[];
+  timeframe: string;
+  session: number[];
+  target_r: number;
+  break_even_r: number;
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -595,9 +611,9 @@ export interface HistoryItem {
   close_time: number | null;
   exit: number | null;
   profit: number;
-  opened_by: ("app" | "telegram" | "zones" | "auto") | ("desktop" | "mobile" | "web" | "program");
+  opened_by: ("app" | "telegram" | "zones" | "ict" | "auto") | ("desktop" | "mobile" | "web" | "program");
   closed_by:
-    | ("app" | "telegram" | "zones" | "auto")
+    | ("app" | "telegram" | "zones" | "ict" | "auto")
     | ("desktop" | "mobile" | "web" | "program")
     | ("tp" | "sl" | "stopout")
     | null;
@@ -814,6 +830,7 @@ export interface UpdateMessage {
   patterns_agent?: PatternsAgent | null;
   backtest?: BacktestView | null;
   zones_agent?: ZonesAgent | null;
+  ict_agent?: IctAgent | null;
   zones?: ZonesView | null;
   watch?: WatchView | null;
   levels?: LevelsView | null;
@@ -926,7 +943,7 @@ export interface WatchView {
  */
 export interface WatchItem {
   agent: string;
-  setup: "pullback" | "rsi" | "breakout" | "ob" | "fvg";
+  setup: "pullback" | "rsi" | "breakout" | "ob" | "fvg" | "ict";
   name: string;
   tf: string;
   side: "long" | "short";

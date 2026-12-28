@@ -26,7 +26,13 @@ from app.repositories.broker.mt5_market import Mt5Config, Mt5Market
 from app.repositories.broker.rules import COMMENT_LENGTH, DailyTotals, newest_first
 
 # Identifican en MetaTrader quién abrió cada orden. Son los del original: así se reconocen sus operaciones.
-MAGICS: dict[BotOpener, int] = {"app": 26112025, "telegram": 26112026, "zones": 26112027, "auto": 26112029}
+MAGICS: dict[BotOpener, int] = {
+    "app": 26112025,
+    "telegram": 26112026,
+    "zones": 26112027,
+    "auto": 26112029,
+    "ict": 26112030,
+}
 _BOT_OPENERS: dict[int, BotOpener] = {magic: opener for opener, magic in MAGICS.items()}
 
 

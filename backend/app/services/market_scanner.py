@@ -13,8 +13,9 @@ from app.services.signal_service import SignalService
 
 log = logging.getLogger(__name__)
 
-# Velas de cada temporalidad, en el orden en que se revisan. En M1 y H4 no hay señales: solo tendencia y niveles.
-HISTORY_BARS = {"M15": 5000, "M30": 5000, "H1": 5000, "M1": 600, "H4": 1000}
+# Velas de cada temporalidad, en el orden en que se revisan. En H4 no hay señales, solo tendencia y niveles, y en M1
+# solo las de ICT del oro: le basta un día para el máximo y el mínimo de M15 de antes de su sesión.
+HISTORY_BARS = {"M15": 5000, "M30": 5000, "H1": 5000, "M1": 1500, "H4": 1000}
 ZONE_BARS = {"H1": 2000, "H4": 1000}  # cubren de sobra los días que mira el agente
 CHART_ONLY_ZONES = ("M1", "M15", "M30")  # solo se dibujan; en las de H1 y H4 también se buscan entradas
 

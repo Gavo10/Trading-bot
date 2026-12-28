@@ -7,7 +7,7 @@ import { statusTitle } from "../lib/agentStatus";
 import { AgentInfoDialog } from "./AgentInfoDialog";
 import "./agents.css";
 
-const AGENTS: readonly AgentName[] = ["patterns", "telegram", "zones"];
+const AGENTS: readonly AgentName[] = ["patterns", "telegram", "zones", "ict"];
 
 export function AgentsCard() {
   return (

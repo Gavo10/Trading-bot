@@ -52,7 +52,7 @@ class ExitManager:
                 continue
             try:
                 changed |= await self._climb(book, trade, quote)
-                if trade.stage >= exits.TRAIL_FROM:
+                if trade.stage >= exits.TRAIL_FROM and not exits.whole_until_last(trade.setup):
                     changed |= await self._trail(book, trade, quote)
             except (NotAllowedError, *BROKER_ERRORS) as error:
                 self._retry_at[trade.id] = self._clock() + RETRY_SECONDS

@@ -13,6 +13,8 @@ function isEnabled(agent: AgentName, state: LiveState): boolean | null {
       return state.telegram?.agent.enabled ?? null;
     case "zones":
       return state.zonesAgent?.enabled ?? null;
+    case "ict":
+      return state.ictAgent?.enabled ?? null;
     case "auto":
       return state.autoAgent?.enabled ?? null;
   }
@@ -40,6 +42,7 @@ export function useAgentSwitch(agent: AgentName) {
         ...store.get(),
         telegram: response.telegram,
         zonesAgent: response.zones_agent,
+        ictAgent: response.ict_agent,
         autoAgent: response.auto_agent,
         patternsAgent: response.patterns_agent,
       });
