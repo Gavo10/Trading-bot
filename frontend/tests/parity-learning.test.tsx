@@ -16,7 +16,7 @@ const REWORDED: readonly (readonly [string, string])[] = [
   ["son los que calculan signals.py y trade_odds.py con", "son los que calcula el propio bot con"],
 ];
 /** Lecciones que el original no tenía. */
-const NEW_LESSONS = ["ICT"];
+const NEW_LESSONS = ["ICT", "Estrategias de YouTube"];
 const reworded = (text: string) => REWORDED.reduce((changed, [before, after]) => changed.replace(before, after), text);
 
 const find = (selector: string) => document.querySelector(selector);
