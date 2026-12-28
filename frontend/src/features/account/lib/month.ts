@@ -40,8 +40,19 @@ export function cumulative(days: readonly Day[], today: string): { date: string;
     });
 }
 
-/** «+96», «−8,4»: corto, para que quepa en la casilla del día. */
+/** «+96», «−8,4», «+1,1K»: corto, para que quepa en la casilla del día. */
 export function shortAmount(value: number): string {
+  const sign = { signDisplay: "exceptZero" } as const;
+  if (Math.abs(value) >= 1000) return `${new Intl.NumberFormat(undefined, { ...sign, maximumFractionDigits: 1 }).format(value / 1000)}K`;
   const digits = Math.abs(value) >= 100 ? 0 : 1;
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: digits, signDisplay: "exceptZero" }).format(value);
+  return new Intl.NumberFormat(undefined, { ...sign, maximumFractionDigits: digits }).format(value);
+}
+
+/** Días del mes anterior que llenan la primera semana y del siguiente que llenan la última. */
+export function outsideDays(month: Month, count: number): { before: number[]; after: number[] } {
+  const blanks = leadingBlanks(month);
+  const lastBefore = new Date(Date.UTC(month.year, month.month - 1, 0)).getUTCDate();
+  const before = Array.from({ length: blanks }, (_, k) => lastBefore - blanks + 1 + k);
+  const after = Array.from({ length: (7 - ((blanks + count) % 7)) % 7 }, (_, k) => k + 1);
+  return { before, after };
 }

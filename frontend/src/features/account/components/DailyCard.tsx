@@ -55,28 +55,27 @@ export function DailyCard() {
   return (
     <section className="card daily-card" aria-labelledby="daily-title">
       <div className="card-head">
-        <h2 id="daily-title">Resultado por día</h2>
+        <h2 id="daily-title">Resultados</h2>
         <Segmented label="Cómo verlo" options={MODES} labels={MODE_LABELS} value={mode} onChange={chooseMode} />
         <RefreshButton label="Actualizar resultados" isLoading={isLoading} onClick={reload} />
       </div>
       <div className="month-bar">
         <button type="button" className="month-arrow" aria-label="Mes anterior" onClick={() => go(-1)}>
-          ◀
+          ‹
         </button>
         <span className="month-title">{monthTitle(month)}</span>
         <button type="button" className="month-arrow" aria-label="Mes siguiente" disabled={isCurrent} onClick={() => go(1)}>
-          ▶
+          ›
         </button>
+        <select className="daily-view" aria-label="Qué trades incluir" title={VIEW_SOURCES[view]} value={view} onChange={(event) => chooseView(event.target.value as DailyView)}>
+          {DAILY_VIEWS.map((option) => (
+            <option key={option} value={option}>
+              {VIEW_LABELS[option]}
+            </option>
+          ))}
+        </select>
         <span className={`week-total ${signClass(total)}`}>{group && `${signedAmount(total)} ${group.currency}`}</span>
       </div>
-      <Segmented
-        label="Qué trades incluir"
-        options={DAILY_VIEWS}
-        labels={VIEW_LABELS}
-        titles={VIEW_SOURCES}
-        value={view}
-        onChange={chooseView}
-      />
       {group ? (
         mode === "calendar" ? (
           <DailyCalendar month={month} days={group.days} currency={group.currency} today={today} />
@@ -84,11 +83,13 @@ export function DailyCard() {
           <DailyLine days={group.days} currency={group.currency} today={today} />
         )
       ) : (
-        <div className="daily-empty">{error ? "" : "Cargando…"}</div>
+        <div className="daily-empty">{error ? "Sin datos" : "Cargando…"}</div>
       )}
-      <p className={error !== null ? "kpi-sub warn" : "kpi-sub"} role="status">
-        {error ?? (group && VIEW_SOURCES[view])}
-      </p>
+      {error !== null && (
+        <p className="kpi-sub warn" role="status">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
@@ -97,16 +98,15 @@ interface SegmentedProps<T extends string> {
   label: string;
   options: readonly T[];
   labels: Readonly<Record<T, string>>;
-  titles?: Readonly<Record<T, string>>;
   value: T;
   onChange: (value: T) => void;
 }
 
-function Segmented<T extends string>({ label, options, labels, titles, value, onChange }: SegmentedProps<T>) {
+function Segmented<T extends string>({ label, options, labels, value, onChange }: SegmentedProps<T>) {
   return (
     <fieldset className="segmented" aria-label={label}>
       {options.map((option) => (
-        <button key={option} type="button" aria-pressed={option === value} title={titles?.[option]} onClick={() => onChange(option)}>
+        <button key={option} type="button" aria-pressed={option === value} onClick={() => onChange(option)}>
           {labels[option]}
         </button>
       ))}

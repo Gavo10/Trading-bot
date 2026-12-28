@@ -60,6 +60,8 @@ describe("resultado por día", () => {
     expect(screen.getByText(/noviembre de 2026/)).toBeDefined();
     expect(button("Mes siguiente").disabled).toBe(false);
 
+    await user.selectOptions(screen.getByRole("combobox", { name: "Qué trades incluir" }), "telegram");
+    expect(server.months).toHaveLength(3);  // cambiar de filtro no vuelve a pedir el mes
     await user.click(button("Líneas"));
     expect(document.querySelector(".daily-line")).not.toBeNull();  // jsdom no mide: el dibujo no se ve aquí
     expect(screen.queryByRole("grid")).toBeNull();
@@ -77,7 +79,7 @@ describe("abrir una operación a mano", () => {
     const { server, user } = renderApp();
     const card = screen.getByRole("region", { name: "Abrir operación" });
     const field = (name: string) => within(card).getByRole<HTMLInputElement>("spinbutton", { name });
-    expect(field("Lotaje").value).toBe("0.01");
+    expect(within(card).getByText("A mercado con 0.01 lotes")).toBeDefined();  // el lotaje guardado de «Capital»
     await user.click(within(card).getByRole("button", { name: "Venta" }));
     await user.type(field("SL"), "2290");
     await user.type(field("TP"), "2260");
