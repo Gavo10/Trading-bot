@@ -73,12 +73,16 @@ export function ictLesson(): Lesson {
             + " remuestreos y perdió en la segunda mitad); H1 −441,30 $ en 13.",
           "BTCUSD: M15 +49,43 $ en 52 y M30 +52,36 $ en 30, sin confirmar (ganan en el 70 % y el 76 % de los remuestreos;"
             + " hace falta el 95 %, y entrando al azar se gana igual o más en el 17 % y el 27 % de los casos); H1 −42,59 $ en 13.",
+          "En temporalidades bajas tampoco: XAUUSD M5 +299,18 $ en 223 trades, sin confirmar (77 % de los remuestreos y"
+            + " perdió en la segunda mitad); BTCUSD M5 −82,29 $; XAUUSD M1 −65,55 $ en 81 (solo hay 104 días de M1).",
           "EURUSD: casi ningún trade: el spread pasa del 10 % del ATR.",
-          "Solo en kill zones: menos trades y peores resultados (oro M15: −108,92 $ en 28).",
+          "Solo en kill zones: menos trades y casi siempre peor (oro M15: −108,92 $ en 28). La excepción es XAUUSD M1:"
+            + " +72,70 $ en 29 trades, ganó en las dos mitades, pero en solo 104 días y sin llegar a los 30 trades.",
           "Con el SL a 2 ATR del bot en vez de bajo la barrida, la barrida casi nunca quedaba dentro: menos de 20 trades.",
         ],
         after: "Ninguna combinación es «rentable»: por eso no se añadió a los agentes. Lo más prometedor es BTCUSD en M15 y"
-          + " M30: ganó en las dos mitades, pero con pocos trades para saber si es real o suerte." },
+          + " M30 y XAUUSD M1 en kill zones: ganaron en las dos mitades, pero con muy pocos datos para saber si es real o"
+          + " suerte." },
     ],
     draw: (scene) => {
       const PRICE = { min: 60, max: 81 };  // TP3 (5R) queda más arriba: se marca en el borde con una flecha
