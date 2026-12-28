@@ -3,23 +3,27 @@ import { useLive } from "@/shared/live/LiveProvider";
 import { AGENT_NAMES, type AgentName } from "@/shared/trading/names";
 import { useAgentSwitch } from "../hooks/useAgentSwitch";
 import { statusOf } from "../lib/agentInfo";
+import { agentsKey } from "../lib/agentsFor";
 import { statusTitle } from "../lib/agentStatus";
 import { AgentInfoDialog } from "./AgentInfoDialog";
 import "./agents.css";
 
-const AGENTS: readonly AgentName[] = ["patterns", "telegram", "zones", "ict"];
-
+/** Solo los agentes del símbolo que se mira. */
 export function AgentsCard() {
+  const key = useLive(agentsKey);
+  const symbol = useLive((state) => state.symbolKey);
+  const agents = key ? (key.split(",") as AgentName[]) : [];
   return (
     <section className="card kpi agents-card" aria-labelledby="agents-title">
       <h2 className="kpi-label" id="agents-title">
         Agentes activos
       </h2>
       <div className="agents-grid">
-        {AGENTS.map((agent) => (
+        {agents.map((agent) => (
           <AgentItem key={agent} agent={agent} />
         ))}
       </div>
+      {agents.length === 0 && <p className="kpi-sub">Ningún agente opera {symbol ?? "este símbolo"}.</p>}
     </section>
   );
 }
