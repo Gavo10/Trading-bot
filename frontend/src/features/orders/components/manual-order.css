@@ -4,8 +4,9 @@
 .manual-order form { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; min-height: 0; }
 .manual-price { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.manual-side { display: grid; grid-template-columns: 1fr 1fr; }
-.manual-side button { padding: 3px 0; font-weight: 600; font-size: 12px; }
+.segmented.manual-side { display: flex; width: 100%; }
+.segmented.manual-side button { flex: 1 1 0; min-width: 0; }
+.segmented.manual-side button { padding: 3px 0; font-weight: 600; font-size: 12px; }
 .manual-side .buy[aria-pressed="true"] { background: var(--up); color: #fff; }
 .manual-side .sell[aria-pressed="true"] { background: var(--down); color: #fff; }
 
