@@ -34,7 +34,7 @@ export function useManualOrder() {
       const response = await request("POST /api/positions/open", { path: {}, query: { symbol }, body });
       store.set(applyResponse(store.get(), symbol, response));
       setDraft({ ...draft, sl: "", tp: "" });
-      setResult({ text: `Abierta: ticket ${response.ticket}. Sale en «Posibles trades» y en la gráfica.`, kind: "done" });
+      setResult({ text: `Abierta · ticket ${response.ticket}`, kind: "done" });
     } catch (failure) {
       if (!(failure instanceof ApiError)) throw failure;
       setResult({ text: `No se abrió: ${failure.message}`, kind: "error" });

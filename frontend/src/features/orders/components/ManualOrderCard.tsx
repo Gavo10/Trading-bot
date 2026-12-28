@@ -20,7 +20,6 @@ export function ManualOrderCard() {
     <section className="card manual-order" aria-labelledby="manual-title">
       <div className="card-head">
         <h2 id="manual-title">Abrir operación</h2>
-        <span className="manual-price">{order.price !== null && `${order.symbol} ${order.price.toFixed(digits)}`}</span>
       </div>
       <form
         noValidate
