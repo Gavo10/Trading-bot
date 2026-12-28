@@ -3,6 +3,7 @@ export const STORAGE_KEYS = {
   timeframe: "dashboard.timeframe",
   symbol: "dashboard.symbol",
   dailyView: "dashboard.dailyView",
+  dailyMode: "dashboard.dailyMode",
   zoneKinds: "dashboard.zoneKinds",
   watch: "dashboard.watch",
   levels: "dashboard.levels",

@@ -1,6 +1,7 @@
 """Resultado por día: el de la cuenta, según quién abrió cada posición, y el de las señales operadas."""
 
 import asyncio
+import calendar
 import logging
 import time
 from collections.abc import Callable, Sequence
@@ -8,7 +9,7 @@ from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 
 from app.domain.broker import DailyResults
-from app.domain.daily import CHART_DAYS, DayTotals, operated_days
+from app.domain.daily import CHART_DAYS, DayTotals, operated_between, operated_days
 from app.repositories.broker.errors import BrokerConnectionError
 from app.repositories.broker.interface import AccountReader
 from app.services.signal_service import SignalService
@@ -65,6 +66,17 @@ class DailyService:
             elif self.report is not None:
                 self.report = replace(self.report, operated=operated)
             return self.report
+
+    async def month(self, year: int, month: int) -> DailyReport | None:
+        """El resultado de cada día de un mes. None si MetaTrader no responde."""
+        first = date(year, month, 1)
+        last = date(year, month, calendar.monthrange(year, month)[1])
+        results = await self._account.daily_between(self._main.spec.name, first, last)
+        account = await self._account.account()
+        if results is None or account is None:
+            return None
+        operated = operated_between((s for book in self._books for s in book.finished()), first, last)
+        return DailyReport(results, account.currency, operated, self._main.spec.currency_profit)
 
     def _server_today(self) -> date:
         return datetime.fromtimestamp(max(self._clock(), self._main.latest_time), UTC).date()

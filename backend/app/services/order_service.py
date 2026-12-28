@@ -17,7 +17,7 @@ from collections.abc import Coroutine, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from app.domain import exits, lifecycle
+from app.domain import exits, lifecycle, lots
 from app.domain.broker import ClosedStatus, Fill, OpenStatus, Position, PositionStatus, SymbolSpec
 from app.domain.models import AgentName, Side, Signal, TelegramTrade
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
@@ -132,6 +132,22 @@ class OrderService:
         except (NotAllowedError, *BROKER_ERRORS) as error:
             book.set_note(signal_id, f"No se pudo poner su TP en TP{choice}: {error}")
             log.warning("TP%s: no se pudo en %s: %s", choice, signal_id, error)
+
+    async def open_manual(self, spec: SymbolSpec, side: Side, lot: float, sl: float, tp: float) -> Fill:
+        """Abre a mercado una operación pedida a mano en la página, con su SL y su TP. Queda como abierta por la
+        aplicación y se gestiona como las de fuera del programa: sin escalera ni trailing."""
+        return await self._protected(f"Abrir a mano {spec.name}", self._open_manual(spec, side, lot, sl, tp))
+
+    async def _open_manual(self, spec: SymbolSpec, side: Side, lot: float, sl: float, tp: float) -> Fill:
+        try:
+            volume = lots.normalize(lot, spec)
+        except ValueError as error:
+            raise NotAllowedError(str(error)) from error
+        async with self._lock:
+            kind = "Compra" if side == "long" else "Venta"
+            fill = await self._trading.open_at_levels(spec.name, side, volume, sl, tp, f"{kind} a mano", opener="app")
+        log.info("%s a mano de %s %s: ticket %s", kind, volume, spec.name, fill.ticket)
+        return fill
 
     async def open_telegram(self, book: TelegramBook, trade_id: str) -> None:
         """Abre una señal de Telegram en «executing», con sus niveles, si el precio no pasó ya su TP1. Si no entra, la

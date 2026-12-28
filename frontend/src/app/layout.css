@@ -77,10 +77,11 @@
   color: var(--button-active-text);
 }
 
-/* Resumen: capital, lotaje y resultados diarios */
+/* Resumen: capital y lotaje, agentes, resultado por día y abrir una operación */
 .summary {
   display: grid;
-  grid-template-columns: 290px 470px minmax(0, 1fr);  /* agentes: dos columnas de ~210 px («Pullback · RSI · Ruptura») */
+  grid-template-columns: 250px 470px minmax(0, 1fr) 300px;  /* agentes: dos columnas de ~210 px («Pullback · RSI · Ruptura») */
+  align-items: start;
   gap: 16px;
   padding: 16px 24px 0;
 }
@@ -94,12 +95,18 @@
 }
 
 /* Sin conexión: lo que se ve es de antes */
-.old-data .kpi-value, .old-data .daily-chart, .old-data .signals-list, .old-data .chart { opacity: 0.45; }
+.old-data .kpi-value, .old-data .daily-calendar, .old-data .daily-line, .old-data .signals-list, .old-data .chart { opacity: 0.45; }
+
+@media (max-width: 1500px) {
+  .summary { grid-template-columns: 250px 470px minmax(0, 1fr); }
+  .manual-order { grid-column: 1; grid-row: 2; }
+  .daily-card { grid-row: span 2; }
+}
 
 @media (max-width: 1100px) {
   .summary { grid-template-columns: minmax(0, 1fr) 470px; }
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .daily-card { grid-column: 1 / -1; }
+  .daily-card, .manual-order { grid-column: 1 / -1; grid-row: auto; }
   .signals { order: 2; }  /* la gráfica primero */
 }
 

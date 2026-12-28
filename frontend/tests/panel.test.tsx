@@ -254,7 +254,7 @@ describe("conexión", () => {
 describe("lotaje", () => {
   it("lo escrito no se pierde al llegar datos, se guarda y un 422 se puede leer", async () => {
     const { server, user } = renderApp();
-    const input = screen.getByRole<HTMLInputElement>("spinbutton");
+    const input = screen.getByRole<HTMLInputElement>("spinbutton", { name: /Lotaje ·/ });
     await user.clear(input);
     await user.type(input, "0.5");
     FakeSocket.last.receive(history());

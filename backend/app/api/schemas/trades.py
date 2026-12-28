@@ -152,6 +152,21 @@ class LevelsRequest(ApiModel):
     tp: float | None = None
 
 
+class ManualOrderRequest(ApiModel):
+    """Operación abierta a mano en la página: compra o venta, lotaje, SL y TP en precio."""
+
+    side: Side
+    lot: float
+    sl: float
+    tp: float
+
+
+class ManualOrderResponse(PositionsResponse):
+    """`ticket`: el de la posición nueva, que sale entre las abiertas fuera del bot."""
+
+    ticket: int
+
+
 class CloseAtAllResponse(ApiModel):
     """`close_at_all`: TP elegido por símbolo; `errors`: las operaciones que no se pudieron cambiar."""
 

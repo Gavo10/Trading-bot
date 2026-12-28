@@ -22,6 +22,14 @@ export interface Contract {
       body: LotRequest;
       response: LotResponse;
     };
+    "GET /api/daily/month": {
+      path: {};
+      query: {
+        year: number;
+        month: number;
+      };
+      response: DailyResponse;
+    };
     "POST /api/daily/refresh": {
       path: {};
       query: {};
@@ -87,6 +95,14 @@ export interface Contract {
       };
       query: {};
       response: TelegramResponse;
+    };
+    "POST /api/positions/open": {
+      path: {};
+      query: {
+        symbol?: string | null;
+      };
+      body: ManualOrderRequest;
+      response: ManualOrderResponse;
     };
     "POST /api/positions/{ticket}/close": {
       path: {
@@ -429,11 +445,26 @@ export interface StyleTrait {
   random: number;
 }
 /**
+ * Operación abierta a mano en la página: compra o venta, lotaje, SL y TP en precio.
+ *
  * This interface was referenced by `Contract`'s JSON-Schema
- * via the `definition` "PositionsResponse".
+ * via the `definition` "ManualOrderRequest".
  */
-export interface PositionsResponse {
+export interface ManualOrderRequest {
+  side: "long" | "short";
+  lot: number;
+  sl: number;
+  tp: number;
+}
+/**
+ * `ticket`: el de la posición nueva, que sale entre las abiertas fuera del bot.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "ManualOrderResponse".
+ */
+export interface ManualOrderResponse {
   positions: PositionItem[];
+  ticket: number;
 }
 /**
  * Posición que no abrió el programa. `sl` y `tp` son 0 si no tiene.
@@ -452,6 +483,13 @@ export interface PositionItem {
   time: number;
   origin: "desktop" | "mobile" | "web" | "expert" | "other";
   prob_live: number | null;
+}
+/**
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "PositionsResponse".
+ */
+export interface PositionsResponse {
+  positions: PositionItem[];
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema

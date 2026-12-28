@@ -3,6 +3,7 @@
 import ast
 import asyncio
 from collections.abc import Coroutine
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,9 @@ import pytest
 
 from app.domain.lifecycle import AUTO_REMOVE_SECONDS, DOUBT_SECONDS
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
+from app.repositories.broker.rules import DailyTotals
 from app.services import order_service
+from app.services.daily_service import DailyService
 from app.services.errors import NotAllowedError, NotFoundError
 from tests.characterization.service_cases import signal, zone_signal
 from tests.fakes.broker import Reply
@@ -471,3 +474,30 @@ def test_levels_of_an_external_position(tmp_path: Path) -> None:
 def test_unknown_signal(tmp_path: Path) -> None:
     with pytest.raises(NotFoundError):
         run(ServiceDesk(tmp_path, []).close(ID))
+
+
+def test_a_manual_order_opens_as_the_app_with_its_levels(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = ServiceDesk(tmp_path, [])
+        fill = await desk.orders.open_manual(desk.book.spec, "short", 0.02, 2660.0, 2640.0)
+        assert desk.broker.orders == [
+            ("open_at", "XAUUSD+", "short", 0.02, 2660.0, 2640.0, "Venta a mano", None, "app")
+        ]
+        assert fill.ticket not in desk.book.open_tickets()  # sale entre las abiertas fuera del bot
+        with pytest.raises(NotAllowedError, match="entre"):
+            await desk.orders.open_manual(desk.book.spec, "long", 0.001, 2640.0, 2660.0)
+
+    asyncio.run(scenario())
+
+
+def test_the_calendar_reads_a_whole_month(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = ServiceDesk(tmp_path, [])
+        desk.broker.daily = DailyTotals(date(2026, 2, 27)).between(date(2026, 2, 1), date(2026, 2, 28))
+        report = await DailyService(desk.broker, desk.book, [desk.book]).month(2026, 2)
+        assert desk.broker.months == [(date(2026, 2, 1), date(2026, 2, 28))]
+        assert report is not None
+        assert [day.isoformat() for day, _ in report.operated][::27] == ["2026-02-01", "2026-02-28"]
+        assert len(report.account["all"]) == 28
+
+    asyncio.run(scenario())

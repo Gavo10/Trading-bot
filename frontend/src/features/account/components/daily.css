@@ -1,19 +1,55 @@
-.daily-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 10px; container-type: inline-size; }
+.daily-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 10px; min-width: 0; }
 .daily-card .card-head { flex-wrap: wrap; row-gap: 6px; }
-.daily-card .card-head h2, .week-total { white-space: nowrap; }
-/* Más estrecha (los agentes van en dos columnas): el título arriba y los botones con el total debajo */
-@container (max-width: 660px) {
-  .daily-card .card-head h2 { flex: 1 0 100%; }
+.daily-card .card-head h2 { white-space: nowrap; margin-right: auto; }
+.daily-card > .segmented { align-self: flex-start; }
+.week-total { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ◀ diciembre de 2026 ▶ */
+.month-bar { display: flex; align-items: center; gap: 6px; }
+.month-title { min-width: 9.5em; text-align: center; font-size: 13px; font-weight: 600; }
+.month-title::first-letter { text-transform: uppercase; }
+.month-arrow {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
 }
-.week-total { margin-left: auto; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.daily-chart { height: 120px; }
-.daily-chart svg { display: block; overflow: visible; }
-.daily-chart .baseline { stroke: var(--axis); stroke-width: 1; }
-.daily-chart .bar.gain { fill: var(--up); }
-.daily-chart .bar.loss { fill: var(--down); }
-.daily-chart .hit { fill: transparent; }
-.daily-chart .day:hover .hit { fill: var(--hover); }
-.daily-chart text { font-size: 11px; text-anchor: middle; font-variant-numeric: tabular-nums; }
-.daily-chart .value { fill: var(--text-primary); font-weight: 500; }
-.daily-chart .day-label { fill: var(--text-secondary); }
-.daily-chart .today { fill: var(--text-primary); font-weight: 600; }
+.month-arrow:disabled { opacity: 0.3; cursor: default; }
+
+/* Calendario: verde lo ganado y rojo lo perdido, más intenso cuanto más */
+.daily-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.daily-calendar .weekday { text-align: center; font-size: 10px; color: var(--text-secondary); }
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.day-cell.gain { background: color-mix(in srgb, var(--gain-text) var(--share), transparent); }
+.day-cell.loss { background: color-mix(in srgb, var(--down) var(--share), transparent); }
+.day-cell.today { border-color: var(--text-primary); }
+.day-cell.future { opacity: 0.35; }
+.day-number { font-size: 10px; color: var(--text-primary); opacity: 0.7; }
+.day-amount { align-self: flex-end; font-size: 11px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+
+/* Líneas: el acumulado del mes */
+.daily-line, .daily-empty { height: 200px; }
+.daily-empty { display: grid; place-items: center; color: var(--text-secondary); font-size: 12px; }
+.daily-line svg { display: block; overflow: visible; }
+.daily-line .baseline { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 3; }
+.daily-line .curve { fill: none; stroke-width: 2; }
+.daily-line .curve.gain { stroke: var(--gain-text); }
+.daily-line .curve.loss { stroke: var(--down); }
+.daily-line .point { fill: var(--text-secondary); }
+.daily-line .point.gain { fill: var(--gain-text); }
+.daily-line .point.loss { fill: var(--down); }
+.daily-line .axis-label { font-size: 10px; fill: var(--text-secondary); }
+.daily-line .axis-label.end { text-anchor: end; }

@@ -73,7 +73,11 @@ class DailyTotals:
                 self._trades[group, day] += closes
 
     def last_days(self, count: int) -> DailyResults:
-        days = [self._today - timedelta(days=offset) for offset in range(count - 1, -1, -1)]
+        return self.between(self._today - timedelta(days=count - 1), self._today)
+
+    def between(self, first: date, last: date) -> DailyResults:
+        """De `first` a `last`, ambos incluidos, también los días sin operaciones."""
+        days = [first + timedelta(days=offset) for offset in range((last - first).days + 1)]
         return {
             group: [
                 DayResult(day.isoformat(), round(self._profit[group, day], 2), self._trades[group, day]) for day in days
