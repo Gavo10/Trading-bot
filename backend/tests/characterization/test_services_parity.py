@@ -6,12 +6,19 @@ from typing import Any
 
 import pytest
 
+from app.domain import youtube
 from tests.characterization import reference, service_cases
 from tests.characterization.generate_services_reference import NAME, play
 from tests.characterization.service_cases import CASES, FIXED
 from tests.fakes.desk import ServiceDesk
 
 CLOSE_THEN_RETRY = ["close", "modify", "modify"]
+
+
+@pytest.fixture(autouse=True)
+def without_youtube(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Las estrategias de YouTube no existen en el original: sus señales cambiarían todas las velas."""
+    monkeypatch.setattr(youtube, "STRATEGIES", ())
 
 
 @pytest.fixture(scope="module")

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
-from app.domain import backtest, ict, levels, patterns, telegram_lifecycle, telegram_profile
+from app.domain import backtest, ict, levels, patterns, telegram_lifecycle, telegram_profile, youtube
 from app.domain.models import TIMEFRAME_SECONDS, Bar, ChannelSignal, TelegramTrade
 from app.domain.results import Profile, ReceivedSignal, StrategyResult, Study
 from app.repositories.broker.errors import BrokerConnectionError
@@ -145,6 +145,13 @@ class BacktestService:
         if ict.applies(spec.name):
             offset = await self._server_clock.offset_of(spec.name)
             results.append(await asyncio.to_thread(backtest.run_ict, m1, spec.point, spec.contract_size, lot, offset))
+        if strategies := youtube.for_symbol(spec.name):
+            offset = await self._server_clock.offset_of(spec.name)
+            for strategy in strategies:
+                result = await asyncio.to_thread(
+                    backtest.run_strategy, strategy, m5, spec.point, spec.contract_size, lot, offset
+                )
+                results.append(result)
         self._results[book.symbol] = {(r["setup"], r["tf"]): r for r in results}
         good = [f"{r['name']} {r['tf']}" for r in results if r["verdict"] == "rentable"]
         log.info("Backtest con Monte Carlo de %s: rentables %s", book.symbol, ", ".join(good) or "ninguna")

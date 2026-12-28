@@ -1,4 +1,5 @@
-"""Salida de las posiciones abiertas: parciales y SL escalonado al tocar cada TP, y trailing desde TP1.
+"""Salida de las posiciones abiertas: parciales y SL escalonado al tocar cada TP, y trailing desde TP1. Las de
+YouTube con hora de cierre (las de la apertura de Nueva York) se cierran a mercado a esa hora.
 
 El último TP, o el elegido en «Cerrar todo en», no se gestiona aquí: es el de la posición y la cierra MetaTrader. Un SL
 más ajustado, por ejemplo puesto a mano, no se afloja nunca.
@@ -12,7 +13,7 @@ import logging
 import time
 from collections.abc import Callable
 
-from app.domain import exits
+from app.domain import exits, youtube
 from app.domain.broker import OpenStatus, Quote
 from app.domain.models import TIMEFRAME_SECONDS, Signal
 from app.repositories.broker.interface import AccountReader, MarketData
@@ -51,6 +52,9 @@ class ExitManager:
             if self._clock() < self._retry_at.get(trade.id, 0):
                 continue
             try:
+                if await self._past_deadline(book, trade, quote):
+                    changed = True
+                    continue
                 changed |= await self._climb(book, trade, quote)
                 if trade.stage >= exits.TRAIL_FROM and not exits.whole_until_last(trade.setup):
                     changed |= await self._trail(book, trade, quote)
@@ -60,6 +64,16 @@ class ExitManager:
                 log.warning("Salida de %s: %s", trade.id, error)
                 changed = True
         return changed
+
+    async def _past_deadline(self, book: SignalService, trade: Signal, quote: Quote) -> bool:
+        """Cierra a mercado la que pasó la hora de cierre de su estrategia. True si la cerró."""
+        end = youtube.deadline(trade.setup, trade.bar_time)
+        if end is None or quote.time < end:
+            return False
+        await self._orders.close_signal(book, trade.id)
+        book.set_note(trade.id, "Cerrada a las 16:00 de Nueva York, la hora de cierre de su estrategia.")
+        log.info("Cierre por hora de %s", trade.id)
+        return True
 
     # ---------- Escalera ----------
 

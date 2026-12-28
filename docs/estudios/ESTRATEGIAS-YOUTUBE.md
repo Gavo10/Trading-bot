@@ -37,7 +37,26 @@ Ya parecidas a algo del bot, sin probar aparte: [5. Una sola vela](https://www.y
 (order block en M5, como el agente Order Blocks + FVG) y [7. Scalping de 10 minutos](https://www.youtube.com/watch?v=qprCDXH3LdE)
 (barrida y cambio de estructura en M1, el ICT de `ICT.md`).
 
-## Siguiente paso
+## Como agentes (28/12/2026)
 
-Las cinco que pasan con el historial largo (1 en el oro, 3, 8b, 10 y 9b en BTCUSD) están explicadas en Aprendizaje,
-grupo «Estrategias de YouTube». Ninguna es agente todavía.
+Las cinco que pasan con el historial largo son agentes, cada uno con su casilla en Agentes activos y solo en su
+símbolo. Código: `backend/app/domain/youtube.py`; su backtest, `backtest.run_strategy`, lo calcula el bot al arrancar y
+cada 3 horas. Cómo las opera el bot y qué dio ese backtest con el mismo historial:
+
+| Agente | Símbolo | Temporalidad | Salida | Trades | Resultado | Remuestreos con ganancia | Azar |
+|---|---|---|---|---|---|---|---|
+| La Caja de las 9:30 | XAUUSD | M5 | SL en la mitad, TP del tamaño de la caja, cierre a las 16:00 | 154 | +195,56 $ | 85 % | 6 % |
+| Scalping de las 9:35 | XAUUSD | M5 | SL en la mitad, TP 2R, cierre a las 16:00 | 224 | +270,63 $ | 87 % | 3 % |
+| RSI con soporte | XAUUSD | H1 | SL en el extremo de 4 velas, TP 2R | 67 | +253,62 $ | 75 % | 24 % |
+| EMA 50 y pullback | XAUUSD | M5 | SL en el extremo de 6 velas, TP 2R | 1610 | +552,63 $ | 82 % | 0,2 % |
+| EMA 50 y pivotes | BTCUSD | H1 | SL en el extremo de 11 velas, TP 1,5R | 174 | +178,64 $ | 84 % | 2 % |
+
+Diferencias con el estudio:
+
+- Un solo TP, sin parciales ni trailing, y sin cierre por tiempo salvo el de las 16:00 de las dos de la apertura (sin
+  él, la Caja baja al 65 %).
+- La Caja confirma en M5: de M3 el terminal solo da unos 100 días.
+- EMA 50 y pivotes sale con un TP a 1,5R en vez de cruzar la EMA: el bot no sabe salir por un cruce. A 2R o 3R pierde.
+- Pueden tener varias abiertas a la vez. Con la regla del bot de una a la vez por estrategia, RSI con soporte baja al
+  65 % y EMA 50 y pivotes al 58 %.
+- Ninguna es «rentable» para el bot (95 %): salen «sin confirmar», que con el filtro por defecto no les impide abrir.

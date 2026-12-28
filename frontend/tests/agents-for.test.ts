@@ -28,6 +28,13 @@ describe("agentes de cada símbolo", () => {
 
   it("mientras se calcula el backtest se enseñan los de estrategias", () => {
     const state = { ...loadedState({ ...withIct, backtest: { ...backtest, ready: false } }), symbolKey: "BTCUSD" };
-    expect(agentsFor(state)).toEqual(["patterns", "zones"]);
+    expect(agentsFor(state)).toEqual(["patterns", "zones", "ema_pivotes"]);
+  });
+
+  it("los de YouTube, solo en sus símbolos y si su backtest no pierde", () => {
+    const passing = [...gold, result({ setup: "caja", verdict: "sin confirmar" }), result({ setup: "rsi_soporte", verdict: "no rentable" })];
+    const state = loadedState({ ...withIct, backtest: { ...backtest, symbols: { ...backtest.symbols, XAUUSD: passing } } });
+    expect(agentsFor(state)).toEqual(["patterns", "telegram", "zones", "ict", "caja"]);
+    expect(agentsFor({ ...state, symbolKey: "EURUSD" })).toEqual([]);
   });
 });

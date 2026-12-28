@@ -621,7 +621,7 @@ def telegram_profile(m: Modules) -> dict[str, Any]:
 
 # Los que docs/ARCHITECTURE.md (apartado 3) manda eliminar no forman parte de la referencia.
 REMOVED_PARAMETERS = {("backtest", "VERDICTS")}
-NEW_SETUPS = {"ict"}  # ICT del oro no existe en el original
+NEW_SETUPS = {"ict", "caja", "apertura935", "rsi_soporte", "ema_pullback", "ema_pivotes"}  # no existen en el original
 
 
 def parameters(m: Modules) -> dict[str, Any]:

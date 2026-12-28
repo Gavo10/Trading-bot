@@ -4,8 +4,8 @@ import asyncio
 import logging
 from collections.abc import Sequence
 
-from app.domain import zones
-from app.domain.models import DAY_SECONDS, Bar, Zone
+from app.domain import youtube, zones
+from app.domain.models import CHART_TIMEFRAMES, DAY_SECONDS, Bar, Zone
 from app.domain.results import ChartLevels, PublicZone, Trend, WatchItem
 from app.domain.scanning import analyze
 from app.repositories.broker.interface import MarketData
@@ -14,8 +14,9 @@ from app.services.signal_service import SignalService
 log = logging.getLogger(__name__)
 
 # Velas de cada temporalidad, en el orden en que se revisan. En H4 no hay señales, solo tendencia y niveles, y en M1
-# solo las de ICT del oro: le basta un día para el máximo y el mínimo de M15 de antes de su sesión.
-HISTORY_BARS = {"M15": 5000, "M30": 5000, "H1": 5000, "M1": 1500, "H4": 1000}
+# solo las de ICT del oro: le basta un día para el máximo y el mínimo de M15 de antes de su sesión. M5 no se ve en la
+# gráfica y solo se revisa en los símbolos con estrategias de YouTube en M5: sus 5000 velas dan la EMA 50 de H1.
+HISTORY_BARS = {"M15": 5000, "M30": 5000, "H1": 5000, "M1": 1500, "H4": 1000, "M5": 5000}
 ZONE_BARS = {"H1": 2000, "H4": 1000}  # cubren de sobra los días que mira el agente
 CHART_ONLY_ZONES = ("M1", "M15", "M30")  # solo se dibujan; en las de H1 y H4 también se buscan entradas
 
@@ -50,6 +51,8 @@ class MarketScanner:
             log.exception("Error al buscar las zonas de %s", self.book.symbol)
         changed = False
         for timeframe in HISTORY_BARS:
+            if timeframe not in CHART_TIMEFRAMES and not youtube.for_symbol(self.book.spec.name, timeframe):
+                continue
             try:
                 changed |= await self._scan_signals(timeframe)
             except Exception:
@@ -69,9 +72,10 @@ class MarketScanner:
         )
         if analysis is None:
             return False
-        self.watch[timeframe] = analysis.watch
-        self.trends[timeframe] = analysis.trend
-        self.levels[timeframe] = analysis.levels
+        if timeframe in CHART_TIMEFRAMES:
+            self.watch[timeframe] = analysis.watch
+            self.trends[timeframe] = analysis.trend
+            self.levels[timeframe] = analysis.levels
         return book.on_closed_bars(timeframe, bars, analysis)
 
     async def _refresh_zones(self) -> None:

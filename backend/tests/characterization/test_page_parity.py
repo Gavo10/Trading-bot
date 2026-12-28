@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from tests.characterization import page_cases, reference
+from tests.characterization import cases, page_cases, reference
 from tests.characterization.generate_page_reference import NAME, play
 from tests.characterization.page_cases import CASES
 from tests.fakes.page import ServicePage
@@ -22,11 +22,15 @@ def run(folder: Path, name: str) -> Any:
 
 
 def without_ict(value: Any) -> Any:
-    """El backtest de ICT del oro no existe en el original."""
+    """El backtest de ICT del oro y los de YouTube no existen en el original."""
     if isinstance(value, dict):
         return {key: without_ict(item) for key, item in value.items()}
     if isinstance(value, list):
-        return [without_ict(item) for item in value if not (isinstance(item, dict) and item.get("setup") == "ict")]
+        return [
+            without_ict(item)
+            for item in value
+            if not (isinstance(item, dict) and item.get("setup") in cases.NEW_SETUPS)
+        ]
     return value
 
 

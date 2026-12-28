@@ -2,7 +2,7 @@ import type { Lesson } from "../lib/lesson";
 import { type Bar, RIGHT, type Scene, type SceneChart, at } from "../lib/scene";
 
 /** Las estrategias de los videos de El Sensei y Alex Ruiz que pasaron el backtest (más del 70 % de los remuestreos
- * con ganancia). Todavía no son agentes. El backtest está en `docs/estudios/ESTRATEGIAS-YOUTUBE.md`. */
+ * con ganancia). Cada una es un agente. El estudio está en `docs/estudios/ESTRATEGIAS-YOUTUBE.md`. */
 export const GROUP_YOUTUBE = "Estrategias de YouTube";
 
 /** [apertura, máximo, mínimo, cierre] y el paso en el que aparece. */
@@ -10,8 +10,9 @@ type StepBar = readonly [...Bar, step: number];
 
 const NOTE = "Velas inventadas para explicar, no datos reales. Las reglas salen del video; donde el video deja algo «a"
   + " ojo», el backtest lo fija con un número, como se explica en cada paso.";
-const NOT_AGENT = "Todavía no es un agente: primero se explica aquí. Para la regla del bot (95 % de los remuestreos y que"
-  + " el azar no la iguale) sale «sin confirmar».";
+const AGENT = "Ya es un agente: su casilla está en «Agentes activos», solo en los símbolos en los que pasa. Para la regla"
+  + " del bot (95 % de los remuestreos y que el azar no la iguale) sale «sin confirmar», que no la frena: el agente solo"
+  + " deja de abrir lo «no rentable».";
 
 function candles(c: SceneChart, bars: readonly StepBar[]): void {
   const firstOfStep: Record<number, number> = {};
@@ -69,18 +70,18 @@ function boxLesson(): Lesson {
           + " llega la envolvente, no se opera." },
       { title: "SL en la mitad de la caja y TP del tamaño de la caja",
         text: "El SL va en el 50 % de la caja. El TP, a la distancia del tamaño de la caja: se «copia» la caja encima de la"
-          + " entrada. Si a las 16:00 sigue abierta, el backtest la cierra a mercado (el video dice cerrarla si se queda"
+          + " entrada. Si a las 16:00 sigue abierta, el agente la cierra a mercado (el video dice cerrarla si se queda"
           + " parada)." },
       { title: "¿Es rentable? Lo que dio el backtest",
         text: "Backtest con Monte Carlo con las velas reales de MetaTrader, con el spread de cada vela y lotaje 0,01:",
         list: [
-          "XAUUSD con la confirmación en M3 (unos 104 días de velas): +137,65 $ en 42 trades, el 57 % ganadores. Gana en"
-            + " el 95 % de los remuestreos y en las dos mitades.",
-          "XAUUSD con la confirmación en M5 (16 meses): +210,15 $ en 154 trades. Gana en el 86 % de los remuestreos,"
-            + " pero casi todo en la primera mitad.",
-          "BTCUSD: 81 % en M3 (69 días), pero en M5 pierde. EURUSD pierde.",
+          "XAUUSD con la confirmación en M5 (16 meses), como la opera el agente: +195,56 $ en 154 trades, el 46 %"
+            + " ganadores. Gana en el 85 % de los remuestreos, pero casi todo en la primera mitad.",
+          "XAUUSD con la confirmación en M3 (unos 104 días de velas): +137,65 $ en 42 trades y el 95 % de los"
+            + " remuestreos. El agente usa M5 porque de M3 hay poco historial.",
+          "Sin el cierre de las 16:00 baja al 65 %: por eso el agente cierra a esa hora. BTCUSD y EURUSD pierden.",
         ],
-        after: `Pasa el 70 % en el oro con las dos temporalidades: es la más sólida de las probadas. ${NOT_AGENT}` },
+        after: `Pasa el 70 % en el oro con las dos temporalidades. ${AGENT}` },
     ],
     draw: (scene) => {
       const c = scene.chart(ohlc(BARS), { min: 66, max: 84 }, 12, 380);
@@ -140,15 +141,15 @@ function scalpLesson(): Lesson {
           + " válido y se entra a su cierre. Si antes una vela cierra por debajo de la mitad del rango, se descarta." },
       { title: "SL en la mitad del rango y TP a 2R",
         text: "El SL va en el 50 % del rango (el video lo marca con Fibonacci). Por cada dólar de riesgo se buscan dos: TP"
-          + " a 2R. Si a las 16:00 sigue abierta, el backtest la cierra." },
+          + " a 2R. Si a las 16:00 sigue abierta, el agente la cierra." },
       { title: "¿Es rentable? Lo que dio el backtest",
         text: "Backtest con Monte Carlo con las velas reales de MetaTrader, con el spread de cada vela y lotaje 0,01:",
         list: [
-          "XAUUSD en M5 (16 meses): +271,00 $ en 224 trades, el 38 % ganadores. Gana en el 88 % de los remuestreos y el"
-            + " azar la iguala solo en el 9 %, pero la segunda mitad pierde 50,61 $.",
+          "XAUUSD en M5 (16 meses): +270,63 $ en 224 trades, el 38 % ganadores. Gana en el 87 % de los remuestreos y el"
+            + " azar la iguala solo en el 3 %, pero la segunda mitad pierde 50,98 $.",
           "EURUSD y BTCUSD pierden.",
         ],
-        after: `Pasa el 70 % en el oro. ${NOT_AGENT}` },
+        after: `Pasa el 70 % en el oro. ${AGENT}` },
     ],
     draw: (scene) => {
       const c = scene.chart(ohlc(BARS), { min: 64, max: 82 }, 12, 380);
@@ -213,11 +214,11 @@ function rsiLesson(): Lesson {
       { title: "¿Es rentable? Lo que dio el backtest",
         text: "Backtest con Monte Carlo con las velas reales de MetaTrader, con el spread de cada vela y lotaje 0,01:",
         list: [
-          "XAUUSD en H1 (16 meses): +308,20 $ en 67 trades, el 37 % ganadores. Gana en el 79 % de los remuestreos y en las"
+          "XAUUSD en H1 (16 meses): +253,62 $ en 67 trades, el 36 % ganadores. Gana en el 75 % de los remuestreos y en las"
             + " dos mitades.",
           "EURUSD y BTCUSD pierden.",
         ],
-        after: `Pasa el 70 % en el oro. Tu agente de patrones ya usa el RSI, pero a favor de la tendencia y sin soporte. ${NOT_AGENT}` },
+        after: `Pasa el 70 % en el oro. Tu agente de patrones ya usa el RSI, pero a favor de la tendencia y sin soporte. ${AGENT}` },
     ],
     draw: (scene) => {
       const c = scene.chart(ohlc(BARS), { min: 62, max: 78 }, 12, 270);
@@ -289,11 +290,11 @@ function emaPullbackLesson(): Lesson {
       { title: "¿Es rentable? Lo que dio el backtest",
         text: "Backtest con Monte Carlo con las velas reales de MetaTrader, con el spread de cada vela y lotaje 0,01:",
         list: [
-          "XAUUSD (16 meses): +445,01 $ en 1610 trades, el 32 % ganadores. Gana en el 77 % de los remuestreos y el azar la"
-            + " iguala solo en el 7 %, pero la segunda mitad pierde 105,55 $.",
+          "XAUUSD (16 meses): +552,63 $ en 1610 trades, el 32 % ganadores. Gana en el 82 % de los remuestreos y el azar la"
+            + " iguala solo en el 0,2 %, pero la segunda mitad pierde 99,14 $.",
           "EURUSD y BTCUSD pierden.",
         ],
-        after: `Pasa el 70 % en el oro. Se parece a tu Pullback, que usa la EMA 20 y la tendencia de la misma temporalidad. ${NOT_AGENT}` },
+        after: `Pasa el 70 % en el oro. Se parece a tu Pullback, que usa la EMA 20 y la tendencia de la misma temporalidad. ${AGENT}` },
     ],
     draw: (scene) => {
       const c = scene.chart(ohlc(BARS), { min: 62, max: 76 }, 12, 380);
@@ -323,20 +324,21 @@ function emaPivotsLesson(): Lesson {
     [70.6, 72.2, 70.4, 72, 2],                                   // 4: cruza la EMA 50 hacia arriba: compra
     [72, 73.6, 71.8, 73.4, 4], [73.4, 75, 73, 74.6, 4], [74.6, 76.4, 74.2, 76, 4], [76, 77, 75.4, 76.6, 4],
     [76.6, 78, 76.2, 77.6, 4], [77.6, 78, 75.6, 75.8, 4],
-    [75.8, 76, 73.2, 73.6, 4],                                   // 11: cierra bajo la EMA: salida
+    [75.8, 76, 73.2, 73.6, 4],
   ];
   const EMA = [72, 71.8, 71.6, 71.4, 71.3, 71.4, 71.7, 72.1, 72.6, 73.1, 73.6, 74];
   const ENTRY_BAR = 4;
   const ENTRY = at(BARS, ENTRY_BAR)[3];
   const SL = Math.min(...BARS.slice(0, ENTRY_BAR + 1).map(([, , low]) => low));
   const ONE_R = ENTRY + (ENTRY - SL);
+  const TP = ENTRY + 1.5 * (ENTRY - SL);
   const PIVOTS = [{ price: 66.4, name: "Pivote" }, { price: 79.4, name: "R1" }];
-  const EXIT_BAR = 11;
+  const EXIT_BAR = 8; // llega al TP
   return {
     id: "ema50-pivotes", group: GROUP_YOUTUBE, name: "EMA 50 y pivotes",
     title: "Los 2 indicadores: EMA 50 y puntos pivote",
     intro: "Una compra de ejemplo con los dos indicadores del video de Alex Ruiz «Los ÚNICOS 2 Indicadores Que Uso Para"
-      + " Ganar 74.92%»: la EMA 50 para entrar y salir, y los puntos pivote para saber cuándo no entrar.",
+      + " Ganar 74.92%»: la EMA 50 para entrar y los puntos pivote para saber cuándo no entrar.",
     note: NOTE,
     stagger: { 1: 120, 4: 160 },
     steps: [
@@ -349,17 +351,18 @@ function emaPivotsLesson(): Lesson {
         text: "Los pivotes salen del máximo, el mínimo y el cierre del día anterior: el pivote, R1 encima y S1 debajo."
           + " Muchos sistemas los usan, así que el precio suele frenar ahí. Si hay uno entre la entrada y 1R, no se entra:"
           + " el video dice que saber cuándo no entrar importa tanto como saber cuándo entrar." },
-      { title: "SL bajo los mínimos y salida con la EMA",
-        text: "El SL va bajo el mínimo de las últimas 11 velas. No hay TP fijo: la EMA hace de trailing y la operación se"
-          + " cierra cuando una vela cierra al otro lado de la EMA. Así se gana poco a menudo y mucho de vez en cuando." },
+      { title: "SL bajo los mínimos y TP a 1,5R",
+        text: "El SL va bajo el mínimo de las últimas 11 velas y el TP, a 1,5 veces el riesgo. El video sale cuando una vela"
+          + " cierra al otro lado de la EMA; el agente usa un TP fijo, que el bot sí sabe gestionar y que también pasó." },
       { title: "¿Es rentable? Lo que dio el backtest",
         text: "Backtest con Monte Carlo con las velas reales de MetaTrader, con el spread de cada vela y lotaje 0,01:",
         list: [
-          "BTCUSD en H1 (11 meses): +208,91 $ en 174 trades, solo el 24 % ganadores. Gana en el 85 % de los remuestreos y"
-            + " en las dos mitades.",
-          "XAUUSD gana 70,28 $ pero solo en el 52 % de los remuestreos; EURUSD pierde.",
+          "BTCUSD en H1 (11 meses), con el TP a 1,5R: +178,64 $ en 174 trades, el 44 % ganadores. Gana en el 84 % de los"
+            + " remuestreos, el azar la iguala solo en el 2 % y gana en las dos mitades.",
+          "Con la salida del video (cruzar la EMA): 85 % en BTCUSD. Con el TP a 2R o 3R pierde.",
+          "XAUUSD gana 480,68 $ pero solo en el 67 % de los remuestreos; EURUSD pierde.",
         ],
-        after: `Pasa el 70 % en BTCUSD. ${NOT_AGENT}` },
+        after: `Pasa el 70 % en BTCUSD. ${AGENT}` },
     ],
     draw: (scene) => {
       const c = scene.chart(ohlc(BARS), { min: 64, max: 82 }, 12, 380);
@@ -378,10 +381,13 @@ function emaPivotsLesson(): Lesson {
         scene.label(RIGHT + 6, y(price) + 4, name, "3-", i + 2);
       });
       scene.label(RIGHT + 6, y(ONE_R) + 4, "1R: sin pivotes", "3-", 4);
+      c.box(x(ENTRY_BAR), RIGHT, TP, ONE_R, "reward", "4-", 0);
       c.hline(x(ENTRY_BAR), RIGHT, SL, "sl", "4-", 1);
+      c.hline(x(ENTRY_BAR), RIGHT, TP, "tp", "4-", 2);
       scene.label(RIGHT + 6, y(SL) + 12, "SL", "4-", 1);
-      c.ring(EXIT_BAR, "4", 2);
-      scene.label(x(EXIT_BAR), 392, "Cierra bajo la EMA: salida", "4-", 3, "end", "strong");
+      scene.label(RIGHT + 6, y(TP) + 4, "TP · 1,5R", "4-", 2);
+      c.ring(EXIT_BAR, "4", 3);
+      scene.label(x(EXIT_BAR), 392, "Llega al TP", "4-", 4, "middle", "strong");
     },
   };
 }

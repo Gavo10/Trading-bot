@@ -164,6 +164,7 @@ class PageMessages:
             "patterns_agent": views.patterns_agent(enabled["patterns"]),
             "zones_agent": views.zones_agent(known["zones_agent"], enabled["zones"], rules),
             "ict_agent": views.ict_agent(self._services.books, enabled["ict"], rules),
+            "strategy_agents": views.strategy_agents(self._services.books, enabled, rules),
             "backtest": views.backtest_view(
                 known["backtest"], rules, require_telegram=self._services.backtests.require_profitable
             ),

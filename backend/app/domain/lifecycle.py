@@ -33,7 +33,16 @@ EXPIRY_BARS = 3  # velas cerradas durante las que se puede entrar
 AUTO_REMOVE_SECONDS = 60  # las que nadie abre se quitan solas
 DOUBT_SECONDS = 300  # lo que se espera a que aparezca en MetaTrader una orden sin respuesta
 
-_OPENERS: dict[AgentName | None, BotOpener] = {"zones": "zones", "ict": "ict", "auto": "auto"}
+_OPENERS: dict[AgentName | None, BotOpener] = {
+    "zones": "zones",
+    "ict": "ict",
+    "caja": "caja",
+    "apertura935": "apertura935",
+    "rsi_soporte": "rsi_soporte",
+    "ema_pullback": "ema_pullback",
+    "ema_pivotes": "ema_pivotes",
+    "auto": "auto",
+}
 
 
 def in_doubt(signal: Signal) -> bool:

@@ -537,6 +537,7 @@ export interface AgentsResponse {
   telegram: TelegramView;
   zones_agent: ZonesAgent;
   ict_agent: IctAgent;
+  strategy_agents: StrategyAgent[];
   auto_agent: AutoAgent;
   patterns_agent: PatternsAgent;
 }
@@ -586,6 +587,33 @@ export interface IctAgent {
   session: number[];
   target_r: number;
   break_even_r: number;
+}
+/**
+ * Agente de una estrategia de YouTube. `symbols`: los de la cuenta que opera; `close_hour`: hora de Nueva York a la
+ * que cierra lo que siga abierto, si la tiene.
+ *
+ * This interface was referenced by `Contract`'s JSON-Schema
+ * via the `definition` "StrategyAgent".
+ */
+export interface StrategyAgent {
+  agent:
+    | "patterns"
+    | "telegram"
+    | "zones"
+    | "ict"
+    | "caja"
+    | "apertura935"
+    | "rsi_soporte"
+    | "ema_pullback"
+    | "ema_pivotes"
+    | "auto";
+  name: string;
+  video: string;
+  enabled: boolean;
+  gate: ("rentable" | "no_perdedora") | null;
+  symbols: string[];
+  timeframe: string;
+  close_hour: number | null;
 }
 /**
  * This interface was referenced by `Contract`'s JSON-Schema
@@ -650,9 +678,33 @@ export interface HistoryItem {
   close_time: number | null;
   exit: number | null;
   profit: number;
-  opened_by: ("app" | "telegram" | "zones" | "ict" | "auto") | ("desktop" | "mobile" | "web" | "program");
+  opened_by:
+    | (
+        | "app"
+        | "telegram"
+        | "zones"
+        | "ict"
+        | "caja"
+        | "apertura935"
+        | "rsi_soporte"
+        | "ema_pullback"
+        | "ema_pivotes"
+        | "auto"
+      )
+    | ("desktop" | "mobile" | "web" | "program");
   closed_by:
-    | ("app" | "telegram" | "zones" | "ict" | "auto")
+    | (
+        | "app"
+        | "telegram"
+        | "zones"
+        | "ict"
+        | "caja"
+        | "apertura935"
+        | "rsi_soporte"
+        | "ema_pullback"
+        | "ema_pivotes"
+        | "auto"
+      )
     | ("desktop" | "mobile" | "web" | "program")
     | ("tp" | "sl" | "stopout")
     | null;
@@ -870,6 +922,7 @@ export interface UpdateMessage {
   backtest?: BacktestView | null;
   zones_agent?: ZonesAgent | null;
   ict_agent?: IctAgent | null;
+  strategy_agents?: StrategyAgent[] | null;
   zones?: ZonesView | null;
   watch?: WatchView | null;
   levels?: LevelsView | null;
@@ -982,7 +1035,18 @@ export interface WatchView {
  */
 export interface WatchItem {
   agent: string;
-  setup: "pullback" | "rsi" | "breakout" | "ob" | "fvg" | "ict";
+  setup:
+    | "pullback"
+    | "rsi"
+    | "breakout"
+    | "ob"
+    | "fvg"
+    | "ict"
+    | "caja"
+    | "apertura935"
+    | "rsi_soporte"
+    | "ema_pullback"
+    | "ema_pivotes";
   name: string;
   tf: string;
   side: "long" | "short";
