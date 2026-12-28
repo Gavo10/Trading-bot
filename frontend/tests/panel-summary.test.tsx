@@ -73,13 +73,26 @@ describe("abrir una operación a mano", () => {
     expect(draftProblem({ side: "long", lot: "0.01", sl: "2290", tp: "2300" }, 2279)).toMatch(/SL va por debajo/);
     expect(draftProblem({ side: "short", lot: "0.01", sl: "2290", tp: "2300" }, 2279)).toMatch(/TP va por debajo/);
     expect(draftProblem({ side: "short", lot: "0.01", sl: "2290", tp: "2260" }, 2279)).toBeNull();
+    expect(draftProblem({ side: "long", lot: "0.01", sl: "", tp: "" }, 2279)).toBeNull();  // los pone el servidor
+    expect(draftProblem({ side: "long", lot: "0.01", sl: "", tp: "2270" }, 2279)).toMatch(/TP va por encima/);
+  });
+
+  it("sin SL ni TP los deja al servidor", async () => {
+    const { server, user } = renderApp();
+    const card = screen.getByRole("region", { name: "Abrir operación" });
+    await user.click(within(card).getByRole("button", { name: "Abrir compra" }));
+    expect(within(card).getByText(/Compra de 0.01 XAUUSD · SL a 40 pips y TP a 1:1,5/)).toBeDefined();
+    await user.click(within(card).getByRole("button", { name: "Confirmar" }));
+    expect(server.calls).toEqual([
+      { method: "POST", url: "/api/positions/open?symbol=XAUUSD", body: { side: "long", lot: 0.01, sl: null, tp: null } },
+    ]);
   });
 
   it("pide confirmar y envía una sola orden con lo escrito", async () => {
     const { server, user } = renderApp();
     const card = screen.getByRole("region", { name: "Abrir operación" });
     const field = (name: string) => within(card).getByRole<HTMLInputElement>("spinbutton", { name });
-    expect(within(card).getByText("A mercado con 0.01 lotes")).toBeDefined();  // el lotaje guardado de «Capital»
+    expect(within(card).getByText(/0.01 lotes · vacío: SL a 40 pips y TP a 1:1,5/)).toBeDefined();  // lotaje de «Capital»
     await user.click(within(card).getByRole("button", { name: "Venta" }));
     await user.type(field("SL"), "2290");
     await user.type(field("TP"), "2260");

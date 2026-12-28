@@ -153,12 +153,13 @@ class LevelsRequest(ApiModel):
 
 
 class ManualOrderRequest(ApiModel):
-    """Operación abierta a mano en la página: compra o venta, lotaje, SL y TP en precio."""
+    """Operación abierta a mano en la página: compra o venta, lotaje, SL y TP en precio. Sin SL ni TP: a 40 pips y
+    1:1,5; con uno solo, el otro guarda esa proporción."""
 
     side: Side
     lot: float
-    sl: float
-    tp: float
+    sl: float | None = None
+    tp: float | None = None
 
 
 class ManualOrderResponse(PositionsResponse):

@@ -17,7 +17,7 @@ from collections.abc import Coroutine, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from app.domain import exits, lifecycle, lots
+from app.domain import exits, lifecycle, lots, manual
 from app.domain.broker import ClosedStatus, Fill, OpenStatus, Position, PositionStatus, SymbolSpec
 from app.domain.models import AgentName, Side, Signal, TelegramTrade
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
@@ -133,21 +133,44 @@ class OrderService:
             book.set_note(signal_id, f"No se pudo poner su TP en TP{choice}: {error}")
             log.warning("TP%s: no se pudo en %s: %s", choice, signal_id, error)
 
-    async def open_manual(self, spec: SymbolSpec, side: Side, lot: float, sl: float, tp: float) -> Fill:
-        """Abre a mercado una operación pedida a mano en la página, con su SL y su TP. Queda como abierta por la
-        aplicación y se gestiona como las de fuera del programa: sin escalera ni trailing."""
+    async def open_manual(self, spec: SymbolSpec, side: Side, lot: float, sl: float | None, tp: float | None) -> Fill:
+        """Abre a mercado una operación pedida a mano en la página. Sin SL ni TP los pone a 40 pips y 1:1,5 del precio
+        de entrada; con uno solo, el otro guarda esa proporción. Queda como abierta por la aplicación y se gestiona
+        como las de fuera del programa: sin escalera ni trailing."""
         return await self._protected(f"Abrir a mano {spec.name}", self._open_manual(spec, side, lot, sl, tp))
 
-    async def _open_manual(self, spec: SymbolSpec, side: Side, lot: float, sl: float, tp: float) -> Fill:
+    async def _open_manual(self, spec: SymbolSpec, side: Side, lot: float, sl: float | None, tp: float | None) -> Fill:
         try:
             volume = lots.normalize(lot, spec)
         except ValueError as error:
             raise NotAllowedError(str(error)) from error
+        kind = "Compra" if side == "long" else "Venta"
+        comment = f"{kind} a mano"
         async with self._lock:
-            kind = "Compra" if side == "long" else "Venta"
-            fill = await self._trading.open_at_levels(spec.name, side, volume, sl, tp, f"{kind} a mano", opener="app")
+            if sl is None and tp is None:
+                distances = manual.default_distances(spec)
+                fill = await self._trading.open_by_distance(spec.name, side, volume, *distances, comment, "app")
+            else:
+                stop, target = await self._manual_levels(spec, side, sl, tp)
+                fill = await self._trading.open_at_levels(spec.name, side, volume, stop, target, comment, opener="app")
         log.info("%s a mano de %s %s: ticket %s", kind, volume, spec.name, fill.ticket)
         return fill
+
+    async def _manual_levels(
+        self, spec: SymbolSpec, side: Side, sl: float | None, tp: float | None
+    ) -> tuple[float, float]:
+        """El SL y el TP escritos; si falta uno, el que guarda 1:1,5 con el otro desde el precio de ahora."""
+        if sl is not None and tp is not None:
+            return sl, tp
+        quote = await self._market.quote(spec.name, urgent=True)
+        if quote is None:
+            raise OrderRejectedError("MetaTrader 5 no responde: no hay precio del símbolo.")
+        price = quote.ask if side == "long" else quote.bid
+        if sl is not None:
+            return sl, round(manual.target_for(side, price, sl), spec.digits)
+        if tp is None:
+            raise NotAllowedError("Falta el SL o el TP.")
+        return round(manual.stop_for(side, price, tp), spec.digits), tp
 
     async def open_telegram(self, book: TelegramBook, trade_id: str) -> None:
         """Abre una señal de Telegram en «executing», con sus niveles, si el precio no pasó ya su TP1. Si no entra, la

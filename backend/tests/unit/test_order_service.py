@@ -501,3 +501,17 @@ def test_the_calendar_reads_a_whole_month(tmp_path: Path) -> None:
         assert len(report.account["all"]) == 28
 
     asyncio.run(scenario())
+
+
+def test_a_manual_order_without_levels_gets_40_pips_and_one_and_a_half(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        desk = ServiceDesk(tmp_path, [])
+        await desk.orders.open_manual(desk.book.spec, "long", 0.01, None, None)
+        assert desk.broker.orders[-1] == ("open", "XAUUSD+", "long", 0.01, 4.0, 6.0, "Compra a mano", "app")
+        await desk.orders.open_manual(desk.book.spec, "short", 0.01, None, 2640.0)
+        price = desk.broker.now.bid
+        (_, _, _, _, sl, tp, *_) = desk.broker.orders[-1]
+        assert tp == 2640.0
+        assert sl == round(price + (price - 2640.0) / 1.5, 2)
+
+    asyncio.run(scenario())

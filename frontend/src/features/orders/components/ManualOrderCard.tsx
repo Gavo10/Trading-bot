@@ -1,7 +1,7 @@
 import { useLive } from "@/shared/live/LiveProvider";
 import { digitsOf, isRealAccount } from "@/shared/live/state";
 import { useManualOrder } from "../hooks/useManualOrder";
-import { draftSummary } from "../lib/manualOrder";
+import { AUTO_LEVELS, draftSummary } from "../lib/manualOrder";
 import "./manual-order.css";
 
 /** Abre a mercado una operación del símbolo que se mira, con el lotaje de «Capital», su SL y su TP. Pide confirmar. */
@@ -12,8 +12,8 @@ export function ManualOrderCard() {
   const { draft, problem } = order;
   const isLong = draft.side === "long";
   const summary = `${draftSummary(draft, order.symbol ?? "")}${isReal ? " · cuenta REAL" : ""}`;
-  const typed = draft.sl !== "" && draft.tp !== "";
-  const hint = order.result?.text ?? (order.isConfirming ? summary : ((typed && problem) || `A mercado con ${draft.lot || "—"} lotes`));
+  const idle = `${draft.lot || "—"} lotes · vacío: ${AUTO_LEVELS}`;
+  const hint = order.result?.text ?? (order.isConfirming ? summary : (problem ?? idle));
   const isWarning = order.result?.kind === "error" || (order.isConfirming && isReal);
 
   return (
@@ -78,7 +78,7 @@ function PriceField({ label, value, digits, disabled, onChange }: FieldProps) {
   return (
     <label className="manual-field">
       <span>{label}</span>
-      <input type="number" inputMode="decimal" min={0} step={10 ** -digits} placeholder="Precio" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
+      <input type="number" inputMode="decimal" min={0} step={10 ** -digits} placeholder="Auto" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }

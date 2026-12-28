@@ -445,7 +445,8 @@ export interface StyleTrait {
   random: number;
 }
 /**
- * Operación abierta a mano en la página: compra o venta, lotaje, SL y TP en precio.
+ * Operación abierta a mano en la página: compra o venta, lotaje, SL y TP en precio. Sin SL ni TP: a 40 pips y
+ * 1:1,5; con uno solo, el otro guarda esa proporción.
  *
  * This interface was referenced by `Contract`'s JSON-Schema
  * via the `definition` "ManualOrderRequest".
@@ -453,8 +454,8 @@ export interface StyleTrait {
 export interface ManualOrderRequest {
   side: "long" | "short";
   lot: number;
-  sl: number;
-  tp: number;
+  sl?: number | null;
+  tp?: number | null;
 }
 /**
  * `ticket`: el de la posición nueva, que sale entre las abiertas fuera del bot.

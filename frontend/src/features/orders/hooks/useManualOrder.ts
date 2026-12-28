@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ApiError, request } from "@/shared/api/client";
 import { useConnection, useLive } from "@/shared/live/LiveProvider";
 import { applyResponse, canSendOrders } from "@/shared/live/state";
-import { type ManualDraft, draftProblem } from "../lib/manualOrder";
+import { type ManualDraft, draftProblem, levelOf } from "../lib/manualOrder";
 
 type Result = { text: string; kind: "done" | "error" } | null;
 
@@ -30,7 +30,7 @@ export function useManualOrder() {
   const send = async () => {
     setSending(true);
     try {
-      const body = { side: current.side, lot: Number(current.lot), sl: Number(current.sl), tp: Number(current.tp) };
+      const body = { side: current.side, lot: Number(current.lot), sl: levelOf(current.sl), tp: levelOf(current.tp) };
       const response = await request("POST /api/positions/open", { path: {}, query: { symbol }, body });
       store.set(applyResponse(store.get(), symbol, response));
       setDraft({ ...draft, sl: "", tp: "" });

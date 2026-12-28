@@ -9,18 +9,27 @@ export interface ManualDraft {
   tp: string;
 }
 
+/** Lo que hace el servidor con un nivel vacío. */
+export const AUTO_LEVELS = "SL a 40 pips y TP a 1:1,5";
+
+/** El precio escrito, o null si está vacío y lo pone el servidor. */
+export const levelOf = (text: string): number | null => (text.trim() === "" ? null : Number(text));
+
 /** El primer problema de lo escrito, o null si se puede enviar. `price`: el último precio conocido. */
 export function draftProblem({ side, lot, sl, tp }: ManualDraft, price: number | null): string | null {
-  const [volume, stop, target] = [Number(lot), Number(sl), Number(tp)];
-  if (!(volume > 0)) return "Escribe el lotaje.";
-  if (!(stop > 0) || !(target > 0)) return "Escribe el SL y el TP en precio.";
+  const [stop, target] = [levelOf(sl), levelOf(tp)];
+  if (!(Number(lot) > 0)) return "Guarda un lotaje en «Capital».";
+  if ((stop !== null && !(stop > 0)) || (target !== null && !(target > 0))) return "El SL y el TP van en precio.";
   if (price === null) return null;  // sin precio lo comprueba el servidor
   const isLong = side === "long";
-  if (isLong ? stop >= price : stop <= price) return `En una ${isLong ? "compra" : "venta"} el SL va ${isLong ? "por debajo" : "por encima"} del precio.`;
-  if (isLong ? target <= price : target >= price) return `En una ${isLong ? "compra" : "venta"} el TP va ${isLong ? "por encima" : "por debajo"} del precio.`;
+  const kind = isLong ? "compra" : "venta";
+  if (stop !== null && (isLong ? stop >= price : stop <= price)) return `En una ${kind} el SL va ${isLong ? "por debajo" : "por encima"} del precio.`;
+  if (target !== null && (isLong ? target <= price : target >= price)) return `En una ${kind} el TP va ${isLong ? "por encima" : "por debajo"} del precio.`;
   return null;
 }
 
-/** «Compra de 0.02 XAUUSD · SL 2640 · TP 2680» */
-export const draftSummary = ({ side, lot, sl, tp }: ManualDraft, symbol: string): string =>
-  `${side === "long" ? "Compra" : "Venta"} de ${lot} ${symbol} · SL ${sl} · TP ${tp}`;
+/** «Compra de 0.02 XAUUSD · SL 2640 · TP 2680», o con «auto» en el que se deja vacío. */
+export function draftSummary({ side, lot, sl, tp }: ManualDraft, symbol: string): string {
+  const levels = sl === "" && tp === "" ? AUTO_LEVELS : `SL ${sl || "auto"} · TP ${tp || "auto"}`;
+  return `${side === "long" ? "Compra" : "Venta"} de ${lot} ${symbol} · ${levels}`;
+}
