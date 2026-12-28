@@ -46,8 +46,9 @@ describe("resultado por día", () => {
     server.month = month(december);
     FakeSocket.last.receive(update({ daily: { ...month([]), all: week(["2026-12-27", "2026-12-28"]) } as never }));
     await waitFor(() => expect(button("Actualizar resultados").disabled).toBe(false));
+    const asked = server.months.length;
     await user.click(button("Actualizar resultados"));
-    await waitFor(() => expect(server.months).toHaveLength(2));
+    await waitFor(() => expect(server.months).toHaveLength(asked + 1));
     const calendar = await screen.findByRole("grid", { name: "Resultado de cada día del mes" });
     const gain = within(calendar).getByTitle(/3 de diciembre: \+120[.,]50 USD · 3 operaciones/);
     expect(gain.className).toContain("gain");
@@ -61,7 +62,9 @@ describe("resultado por día", () => {
     expect(button("Mes siguiente").disabled).toBe(false);
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Qué trades incluir" }), "telegram");
-    expect(server.months).toHaveLength(3);  // cambiar de filtro no vuelve a pedir el mes
+    const previous = server.months.length;
+    await user.selectOptions(screen.getByRole("combobox", { name: "Qué trades incluir" }), "all");
+    expect(server.months).toHaveLength(previous);  // cambiar de filtro no vuelve a pedir el mes
     await user.click(button("Líneas"));
     expect(document.querySelector(".daily-line")).not.toBeNull();  // jsdom no mide: el dibujo no se ve aquí
     expect(screen.queryByRole("grid")).toBeNull();
@@ -104,5 +107,18 @@ describe("abrir una operación a mano", () => {
     await server.reply({ body: { ticket: 77, positions: [] } });
     expect(field("SL").value).toBe("");
     expect(card.querySelector("p")).toBeNull();
+  });
+});
+
+describe("resultados al cerrar una operación", () => {
+  it("vuelve a leer el mes en curso cuando cambia el resultado del día", async () => {
+    const { server } = renderApp();
+    const daily = (profit: number) => ({ ...month([]), all: { currency: "USD", days: [day("2026-12-28", profit)] } });
+    FakeSocket.last.receive(update({ daily: daily(0) as never }));
+    await waitFor(() => expect(server.months.length).toBeGreaterThan(0));
+    const before = server.months.length;
+    FakeSocket.last.receive(update({ daily: daily(0) as never }));  // sin cambios: no vuelve a pedirlo
+    FakeSocket.last.receive(update({ daily: daily(12.5) as never }));  // se cerró una operación
+    await waitFor(() => expect(server.months).toHaveLength(before + 1));
   });
 });
