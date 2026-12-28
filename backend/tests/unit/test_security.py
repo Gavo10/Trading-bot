@@ -67,7 +67,7 @@ def test_every_route_is_checked() -> None:
     requests = every_request()
     paths = create_app(SETTINGS).openapi()["paths"]
     described = {(method.upper(), path) for path, methods in paths.items() for method in methods}
-    assert len(described) == 19
+    assert len(described) == 21
     assert len(requests) == len(described) + 3  # /openapi.json (GET y HEAD) y la página
 
 

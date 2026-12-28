@@ -63,8 +63,9 @@ class Mt5Orders(Mt5Account):
         tp: float,
         comment: str,
         skip_if_reached: float | None = None,
+        opener: BotOpener = "telegram",
     ) -> Fill:
-        return self._open(symbol, side, lot, fixed_levels(side, sl, tp, skip_if_reached), comment, "telegram")
+        return self._open(symbol, side, lot, fixed_levels(side, sl, tp, skip_if_reached), comment, opener)
 
     def _open(self, symbol: str, side: Side, lot: float, levels: Levels, comment: str, opener: BotOpener) -> Fill:
         terminal, account = self._mt5.terminal_info(), self._mt5.account_info()

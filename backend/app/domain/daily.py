@@ -36,7 +36,12 @@ def is_operated(signal: Signal) -> bool:
 
 def operated_days(signals: Iterable[Signal], today: date) -> list[tuple[date, DayTotals]]:
     """Los últimos CHART_DAYS días, por hora del servidor, también los que no tienen operaciones."""
-    days = {today - timedelta(days=offset): DayTotals() for offset in range(CHART_DAYS - 1, -1, -1)}
+    return operated_between(signals, today - timedelta(days=CHART_DAYS - 1), today)
+
+
+def operated_between(signals: Iterable[Signal], first: date, last: date) -> list[tuple[date, DayTotals]]:
+    """De `first` a `last`, ambos incluidos, por hora del servidor, también los días sin operaciones."""
+    days = {first + timedelta(days=offset): DayTotals() for offset in range((last - first).days + 1)}
     for signal in signals:
         if signal.outcome is None or signal.outcome_time is None or signal.pnl is None or not is_operated(signal):
             continue

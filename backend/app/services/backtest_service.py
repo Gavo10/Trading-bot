@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 
-from app.domain import backtest, levels, patterns, telegram_lifecycle, telegram_profile
+from app.domain import backtest, ict, levels, patterns, telegram_lifecycle, telegram_profile
 from app.domain.models import TIMEFRAME_SECONDS, Bar, ChannelSignal, TelegramTrade
 from app.domain.results import Profile, ReceivedSignal, StrategyResult, Study
 from app.repositories.broker.errors import BrokerConnectionError
@@ -134,13 +134,17 @@ class BacktestService:
     async def _refresh(self, book: SignalService) -> bool:
         """False si el terminal aún no tiene el historial."""
         is_main, lot, spec = book.symbol == self._main, book.lot, book.spec
+        uses_m1 = is_main or ict.applies(spec.name)
         m5 = await self._closed_bars(spec.name, "M5", MAX_BARS)
-        m1 = await self._closed_bars(spec.name, "M1", MAX_BARS) if is_main else []
-        if len(m5) < MIN_BARS or (is_main and len(m1) < MIN_BARS):
+        m1 = await self._closed_bars(spec.name, "M1", MAX_BARS) if uses_m1 else []
+        if len(m5) < MIN_BARS or (uses_m1 and len(m1) < MIN_BARS):
             return False
         results = await asyncio.to_thread(
             backtest.run_symbol, m5, spec.point, spec.contract_size, lot, spec.volume_min, spec.volume_step
         )
+        if ict.applies(spec.name):
+            offset = await self._server_clock.offset_of(spec.name)
+            results.append(await asyncio.to_thread(backtest.run_ict, m1, spec.point, spec.contract_size, lot, offset))
         self._results[book.symbol] = {(r["setup"], r["tf"]): r for r in results}
         good = [f"{r['name']} {r['tf']}" for r in results if r["verdict"] == "rentable"]
         log.info("Backtest con Monte Carlo de %s: rentables %s", book.symbol, ", ".join(good) or "ninguna")

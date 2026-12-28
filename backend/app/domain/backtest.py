@@ -29,7 +29,7 @@ from typing import Literal, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 
-from app.domain import exits, patterns, zones
+from app.domain import exits, ict, patterns, zones
 from app.domain.broker_time import utc_offsets
 from app.domain.models import (
     DAY_SECONDS,
@@ -371,6 +371,75 @@ def run_symbol(
         bars = m15 if tf == "M15" else aggregate(m5, step)
         runs[tf] = _run_timeframe(_Market(bars[:-1], step, point, fine, fine_step, account), tf, zone_list, rng)
     return [_strategy_result(kind, tf, run, rng) for tf, run in runs.items() for kind in _strategies(tf)]
+
+
+def run_ict(m1: Sequence[Bar], point: float, contract: float, lot: float, offset: int | None = None) -> StrategyResult:
+    """Backtest y Monte Carlo de ICT del oro con las velas cerradas de M1, como en vivo: TP a 2R y break even en 1R, sin
+    parciales ni trailing. El azar entra en la misma sesión, en la misma dirección y con el mismo riesgo."""
+    rng = np.random.default_rng(SEED)
+    prices, value = PriceSeries.from_bars(m1, point), contract * lot
+    trades: list[Trade] = []
+    found = ict.entries(m1, point, offset)
+    for i, setups in sorted(found.items()):
+        setup = setups[0]
+        result = exits.simulate(
+            prices, i + 1, exits.Ladder(setup.side, setup.entry, setup.sl, setup.tps), ict.SHARES, MAX_BARS["M1"]
+        )
+        if result is not None:
+            trades.append(
+                Trade(
+                    pnl=result.profit * value,
+                    side=setup.side,
+                    hour=hour_of(m1[i].time),
+                    tp1=result.stage >= 1,
+                    opened=m1[i].time + 60,
+                    closed=m1[result.last_bar].time + 60,
+                )
+            )
+    pnl = np.array([t.pnl for t in trades], dtype=float)
+    risks = [abs(setups[0].entry - setups[0].sl) for setups in found.values()]
+    random_totals = _ict_random(prices, m1, offset, trades, float(np.median(risks)) if risks else 0.0, value, rng)
+    return {
+        **montecarlo(pnl, random_totals, rng),
+        "setup": ict.SETUP,
+        "tf": ict.TIMEFRAME,
+        "name": ict.NAME,
+        "days": round((m1[-1].time - m1[0].time) / DAY_SECONDS) if m1 else 0,
+        "tp1": round(float(np.mean([t.tp1 for t in trades])), 3) if trades else None,
+    }
+
+
+def _ict_random(
+    prices: PriceSeries,
+    m1: Sequence[Bar],
+    offset: int | None,
+    trades: Sequence[Trade],
+    risk: float,
+    value: float,
+    rng: np.random.Generator,
+) -> FloatArray | None:
+    """Total de RANDOM_RUNS estrategias que entran a mercado en momentos al azar de la sesión, con las mismas
+    direcciones que `trades` y el riesgo mediano."""
+    if not trades or risk <= 0:
+        return None
+    hours = ict.SESSION_HOURS
+    session = [i for i, t in enumerate(ict.new_york(prices.time, offset)) if hours[0] <= t // 3600 % 24 < hours[1]]
+    pool: dict[Side, list[float]] = {side: [] for side in SIDES}
+    for k in rng.choice(len(session), size=min(POOL, len(session)), replace=False):
+        i = session[int(k)]
+        for side in SIDES:
+            sign = direction(side)
+            entry = prices.close[i] + (prices.spread[i] if side == "long" else 0.0)
+            ladder = exits.Ladder(side, entry, entry - sign * risk, (entry + sign * risk, entry + sign * 2 * risk))
+            result = exits.simulate(prices, i + 1, ladder, ict.SHARES, MAX_BARS["M1"])
+            if result is not None:
+                pool[side].append(result.profit * value)
+    totals = np.zeros(RANDOM_RUNS)
+    for side, count in Counter(t.side for t in trades).items():
+        if not pool[side]:
+            return None
+        totals += np.asarray(pool[side])[rng.integers(0, len(pool[side]), size=(RANDOM_RUNS, count))].sum(axis=1)
+    return totals
 
 
 # ---------- Telegram ----------

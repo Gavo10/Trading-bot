@@ -65,6 +65,7 @@ function botLines(agent: Exclude<AgentName, "telegram">, view: BacktestView, tim
   );
   const line = ({ result, symbol }: (typeof all)[number]) =>
     resultLine(`${symbol} · ${result.name} ${result.tf}`, result);
+  if (agent === "ict") return all.filter(({ result }) => result.setup === "ict").map(line);
   if (agent !== "auto") {
     const setups = agent === "patterns" ? PATTERN_SETUPS : ZONE_SETUPS;
     return all

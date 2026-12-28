@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { AccountCard, DailyCard } from "@/features/account";
 import { AgentsCard, AutoToggle } from "@/features/agents";
 import { ChartCard } from "@/features/chart";
+import { ManualOrderCard } from "@/features/orders";
 import { OrderDeskProvider, type RevealTarget, SignalsPanel, useMoveLevel } from "@/features/signals";
 import { useLive } from "@/shared/live/LiveProvider";
 import { isShowingOldData } from "@/shared/live/state";
@@ -16,6 +17,7 @@ export function Panel({ isActive, reveal }: { isActive: boolean; reveal: RevealT
     <div className={isOld ? "old-data" : undefined} hidden={!isActive}>
       <div className="summary">
         <AccountCard />
+        <ManualOrderCard />
         <AgentsCard />
         <DailyCard />
       </div>

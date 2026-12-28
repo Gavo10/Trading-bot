@@ -2,6 +2,7 @@
 enviar órdenes."""
 
 from collections.abc import Collection
+from datetime import date
 
 from app.domain.broker import (
     Account,
@@ -79,6 +80,9 @@ class Mt5TradingClient:
     async def trade_history(self) -> list[AccountTrade] | None:
         return await self._process.read(Mt5Account.trade_history)
 
+    async def daily_between(self, symbol: str, first: date, last: date) -> DailyResults | None:
+        return await self._process.read(Mt5Account.daily_between, symbol, first, last)
+
     async def daily_results(self, symbol: str, days: int) -> DailyResults | None:
         return await self._process.read(Mt5Account.daily_results, symbol, days)
 
@@ -118,8 +122,11 @@ class Mt5TradingClient:
         tp: float,
         comment: str,
         skip_if_reached: float | None = None,
+        opener: BotOpener = "telegram",
     ) -> Fill:
-        return await self._process.order(Mt5Orders.open_at_levels, symbol, side, lot, sl, tp, comment, skip_if_reached)
+        return await self._process.order(
+            Mt5Orders.open_at_levels, symbol, side, lot, sl, tp, comment, skip_if_reached, opener
+        )
 
     async def modify_position(self, ticket: int, sl: float, tp: float) -> bool:
         return await self._process.order(Mt5Orders.modify_position, ticket, sl, tp)

@@ -8,6 +8,9 @@
 - Desde TP1, al cierre de cada vela de la temporalidad de la señal, el SL sigue al mejor cierre desde la entrada a
   TRAIL_ATR × ATR. Nunca retrocede: vale el más ajustado de los dos.
 
+ICT del oro va aparte (`whole_until_last`): su primer TP solo pone el SL en break even y el segundo lo cierra todo, sin
+parciales ni trailing, como en el video del que sale.
+
 Las señales de Telegram usan el mismo SL escalonado (`reached` y `stop_after`) con sus propios niveles y sin trailing.
 """
 
@@ -15,6 +18,7 @@ import math
 from collections.abc import Sequence
 from typing import Literal, NamedTuple
 
+from app.domain import ict
 from app.domain.models import PriceSeries, Side, direction
 from app.domain.results import ExitParameters
 
@@ -131,6 +135,18 @@ def partial(size: float, held: float, volume_min: float, volume_step: float) -> 
     """Lotes que se pueden cerrar de una parte de `size` dejando abierto al menos el mínimo. 0 si no cabe."""
     lots = int(min(size, held - volume_min) / volume_step + 1e-9) * volume_step
     return round(lots, 8) if lots >= volume_min - 1e-9 else 0.0
+
+
+def whole_until_last(setup: str) -> bool:
+    """La estrategia cierra toda la posición en el último TP, sin parciales ni trailing."""
+    return setup == ict.SETUP
+
+
+def shares_of(setup: str, volume: float, volume_min: float, volume_step: float, count: int) -> list[float]:
+    """Parte del lotaje que se cierra en cada uno de los `count` TP de una señal de `setup`."""
+    if whole_until_last(setup) or volume <= 0:
+        return [0.0] * (count - 1) + [1.0]
+    return [p / volume for p in parts(volume, volume_min, volume_step, count)]
 
 
 def fractions(volume: float, volume_min: float, volume_step: float) -> list[float]:

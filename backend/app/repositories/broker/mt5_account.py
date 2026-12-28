@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Collection, Iterable, Mapping
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from app.domain.broker import (
@@ -26,14 +26,20 @@ from app.repositories.broker.mt5_market import Mt5Config, Mt5Market
 from app.repositories.broker.rules import COMMENT_LENGTH, DailyTotals, newest_first
 
 # Identifican en MetaTrader quién abrió cada orden. Son los del original: así se reconocen sus operaciones.
-MAGICS: dict[BotOpener, int] = {"app": 26112025, "telegram": 26112026, "zones": 26112027, "auto": 26112029}
+MAGICS: dict[BotOpener, int] = {
+    "app": 26112025,
+    "telegram": 26112026,
+    "zones": 26112027,
+    "auto": 26112029,
+    "ict": 26112030,
+}
 _BOT_OPENERS: dict[int, BotOpener] = {magic: opener for opener, magic in MAGICS.items()}
 
 
 class Mt5Account(Mt5Market):
     OPERATIONS = (
         *Mt5Market.OPERATIONS,
-        *("account", "positions", "position_status", "trade_history", "daily_results", "find_fill"),
+        *("account", "positions", "position_status", "trade_history", "daily_results", "daily_between", "find_fill"),
     )
 
     def __init__(self, mt5: Any, config: Mt5Config) -> None:
@@ -234,19 +240,27 @@ class Mt5Account(Mt5Market):
         return _BOT_OPENERS.get(item.magic) or self._manual.get(item.reason, "program")
 
     def daily_results(self, symbol: str, days: int) -> DailyResults | None:
-        now = datetime.now(UTC)
-        deals = self._mt5.history_deals_get(*_until_now(now - timedelta(days=days + 2)))
+        totals = self._daily_totals(symbol, datetime.now(UTC) - timedelta(days=days + 2))
+        return None if totals is None else totals.last_days(days)
+
+    def daily_between(self, symbol: str, first: date, last: date) -> DailyResults | None:
+        start = datetime.combine(first, time(), UTC) - timedelta(days=1)  # el servidor va por delante de UTC
+        totals = self._daily_totals(symbol, start)
+        return None if totals is None else totals.between(first, last)
+
+    def _daily_totals(self, symbol: str, start: datetime) -> DailyTotals | None:
+        deals = self._mt5.history_deals_get(*_until_now(start))
         if deals is None:
             return None
         groups = self._by_position(deals)
-        totals = DailyTotals(now.date())
+        totals = DailyTotals(datetime.now(UTC).date())
         for deal in deals:
             if deal.type in self._trade_types:
                 opener = self._opener(deal.position_id, groups) if deal.position_id else None
                 totals.add(deal.time, opener, _result(deal), closes=deal.entry in self._closing_entries)
         if quote := self.quote(symbol):
             totals.see(quote.time)
-        return totals.last_days(days)
+        return totals
 
     def _opener(self, position: int, groups: Mapping[int, list[Any]]) -> TradeActor | None:
         """Si la posición se abrió antes de lo leído, busca su historial una sola vez."""

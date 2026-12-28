@@ -29,7 +29,9 @@ class TradeBook(Protocol):
 
     def update_position(self, trade_id: str, status: PositionStatus, /) -> bool: ...
 
-    def set_close_at(self, trade_id: str, tp: int | None, /, *, final_tp: float | None = None) -> None:
-        """`final_tp`: el TP al que se vuelve al quitarlo."""
+    def set_close_at(
+        self, trade_id: str, tp: int | None, /, *, final_tp: float | None = None, auto: bool = False
+    ) -> None:
+        """`final_tp`: el TP al que se vuelve al quitarlo; `auto`: lo puso el botón del símbolo."""
 
     def mark_closing(self, trade_id: str, /) -> None: ...

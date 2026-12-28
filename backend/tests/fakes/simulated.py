@@ -13,7 +13,7 @@ import asyncio
 import logging
 from collections.abc import Collection
 from dataclasses import dataclass, replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -184,6 +184,14 @@ class SimulatedTrading:
         return newest_first(_account_trade(p, quotes.get(p.symbol)) for p in self._positions.values())
 
     async def daily_results(self, symbol: str, days: int) -> DailyResults | None:
+        totals = await self._daily_totals(symbol)
+        return None if totals is None else totals.last_days(days)
+
+    async def daily_between(self, symbol: str, first: date, last: date) -> DailyResults | None:
+        totals = await self._daily_totals(symbol)
+        return None if totals is None else totals.between(first, last)
+
+    async def _daily_totals(self, symbol: str) -> DailyTotals | None:
         async with self._lock:
             reviewed = await self._review(self._open())
         quote = await self._market.quote(symbol)
@@ -194,7 +202,7 @@ class SimulatedTrading:
         for position in self._positions.values():
             for done in position.exits:
                 totals.add(done.time, position.opener, done.profit, closes=True)
-        return totals.last_days(days)
+        return totals
 
     async def find_fill(
         self,
@@ -237,10 +245,9 @@ class SimulatedTrading:
         tp: float,
         comment: str,
         skip_if_reached: float | None = None,
+        opener: BotOpener = "telegram",
     ) -> Fill:
-        return await self._open_market(
-            symbol, side, lot, fixed_levels(side, sl, tp, skip_if_reached), comment, "telegram"
-        )
+        return await self._open_market(symbol, side, lot, fixed_levels(side, sl, tp, skip_if_reached), comment, opener)
 
     async def _open_market(
         self, symbol: str, side: Side, lot: float, levels: Levels, comment: str, opener: BotOpener

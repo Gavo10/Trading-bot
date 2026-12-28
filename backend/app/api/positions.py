@@ -9,6 +9,8 @@ from app.api.schemas.trades import (
     CloseTradesRequest,
     CloseTradesResponse,
     LevelsRequest,
+    ManualOrderRequest,
+    ManualOrderResponse,
     PositionItem,
     PositionsResponse,
 )
@@ -23,6 +25,13 @@ router = APIRouter(tags=["posiciones"], responses=ORDER_ERRORS)
 async def _external(services: Services, book: SignalService) -> list[PositionItem]:
     await services.monitor.refresh_external(book, force=True)
     return position_items(services.monitor.external.get(book.symbol, ()))
+
+
+@router.post("/positions/open")
+async def open_position(body: ManualOrderRequest, book: BookDep, services: ServicesDep) -> ManualOrderResponse:
+    """Abre a mercado una operación del símbolo pedida a mano, con su SL y su TP."""
+    fill = await services.orders.open_manual(book.spec, body.side, body.lot, body.sl, body.tp)
+    return ManualOrderResponse(ticket=fill.ticket, positions=await _external(services, book))
 
 
 @router.post("/positions/{ticket}/close")

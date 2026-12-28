@@ -1,5 +1,6 @@
 """Seguridad y errores de las órdenes que la comparación con el original no cubre."""
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 
@@ -9,6 +10,7 @@ from pydantic import SecretStr
 from app import repositories
 from app.domain.broker import Fill, OpenStatus
 from app.domain.models import Side
+from app.repositories.broker import mt5_client
 from app.repositories.broker.errors import BrokerConnectionError, OrderOutcomeUnknownError, OrderRejectedError
 from app.repositories.broker.mt5_account import MAGICS
 from app.repositories.broker.mt5_market import Mt5Config
@@ -213,3 +215,11 @@ def test_find_fill_without_connection_does_not_say_there_is_none() -> None:
 
     with pytest.raises(BrokerConnectionError):
         broker.find_fill("XAUUSD", "long", "app", "bot", SERVER_NOW)
+
+
+def test_every_call_of_the_client_is_allowed_in_the_metatrader_process() -> None:
+    """Una lectura nueva que se olvida en OPERATIONS falla en el otro proceso con un 500."""
+    source = Path(mt5_client.__file__).read_text(encoding="utf-8")
+    called = set(re.findall(r"Mt5(?:Market|Account|Orders)\.(\w+)", source))
+    assert called
+    assert called <= set(Mt5Orders.OPERATIONS)

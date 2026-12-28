@@ -53,6 +53,7 @@ SETUP_NAMES: dict[str, str] = {
     "breakout": "Ruptura de rango",
     "ob": "Order Block",
     "fvg": "FVG",
+    "ict": "ICT del oro",
 }
 
 PatternKey = tuple[SetupKind, Side]

@@ -19,7 +19,7 @@ def _visible(book: SignalService) -> SignalsResponse:
 
 @router.put("/close-at-all")
 async def close_all_at(body: CloseAtRequest, book: BookDep, services: ServicesDep) -> CloseAtAllResponse:
-    """Botón TP1, TP2 o TP3 del símbolo: vale para las operaciones abiertas y para las que se abran. No afecta a las de
+    """Botón TP1, TP2 o TP3 del símbolo: vale para las operaciones abiertas y para las que se abran, también las de
     Telegram."""
     failures = await services.agents.set_close_at_all(book.symbol, body.tp)
     return CloseAtAllResponse(

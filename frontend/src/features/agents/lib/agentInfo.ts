@@ -3,7 +3,16 @@ import { andList, percent } from "@/shared/lib/format";
 import type { LiveState } from "@/shared/live/state";
 import { AGENT_NAMES, type AgentName, SIDE_ARROW, channelShort } from "@/shared/trading/names";
 import { PATTERN_TIMEFRAMES, ZONE_ENTRY_TIMEFRAMES } from "@/shared/trading/timeframes";
-import { type AgentStatus, autoRuleText, autoStatus, patternsStatus, telegramStatus, zonesStatus } from "./agentStatus";
+import {
+  type AgentStatus,
+  autoRuleText,
+  autoStatus,
+  ictStatus,
+  patternsStatus,
+  sessionText,
+  telegramStatus,
+  zonesStatus,
+} from "./agentStatus";
 import { backtestLines } from "./backtestInfo";
 
 export interface InfoSection {
@@ -28,6 +37,8 @@ export function statusOf(agent: AgentName, state: LiveState): AgentStatus {
       return telegramStatus(state.telegram);
     case "zones":
       return zonesStatus(state.zonesAgent);
+    case "ict":
+      return ictStatus(state.ictAgent);
     case "auto":
       return autoStatus(state.autoAgent, botSymbols(state));
   }
@@ -190,6 +201,39 @@ const descriptions: Readonly<Record<AgentName, (state: LiveState) => Description
     };
   },
 
+  ict: (state) => {
+    const agent = state.ictAgent;
+    const session = sessionText(agent?.session ?? [20, 22]);
+    const gold = andList(agent?.symbols.length ? agent.symbols : ["XAUUSD"]);
+    return {
+      what: [
+        `La estrategia ICT del video de Alex Ruiz («La Mejor Estrategia De Trading Con ICT En El Oro»), solo en ${gold} ` +
+          `y una operación al día, ${session} hora de Nueva York. La lección «ICT» de Aprendizaje la explica paso a paso.`,
+        "1. Antes de las 20:00 marca el último máximo y el último mínimo de M15 (con 2 velas más bajas, o más altas, a " +
+          "cada lado).",
+        "2. Cuando una vela de M1 rompe uno de los dos, ICT lo lee como una manipulación para tomar liquidez y busca la " +
+          "dirección contraria: romper el máximo da una venta y romper el mínimo, una compra.",
+        "3. Espera el cambio de estructura en M1: un cierre más allá del último máximo (o mínimo) anterior al extremo de " +
+          "la ruptura. Su order block es la última vela contraria antes de ese extremo.",
+        "Solo la primera ruptura y el primer cambio de estructura de cada sesión: si no da la entrada, ese día no opera.",
+      ],
+      how: [
+        "Entra cuando el precio vuelve a la apertura del order block, antes de las 22:00, a mercado al cierre de esa vela " +
+          "de M1 (el bot no deja órdenes pendientes). Si antes el precio pierde el extremo de la ruptura, no entra.",
+        "La señal sale en «Posibles trades» y, con la casilla marcada, la abre él solo con el lotaje del oro, salvo que " +
+          "el backtest con Monte Carlo la dé por perdedora («no rentable»).",
+        ONE_AT_A_TIME,
+      ],
+      exit: [
+        "SL en el extremo de la ruptura: el riesgo, 1R. TP a " +
+          `${number(agent?.target_r ?? 2)}R y el SL a la entrada (break even) al llegar a ` +
+          `${number(agent?.break_even_r ?? 1)}R, sin parciales ni trailing, como en el video. Por eso su tarjeta tiene ` +
+          "dos TP: TP1 solo mueve el SL y TP2 lo cierra todo.",
+        ...chosenTargets(state),
+      ],
+    };
+  },
+
   auto: (state) => {
     const rules = autoRuleText(state.autoAgent ?? { gate: "no_perdedora", min_probability: null, min_samples: 0 });
     return {
@@ -242,6 +286,7 @@ export function realAccountWarning(agent: AgentName, state: LiveState): string |
     patterns: null,
     telegram: "abrirá operaciones REALES con las señales de los canales",
     zones: `abrirá operaciones REALES él solo con sus señales en ${botSymbols(state)}`,
+    ict: "abrirá operaciones REALES él solo con sus señales en el oro",
     auto:
       `abrirá operaciones REALES solas con cada señal nueva de ${botSymbols(state)} que el backtest con Monte Carlo no ` +
       "dé por perdedora",

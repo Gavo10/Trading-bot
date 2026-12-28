@@ -33,7 +33,7 @@ EXPIRY_BARS = 3  # velas cerradas durante las que se puede entrar
 AUTO_REMOVE_SECONDS = 60  # las que nadie abre se quitan solas
 DOUBT_SECONDS = 300  # lo que se espera a que aparezca en MetaTrader una orden sin respuesta
 
-_OPENERS: dict[AgentName | None, BotOpener] = {"zones": "zones", "auto": "auto"}
+_OPENERS: dict[AgentName | None, BotOpener] = {"zones": "zones", "ict": "ict", "auto": "auto"}
 
 
 def in_doubt(signal: Signal) -> bool:
@@ -120,9 +120,9 @@ def _value_ladder(signal: Signal, closed: Sequence[Bar], spec: SymbolSpec, lot: 
         PriceSeries.from_bars(later, spec.point),
         0,
         exits.Ladder(signal.side, signal.entry, signal.sl, signal.tps),
-        exits.fractions(lot, spec.volume_min, spec.volume_step),
+        exits.shares_of(signal.setup, lot, spec.volume_min, spec.volume_step, len(signal.tps)),
         patterns.HORIZON,
-        exits.trail_distance(signal.entry, signal.tps[0]),
+        None if exits.whole_until_last(signal.setup) else exits.trail_distance(signal.entry, signal.tps[0]),
     )
     if result is None:
         return False
@@ -206,7 +206,13 @@ def execute(signal: Signal, fill: Fill, agent: AgentName | None, spec: SymbolSpe
         shift = fill.tp - signal.tp if fill.tp else moved
         signal.tps = tuple(round(tp + shift, digits) for tp in signal.tps)
         signal.tp1 = signal.tps[0]
-        signal.parts = tuple(exits.parts(fill.volume, spec.volume_min, spec.volume_step, len(signal.tps)))
+        count = len(signal.tps)
+        whole = exits.whole_until_last(signal.setup)
+        signal.parts = (
+            (*[0.0] * (count - 1), fill.volume)
+            if whole
+            else tuple(exits.parts(fill.volume, spec.volume_min, spec.volume_step, count))
+        )
         signal.stage = 0
     signal.status, signal.ticket, signal.agent = "accepted", fill.ticket, agent
     signal.opening = signal.note = None

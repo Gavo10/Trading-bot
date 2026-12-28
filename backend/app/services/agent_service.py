@@ -2,6 +2,7 @@
 
 - patterns (Pullback, RSI y Ruptura): no abre nada, decide si salen sus señales;
 - zones (Order Blocks y FVG): abre las suyas;
+- ict (ICT del oro): abre las suyas;
 - auto (Ejecutar solas): abre las de cualquier estrategia;
 - telegram: solo su casilla; sus órdenes no pasan por aquí.
 """
@@ -11,7 +12,7 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 
-from app.domain import backtest, patterns, zones
+from app.domain import backtest, ict, patterns, zones
 from app.domain.models import AgentName, AgentSettings, Signal
 from app.domain.results import MonteCarlo
 from app.repositories.settings import AgentRepository
@@ -24,7 +25,8 @@ log = logging.getLogger(__name__)
 BacktestResults = Callable[[str], Mapping[tuple[str, str], MonteCarlo] | None]
 """Resultado de cada (estrategia, temporalidad) de un símbolo, o None si aún no se ha calculado."""
 
-_OPENERS: dict[AgentName, tuple[str, ...] | None] = {"zones": zones.SETUPS, "auto": None}  # qué abre; None: todo
+# Qué abre cada uno; None: todo.
+_OPENERS: dict[AgentName, tuple[str, ...] | None] = {"zones": zones.SETUPS, "ict": (ict.SETUP,), "auto": None}
 
 
 @dataclass(frozen=True, slots=True)

@@ -18,7 +18,16 @@ def expected() -> Any:
 
 
 def run(folder: Path, name: str) -> Any:
-    return reference.normalize(asyncio.run(play(ServicePage(folder), name)))
+    return without_ict(reference.normalize(asyncio.run(play(ServicePage(folder), name))))
+
+
+def without_ict(value: Any) -> Any:
+    """El backtest de ICT del oro no existe en el original."""
+    if isinstance(value, dict):
+        return {key: without_ict(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [without_ict(item) for item in value if not (isinstance(item, dict) and item.get("setup") == "ict")]
+    return value
 
 
 @pytest.mark.parametrize("name", CASES)

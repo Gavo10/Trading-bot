@@ -1,4 +1,4 @@
-import type { AutoAgent, PatternsAgent, Profile, TelegramView, ZonesAgent } from "@/shared/api/contract";
+import type { AutoAgent, IctAgent, PatternsAgent, Profile, TelegramView, ZonesAgent } from "@/shared/api/contract";
 import { andList, percent, plural } from "@/shared/lib/format";
 
 /** El estado de un agente: `kind` da el color del punto, `text` es corto y `details`, el resto. */
@@ -46,6 +46,26 @@ export function zonesStatus(agent: ZonesAgent | null): AgentStatus {
       agent.enabled
         ? "Las abre él solo en MetaTrader."
         : "Márcalo para que las abra él solo; si no, acéptalas tú.",
+    ],
+  };
+}
+
+/** «De 20:00 a 22:00». */
+export const sessionText = ([start, end]: readonly number[]): string =>
+  `de ${String(start).padStart(2, "0")}:00 a ${String(end).padStart(2, "0")}:00`;
+
+export function ictStatus(agent: IctAgent | null): AgentStatus {
+  if (!agent) return { kind: "starting", text: "Conectando…", details: [] };
+  if (!agent.symbols.length) {
+    return { kind: "paused", text: "Sin oro en la cuenta", details: ["Solo opera el oro, y no está entre los símbolos."] };
+  }
+  return {
+    kind: agent.enabled ? "connected" : "paused",
+    text: `${agent.enabled ? "Activo" : "Desactivado"} · ${andList(agent.symbols)} ${agent.timeframe}`,
+    details: [
+      `Busca una entrada al día en ${andList(agent.symbols)}, ${sessionText(agent.session)} hora de Nueva York, en ` +
+        `${agent.timeframe}. Sus señales salen en «Posibles trades».`,
+      agent.enabled ? "Las abre él solo en MetaTrader." : "Márcalo para que las abra él solo; si no, acéptalas tú.",
     ],
   };
 }

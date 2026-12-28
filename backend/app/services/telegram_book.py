@@ -49,6 +49,11 @@ class TelegramBook:
     def lot(self) -> float:
         return self._main.lot
 
+    @property
+    def close_at(self) -> int | None:
+        """El botón TP1, TP2 o TP3 del símbolo, que también vale para las de Telegram."""
+        return self._main.close_at
+
     def _recover_cut_openings(self) -> None:
         """Una señal que sigue en «executing» sin más datos se cortó al enviarla: es una orden en duda. Se busca desde
         la hora del mensaje, que en UTC nunca va por delante de la de un servidor al este de Londres."""
@@ -234,10 +239,12 @@ class TelegramBook:
         log.info("Telegram %s: TP%s tocado, SL en %s", trade_id, stage, trade.cur_sl)
         self._save()
 
-    def set_close_at(self, trade_id: str, tp: int | None, *, final_tp: float | None = None) -> None:
-        """TP en el que se cierra entera; None: el último, o `final_tp` si lo había movido el usuario."""
+    def set_close_at(self, trade_id: str, tp: int | None, *, final_tp: float | None = None, auto: bool = False) -> None:
+        """TP en el que se cierra entera; None: el último, o `final_tp` si lo había movido el usuario. `auto`: lo puso
+        el botón del símbolo."""
         trade = self._find(trade_id)
-        trade.close_at, trade.final_tp = tp, final_tp if tp is not None else None
+        trade.close_at, trade.close_at_auto = tp, auto and tp is not None
+        trade.final_tp = final_tp if tp is not None else None
         self._save()
 
     def set_note(self, trade_id: str, note: str) -> None:
