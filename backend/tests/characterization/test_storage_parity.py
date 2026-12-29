@@ -19,6 +19,7 @@ from app.repositories.signals import SIGNAL_CODEC, SignalRepository
 from app.repositories.telegram_trades import TRADE_CODEC, TelegramTradeRepository
 from legacy_formats import OBSOLETE_SIGNAL_FIELDS, upgrade_signal
 from tests.characterization import storage_cases as cases
+from tests.characterization.cases import NEW_SETUPS
 
 REFERENCES = cases.REFERENCES_DIR
 NEW_FIELDS = {
@@ -106,11 +107,12 @@ def test_settings_files_are_the_same(tmp_path: Path) -> None:
     agents = AgentRepository(REFERENCES / "agentes.json").load(cases.SYMBOLS)
     AgentRepository(tmp_path / "agentes.json").save(agents)
 
-    enabled = cases.AGENTS | {"ict": False}  # el agente de ICT no existe en el original: apagado
+    enabled = cases.AGENTS | dict.fromkeys(NEW_SETUPS, False)  # los agentes nuevos: apagados
     assert agents == AgentSettings(enabled=enabled, close_at_all=cases.CLOSE_AT_ALL)  # type: ignore[arg-type]
     assert text_of(tmp_path / "ajustes.json") == text_of(REFERENCES / "ajustes.json")
     saved = json.loads(text_of(tmp_path / "agentes.json"))
-    assert saved.pop("ict") is False
+    for name in NEW_SETUPS:
+        assert saved.pop(name) is False
     assert saved == json.loads(text_of(REFERENCES / "agentes.json"))
 
 

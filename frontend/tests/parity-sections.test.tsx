@@ -8,6 +8,7 @@ import analysis from "./references/analysis.json";
 import { optionsOf, tableRows, textOf } from "./references/describe";
 import history from "./references/history.json";
 import { ANALYSIS_CHOICES, CHART_SIZE, FIBONACCI_RESPONSES, HISTORY, HISTORY_FILTERS, NOW, TRADE_VIEWS } from "./references/inputs";
+import { YOUTUBE_AGENTS } from "@/shared/trading/names";
 
 // Las gráficas de velas se comprueban en el navegador.
 vi.mock("@/features/history/hooks/useTradeChart", () => ({ useTradeChart: () => null }));
@@ -17,9 +18,13 @@ const find = (selector: string) => document.querySelector<HTMLElement>(selector)
 const texts = (selector: string, parent: ParentNode = document) => [...parent.querySelectorAll(selector)].map(textOf);
 const select = (label: string | RegExp) => optionsOf(screen.queryByLabelText<HTMLSelectElement>(label));
 
-/** El agente de ICT del oro no existía en la página original. */
+/** Los agentes de ICT y de YouTube no existían en la página original. */
+const NEW_AGENTS = ["ict", ...YOUTUBE_AGENTS];
 const withoutNewAgents = (options: ReturnType<typeof optionsOf>) =>
-  options && { ...options, options: options.options.filter((option) => !option.startsWith("ict=")) };
+  options && {
+    ...options,
+    options: options.options.filter((option) => !NEW_AGENTS.includes(option.split("=")[0] ?? "")),
+  };
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: NOW * 1000 });

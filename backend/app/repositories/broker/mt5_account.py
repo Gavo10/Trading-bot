@@ -32,6 +32,11 @@ MAGICS: dict[BotOpener, int] = {
     "zones": 26112027,
     "auto": 26112029,
     "ict": 26112030,
+    "caja": 26112031,
+    "apertura935": 26112032,
+    "rsi_soporte": 26112033,
+    "ema_pullback": 26112034,
+    "ema_pivotes": 26112035,
 }
 _BOT_OPENERS: dict[int, BotOpener] = {magic: opener for opener, magic in MAGICS.items()}
 

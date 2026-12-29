@@ -1,11 +1,21 @@
 import type { SignalItem } from "../api/contract";
 
-export type AgentName = "patterns" | "telegram" | "zones" | "ict" | "auto";
+/** Los agentes de las estrategias de YouTube: cada uno se llama como su estrategia. */
+export type YoutubeAgent = "caja" | "apertura935" | "rsi_soporte" | "ema_pullback" | "ema_pivotes";
+export const YOUTUBE_AGENTS: readonly YoutubeAgent[] = ["caja", "apertura935", "rsi_soporte", "ema_pullback", "ema_pivotes"];
+export const isYoutubeAgent = (agent: string): agent is YoutubeAgent => (YOUTUBE_AGENTS as readonly string[]).includes(agent);
+
+export type AgentName = "patterns" | "telegram" | "zones" | "ict" | YoutubeAgent | "auto";
 export const AGENT_NAMES: Readonly<Record<AgentName, string>> = {
   patterns: "Pullback · RSI · Ruptura",
   telegram: "Telegram · FX Kings",
   zones: "Order Blocks + FVG",
   ict: "ICT del oro",
+  caja: "La Caja de las 9:30",
+  apertura935: "Scalping de las 9:35",
+  rsi_soporte: "RSI con soporte",
+  ema_pullback: "EMA 50 y pullback",
+  ema_pivotes: "EMA 50 y pivotes",
   auto: "Ejecutar solas",
 };
 export const agentLabel = (agent: string | null): string | null =>
@@ -23,6 +33,11 @@ const STRATEGY_NAMES: Readonly<Record<string, string>> = {
   rsi: "RSI",
   breakout: "Ruptura",
   ict: "ICT",
+  caja: "Caja 9:30",
+  apertura935: "Scalping 9:35",
+  rsi_soporte: "RSI + soporte",
+  ema_pullback: "EMA 50 pullback",
+  ema_pivotes: "EMA 50 + pivotes",
 };
 const CONFIRM_SHORT: Readonly<Record<string, string>> = {
   "envolvente alcista": "envolvente",

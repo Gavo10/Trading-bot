@@ -8,8 +8,9 @@
 - Desde TP1, al cierre de cada vela de la temporalidad de la señal, el SL sigue al mejor cierre desde la entrada a
   TRAIL_ATR × ATR. Nunca retrocede: vale el más ajustado de los dos.
 
-ICT del oro va aparte (`whole_until_last`): su primer TP solo pone el SL en break even y el segundo lo cierra todo, sin
-parciales ni trailing, como en el video del que sale.
+ICT del oro y las estrategias de YouTube van aparte (`whole_until_last`): sin parciales ni trailing, como en los videos
+de los que salen. El primer TP de ICT solo pone el SL en break even y el segundo lo cierra todo; las de YouTube tienen
+un solo TP.
 
 Las señales de Telegram usan el mismo SL escalonado (`reached` y `stop_after`) con sus propios niveles y sin trailing.
 """
@@ -18,7 +19,7 @@ import math
 from collections.abc import Sequence
 from typing import Literal, NamedTuple
 
-from app.domain import ict
+from app.domain import ict, youtube
 from app.domain.models import PriceSeries, Side, direction
 from app.domain.results import ExitParameters
 
@@ -139,7 +140,7 @@ def partial(size: float, held: float, volume_min: float, volume_step: float) -> 
 
 def whole_until_last(setup: str) -> bool:
     """La estrategia cierra toda la posición en el último TP, sin parciales ni trailing."""
-    return setup == ict.SETUP
+    return setup == ict.SETUP or setup in youtube.SETUPS
 
 
 def shares_of(setup: str, volume: float, volume_min: float, volume_step: float, count: int) -> list[float]:

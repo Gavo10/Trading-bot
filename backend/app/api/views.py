@@ -4,13 +4,13 @@ from collections.abc import Iterable, Mapping
 from dataclasses import fields
 from typing import Any
 
-from app.api.schemas.agents import AutoAgent, BacktestView, IctAgent, PatternsAgent, ZonesAgent
+from app.api.schemas.agents import AutoAgent, BacktestView, IctAgent, PatternsAgent, StrategyAgent, ZonesAgent
 from app.api.schemas.charts import Candle
 from app.api.schemas.daily import DailyGroup, DailyResponse, Day, OperatedDay, OperatedGroup
 from app.api.schemas.history import HistoryItem
 from app.api.schemas.trades import LotResponse, PositionItem, SignalItem, TelegramAgent, TelegramItem, TelegramView
-from app.domain import backtest, exits, ict, patterns, zones
-from app.domain.models import Bar, Signal, TelegramTrade
+from app.domain import backtest, exits, ict, patterns, youtube, zones
+from app.domain.models import AgentName, Bar, Signal, TelegramTrade
 from app.services.agent_service import AgentRules
 from app.services.backtest_service import BacktestState
 from app.services.daily_service import DailyReport
@@ -108,6 +108,25 @@ def ict_agent(symbols: Iterable[str], enabled: bool, rules: AgentRules) -> IctAg
         target_r=ict.TARGET_R,
         break_even_r=ict.BREAK_EVEN_R,
     )
+
+
+def strategy_agents(
+    symbols: Iterable[str], enabled: Mapping[AgentName, bool], rules: AgentRules
+) -> list[StrategyAgent]:
+    names = list(symbols)
+    return [
+        StrategyAgent(
+            agent=strategy.agent,
+            name=strategy.name,
+            video=strategy.video,
+            enabled=enabled[strategy.agent],
+            gate=rules.gate,
+            symbols=[symbol for symbol in names if strategy.applies(symbol)],
+            timeframe=strategy.timeframe,
+            close_hour=None if strategy.close_minute is None else strategy.close_minute // 60,
+        )
+        for strategy in youtube.STRATEGIES
+    ]
 
 
 def backtest_view(state: BacktestState, rules: AgentRules, *, require_telegram: bool) -> BacktestView:

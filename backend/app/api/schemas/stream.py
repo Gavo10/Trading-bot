@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from app.api.schemas.agents import AutoAgent, BacktestView, IctAgent, PatternsAgent, ZonesAgent
+from app.api.schemas.agents import AutoAgent, BacktestView, IctAgent, PatternsAgent, StrategyAgent, ZonesAgent
 from app.api.schemas.base import ApiModel
 from app.api.schemas.charts import Candle
 from app.api.schemas.daily import DailyResponse
@@ -98,6 +98,7 @@ class UpdateMessage(ApiModel):
     backtest: BacktestView | None = None
     zones_agent: ZonesAgent | None = None
     ict_agent: IctAgent | None = None
+    strategy_agents: list[StrategyAgent] | None = None
     zones: ZonesView | None = None
     watch: WatchView | None = None
     levels: LevelsView | None = None

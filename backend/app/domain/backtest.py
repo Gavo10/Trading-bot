@@ -29,7 +29,7 @@ from typing import Literal, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 
-from app.domain import exits, ict, patterns, zones
+from app.domain import exits, ict, patterns, youtube, zones
 from app.domain.broker_time import utc_offsets
 from app.domain.models import (
     DAY_SECONDS,
@@ -443,6 +443,82 @@ def _ict_random(
 
 
 # ---------- Telegram ----------
+
+
+def run_strategy(
+    strategy: youtube.Strategy, m5: Sequence[Bar], point: float, contract: float, lot: float, offset: int | None = None
+) -> StrategyResult:
+    """Backtest y Monte Carlo de una estrategia de YouTube con las velas cerradas de M5 (agregadas si es de H1), como
+    en vivo: un solo TP, sin parciales ni trailing, con varias abiertas a la vez y, si la tiene, cierre a su hora. El
+    azar entra en las mismas horas, en la misma dirección y con el riesgo y el TP medianos."""
+    step = TIMEFRAME_SECONDS[strategy.timeframe]
+    bars = list(m5) if step == TIMEFRAME_SECONDS["M5"] else aggregate(m5, step)
+    rng = np.random.default_rng(SEED)
+    columns = youtube.Columns(bars, point, offset)
+    prices, value = PriceSeries.from_bars(bars, point), contract * lot
+    found = strategy.find(columns)
+    trades: list[Trade] = []
+    for i, setup in sorted(found.items()):
+        ladder = exits.Ladder(setup.side, setup.entry, setup.sl, setup.tps)
+        result = exits.simulate(prices, i + 1, ladder, (1.0,), youtube.horizon(strategy, prices.time, i, offset))
+        if result is not None:
+            trade = Trade(
+                pnl=result.profit * value,
+                side=setup.side,
+                hour=hour_of(bars[i].time),
+                tp1=result.stage >= 1,
+                opened=bars[i].time + step,
+                closed=bars[result.last_bar].time + step,
+            )
+            trades.append(trade)
+    pnl = np.array([t.pnl for t in trades], dtype=float)
+    risks = [abs(s.entry - s.sl) for s in found.values()]
+    targets = [abs(s.tps[-1] - s.entry) / abs(s.entry - s.sl) for s in found.values()]
+    shape = (float(np.median(risks)), float(np.median(targets))) if risks else (0.0, 0.0)
+    random_totals = _strategy_random(strategy, prices, columns, trades, shape, value, offset, rng)
+    return {
+        **montecarlo(pnl, random_totals, rng),
+        "setup": strategy.setup,
+        "tf": strategy.timeframe,
+        "name": strategy.name,
+        "days": round((bars[-1].time - bars[0].time) / DAY_SECONDS) if bars else 0,
+        "tp1": round(float(np.mean([t.tp1 for t in trades])), 3) if trades else None,
+    }
+
+
+def _strategy_random(
+    strategy: youtube.Strategy,
+    prices: PriceSeries,
+    columns: youtube.Columns,
+    trades: Sequence[Trade],
+    shape: tuple[float, float],
+    value: float,
+    offset: int | None,
+    rng: np.random.Generator,
+) -> FloatArray | None:
+    """Total de RANDOM_RUNS estrategias que entran a mercado en momentos al azar de las horas de `strategy`, con las
+    mismas direcciones que `trades`, el riesgo mediano y el TP mediano (en veces el riesgo)."""
+    risk, target = shape
+    if not trades or risk <= 0:
+        return None
+    window = strategy.window
+    moments = [i for i, m in enumerate(columns.minute) if window is None or window[0] <= m < window[1]]
+    pool: dict[Side, list[float]] = {side: [] for side in SIDES}
+    for k in rng.choice(len(moments), size=min(POOL, len(moments)), replace=False):
+        i = moments[int(k)]
+        for side in SIDES:
+            sign = direction(side)
+            entry = prices.close[i] + (prices.spread[i] if side == "long" else 0.0)
+            ladder = exits.Ladder(side, entry, entry - sign * risk, (entry + sign * target * risk,))
+            result = exits.simulate(prices, i + 1, ladder, (1.0,), youtube.horizon(strategy, prices.time, i, offset))
+            if result is not None:
+                pool[side].append(result.profit * value)
+    totals = np.zeros(RANDOM_RUNS)
+    for side, count in Counter(t.side for t in trades).items():
+        if not pool[side]:
+            return None
+        totals += np.asarray(pool[side])[rng.integers(0, len(pool[side]), size=(RANDOM_RUNS, count))].sum(axis=1)
+    return totals
 
 
 class _ChannelTrade(NamedTuple):

@@ -5,7 +5,19 @@ from dataclasses import dataclass
 from typing import Literal
 
 Side = Literal["long", "short"]
-SetupKind = Literal["pullback", "rsi", "breakout", "ob", "fvg", "ict"]
+SetupKind = Literal[
+    "pullback",
+    "rsi",
+    "breakout",
+    "ob",
+    "fvg",
+    "ict",
+    "caja",
+    "apertura935",
+    "rsi_soporte",
+    "ema_pullback",
+    "ema_pivotes",
+]
 ZoneKind = Literal["ob", "fvg"]
 
 SIDES: tuple[Side, ...] = ("long", "short")
@@ -122,12 +134,21 @@ SignalStatus = Literal["pending", "missed", "accepted", "rejected", "declined", 
 SignalOutcome = Literal["won", "lost", "no_result", "closed"]
 TelegramStatus = Literal["waiting", "executing", "open", "closed", "skipped", "expired"]
 TelegramOutcome = Literal["won", "lost", "closed"]
-AgentName = Literal["patterns", "telegram", "zones", "ict", "auto"]
+AgentName = Literal[
+    "patterns", "telegram", "zones", "ict", "caja", "apertura935", "rsi_soporte", "ema_pullback", "ema_pivotes", "auto"
+]
 OddsBasis = Literal["estrategia", "telegram", "distancias"]
 
 VISIBLE_SIGNALS: tuple[SignalStatus, ...] = ("pending", "missed", "accepted")
 VISIBLE_TRADES: tuple[TelegramStatus, ...] = ("waiting", "executing", "open", "skipped")
-AGENT_NAMES: tuple[AgentName, ...] = ("patterns", "telegram", "zones", "ict", "auto")
+YOUTUBE_AGENTS: tuple[AgentName, ...] = (
+    "caja",
+    "apertura935",
+    "rsi_soporte",
+    "ema_pullback",
+    "ema_pivotes",
+)  # los de app.domain.youtube
+AGENT_NAMES: tuple[AgentName, ...] = ("patterns", "telegram", "zones", "ict", *YOUTUBE_AGENTS, "auto")
 AGENTS_ON_BY_DEFAULT: tuple[AgentName, ...] = ("patterns",)  # decide qué señales salen; no abre operaciones
 
 

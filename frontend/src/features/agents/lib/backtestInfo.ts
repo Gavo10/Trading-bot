@@ -1,6 +1,6 @@
 import type { BacktestView, StrategyResult } from "@/shared/api/contract";
 import { percent, plural, signedAmount } from "@/shared/lib/format";
-import { type AgentName, PATTERN_SETUPS, ZONE_SETUPS } from "@/shared/trading/names";
+import { type AgentName, PATTERN_SETUPS, ZONE_SETUPS, isYoutubeAgent } from "@/shared/trading/names";
 import { VERDICT_ICONS } from "@/shared/trading/verdict";
 
 
@@ -65,9 +65,10 @@ function botLines(agent: Exclude<AgentName, "telegram">, view: BacktestView, tim
   );
   const line = ({ result, symbol }: (typeof all)[number]) =>
     resultLine(`${symbol} · ${result.name} ${result.tf}`, result);
-  if (agent === "ict") return all.filter(({ result }) => result.setup === "ict").map(line);
+  if (agent === "ict" || isYoutubeAgent(agent)) return all.filter(({ result }) => result.setup === agent).map(line);
   if (agent !== "auto") {
     const setups = agent === "patterns" ? PATTERN_SETUPS : ZONE_SETUPS;
+    if (agent !== "patterns" && agent !== "zones") return [];
     return all
       .filter(({ result }) => setups.includes(result.setup) && timeframes[agent].includes(result.tf))
       .map(line);
