@@ -4,6 +4,7 @@ import { useConnection, useLive } from "@/shared/live/LiveProvider";
 import { type LiveState, isRealAccount } from "@/shared/live/state";
 import type { AgentName } from "@/shared/trading/names";
 import { realAccountWarning } from "../lib/agentInfo";
+import { youtubeAgent } from "../lib/youtubeInfo";
 
 function isEnabled(agent: AgentName, state: LiveState): boolean | null {
   switch (agent) {
@@ -17,6 +18,8 @@ function isEnabled(agent: AgentName, state: LiveState): boolean | null {
       return state.ictAgent?.enabled ?? null;
     case "auto":
       return state.autoAgent?.enabled ?? null;
+    default:
+      return youtubeAgent(state, agent)?.enabled ?? null;
   }
 }
 
@@ -43,6 +46,7 @@ export function useAgentSwitch(agent: AgentName) {
         telegram: response.telegram,
         zonesAgent: response.zones_agent,
         ictAgent: response.ict_agent,
+        strategyAgents: response.strategy_agents,
         autoAgent: response.auto_agent,
         patternsAgent: response.patterns_agent,
       });

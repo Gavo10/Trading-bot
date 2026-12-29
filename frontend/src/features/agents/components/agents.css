@@ -1,5 +1,14 @@
-/* Agentes: en dos columnas; cada uno, su casilla con el nombre y debajo su estado */
-.agents-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+/* Agentes: en dos columnas; cada uno, su casilla con el nombre y debajo su estado. Con muchos (el oro tiene 8), la
+   tarjeta no crece: la lista se desplaza dentro de ella y la tarjeta conserva la altura de las demás */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+}
 .agent-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .agent {
   font-weight: 600;

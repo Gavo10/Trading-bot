@@ -1,7 +1,14 @@
 import type { ExitParameters, WatchItem } from "@/shared/api/contract";
 import { andList, percent } from "@/shared/lib/format";
 import type { LiveState } from "@/shared/live/state";
-import { AGENT_NAMES, type AgentName, SIDE_ARROW, channelShort } from "@/shared/trading/names";
+import {
+  AGENT_NAMES,
+  type AgentName,
+  SIDE_ARROW,
+  YOUTUBE_AGENTS,
+  type YoutubeAgent,
+  channelShort,
+} from "@/shared/trading/names";
 import { PATTERN_TIMEFRAMES, ZONE_ENTRY_TIMEFRAMES } from "@/shared/trading/timeframes";
 import {
   type AgentStatus,
@@ -14,6 +21,7 @@ import {
   zonesStatus,
 } from "./agentStatus";
 import { backtestLines } from "./backtestInfo";
+import { youtubeDescription, youtubeStatus, youtubeWarning } from "./youtubeInfo";
 
 export interface InfoSection {
   title: string;
@@ -41,6 +49,8 @@ export function statusOf(agent: AgentName, state: LiveState): AgentStatus {
       return ictStatus(state.ictAgent);
     case "auto":
       return autoStatus(state.autoAgent, botSymbols(state));
+    default:
+      return youtubeStatus(state, agent);
   }
 }
 
@@ -234,6 +244,12 @@ const descriptions: Readonly<Record<AgentName, (state: LiveState) => Description
     };
   },
 
+  caja: (state) => youtubeDescription(state, "caja"),
+  apertura935: (state) => youtubeDescription(state, "apertura935"),
+  rsi_soporte: (state) => youtubeDescription(state, "rsi_soporte"),
+  ema_pullback: (state) => youtubeDescription(state, "ema_pullback"),
+  ema_pivotes: (state) => youtubeDescription(state, "ema_pivotes"),
+
   auto: (state) => {
     const rules = autoRuleText(state.autoAgent ?? { gate: "no_perdedora", min_probability: null, min_samples: 0 });
     return {
@@ -287,6 +303,10 @@ export function realAccountWarning(agent: AgentName, state: LiveState): string |
     telegram: "abrirá operaciones REALES con las señales de los canales",
     zones: `abrirá operaciones REALES él solo con sus señales en ${botSymbols(state)}`,
     ict: "abrirá operaciones REALES él solo con sus señales en el oro",
+    ...(Object.fromEntries(YOUTUBE_AGENTS.map((name) => [name, youtubeWarning(state, name)])) as Record<
+      YoutubeAgent,
+      string
+    >),
     auto:
       `abrirá operaciones REALES solas con cada señal nueva de ${botSymbols(state)} que el backtest con Monte Carlo no ` +
       "dé por perdedora",

@@ -3,6 +3,7 @@
 - patterns (Pullback, RSI y Ruptura): no abre nada, decide si salen sus señales;
 - zones (Order Blocks y FVG): abre las suyas;
 - ict (ICT del oro): abre las suyas;
+- caja, apertura935, rsi_soporte, ema_pullback y ema_pivotes (las de YouTube): cada uno abre las suyas;
 - auto (Ejecutar solas): abre las de cualquier estrategia;
 - telegram: solo su casilla; sus órdenes no pasan por aquí.
 """
@@ -12,7 +13,7 @@ import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 
-from app.domain import backtest, ict, patterns, zones
+from app.domain import backtest, ict, patterns, youtube, zones
 from app.domain.models import AgentName, AgentSettings, Signal
 from app.domain.results import MonteCarlo
 from app.repositories.settings import AgentRepository
@@ -26,7 +27,12 @@ BacktestResults = Callable[[str], Mapping[tuple[str, str], MonteCarlo] | None]
 """Resultado de cada (estrategia, temporalidad) de un símbolo, o None si aún no se ha calculado."""
 
 # Qué abre cada uno; None: todo.
-_OPENERS: dict[AgentName, tuple[str, ...] | None] = {"zones": zones.SETUPS, "ict": (ict.SETUP,), "auto": None}
+_OPENERS: dict[AgentName, tuple[str, ...] | None] = {
+    "zones": zones.SETUPS,
+    "ict": (ict.SETUP,),
+    **{s.agent: (s.setup,) for s in youtube.STRATEGIES},
+    "auto": None,
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -125,7 +131,10 @@ class AgentService:
     @staticmethod
     def _strategy_busy(book: SignalService, signal: Signal) -> str | None:
         """Una operación a la vez por estrategia, temporalidad y símbolo, la abriera quien la abriera. Cuentan las que
-        están en duda. Sin esto, cada vela de una ruptura larga abriría otra igual."""
+        están en duda. Sin esto, cada vela de una ruptura larga abriría otra igual. Las de YouTube no: sus reglas ya dan
+        una entrada por cada ocasión y su backtest cuenta varias abiertas a la vez."""
+        if signal.setup in youtube.SETUPS:
+            return None
         for other in (*book.open_signals(), *book.doubtful()):
             if other.id != signal.id and (other.setup, other.timeframe) == (signal.setup, signal.timeframe):
                 return (

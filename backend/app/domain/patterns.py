@@ -54,6 +54,11 @@ SETUP_NAMES: dict[str, str] = {
     "ob": "Order Block",
     "fvg": "FVG",
     "ict": "ICT del oro",
+    "caja": "La Caja de las 9:30",
+    "apertura935": "Scalping de las 9:35",
+    "rsi_soporte": "RSI con soporte",
+    "ema_pullback": "EMA 50 y pullback",
+    "ema_pivotes": "EMA 50 y pivotes",
 }
 
 PatternKey = tuple[SetupKind, Side]

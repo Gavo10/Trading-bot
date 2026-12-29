@@ -27,7 +27,7 @@ DIFFERENCES: dict[str, list[str]] = {
         "$[13].messages[1].telegram.items[0].close_at: 2 en vez de None",
     ],
 }
-NEW_FIELDS = ("in_doubt", "ict_agent")  # el agente de ICT no existe en el original
+NEW_FIELDS = ("in_doubt", "ict_agent", "strategy_agents")  # los agentes de ICT y de YouTube no existen en el original
 
 
 @pytest.fixture(scope="module")
